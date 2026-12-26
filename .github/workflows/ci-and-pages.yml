@@ -2,9 +2,9 @@ name: CI & Deploy GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "feat/dropworks"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "feat/dropworks"]
   workflow_dispatch:
 
 permissions:
@@ -32,13 +32,13 @@ jobs:
         run: npm run verify
 
       - name: Upload Pages Artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/dropworks')
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
 
   deploy-pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/dropworks')
     needs: verify-and-build
     runs-on: ubuntu-latest
     environment:
