@@ -1,0 +1,734 @@
+/**
+ * DROPWORKS Complete Roguelike Run State Machine
+ * Manages:
+ * - 8 Sectors x 3 Rounds + Endless Overdrive Mode
+ * - Standard, Daily Challenge, Seeded, and Sandbox Lab modes
+ * - Orb Magazine deck & tactical Orb Cycling
+ * - Post-round payout (Base Wage + Unused Drop Bonus + Bullion Interest)
+ * - Free Blueprint Peg Draft + Full Foundry Workshop Shop (Pegs, Relics, Orbs, Rerolls)
+ * - Spatial peg installation, Relic slot reordering & selling
+ * - Achievements, Codex discovery tracking, Serialization & Shareable Run Receipt
+ */
+
+import {
+  PEG_TYPES,
+  DRAFTABLE_PEG_IDS,
+  RELICS,
+  RELIC_MAP,
+  ORB_TYPES,
+  SHOP_ORB_IDS,
+  BOSS_TRIBULATIONS,
+  FOUNDRY_TABLES,
+  DIFFICULTY_STAKES,
+  SECTOR_BASE_QUOTAS,
+  RARITY_WEIGHTS,
+  buildTablePegLayout
+} from './catalog.js';
+import { createRng, generateRandomSeedCode, getTodayDailySeed } from './rng.js';
+import { createDropSimulation } from './physics.js';
+
+export const MAX_RELIC_SLOTS = 5;
+
+export function formatNumber(n) {
+  const num = Number(n) || 0;
+  if (Math.abs(num) >= 1e15) return num.toExponential(2).replace('+', '');
+  if (Math.abs(num) >= 1e12) return `${(num / 1e12).toFixed(2)}T`;
+  if (Math.abs(num) >= 1e9) return `${(num / 1e9).toFixed(2)}B`;
+  if (Math.abs(num) >= 1e6) return `${(num / 1e6).toFixed(2)}M`;
+  if (Math.abs(num) >= 1e5) return `${(num / 1e3).toFixed(1)}K`;
+  return Math.round(num).toLocaleString('en-US');
+}
+
+function rollWeightedRarity(rng, sector = 1) {
+  // Slightly better rare/legendary odds in deeper sectors
+  const rareBoost = Math.min(12, (sector - 1) * 1.8);
+  const legBoost = Math.min(5, (sector - 1) * 0.6);
+  const weights = {
+    common: Math.max(25, RARITY_WEIGHTS.common - rareBoost),
+    uncommon: RARITY_WEIGHTS.uncommon,
+    rare: RARITY_WEIGHTS.rare + rareBoost,
+    legendary: RARITY_WEIGHTS.legendary + legBoost
+  };
+  const total = weights.common + weights.uncommon + weights.rare + weights.legendary;
+  let roll = rng.next() * total;
+  for (const [rarity, w] of Object.entries(weights)) {
+    if (roll < w) return rarity;
+    roll -= w;
+  }
+  return 'common';
+}
+
+export function pickRandomPegOffer(rng, sector = 1, excludeIds = []) {
+  const targetRarity = rollWeightedRarity(rng, sector);
+  let pool = DRAFTABLE_PEG_IDS.filter(
+    (id) => PEG_TYPES[id].rarity === targetRarity && !excludeIds.includes(id)
+  );
+  if (pool.length === 0) {
+    pool = DRAFTABLE_PEG_IDS.filter((id) => !excludeIds.includes(id));
+  }
+  const id = rng.pick(pool) || 'copper_bumper';
+  const def = PEG_TYPES[id];
+  return {
+    kind: 'peg',
+    id: def.id,
+    cost: def.cost,
+    sold: false
+  };
+}
+
+export function pickRandomRelicOffer(rng, sector = 1, ownedAndExcludedIds = []) {
+  const targetRarity = rollWeightedRarity(rng, sector);
+  let pool = RELICS.filter(
+    (r) => r.rarity === targetRarity && !ownedAndExcludedIds.includes(r.id)
+  );
+  if (pool.length === 0) {
+    pool = RELICS.filter((r) => !ownedAndExcludedIds.includes(r.id));
+  }
+  if (pool.length === 0) return null;
+  const def = rng.pick(pool);
+  return {
+    kind: 'relic',
+    id: def.id,
+    cost: def.cost,
+    sold: false
+  };
+}
+
+export function selectSectorBoss(rng, sector, usedBossIds = []) {
+  if (sector === 8) {
+    return 'grand_overseer';
+  }
+  let eligible = BOSS_TRIBULATIONS.filter(
+    (b) => !b.bossFinale && b.minSector <= sector && !usedBossIds.includes(b.id)
+  );
+  if (eligible.length === 0) {
+    eligible = BOSS_TRIBULATIONS.filter((b) => !b.bossFinale);
+  }
+  return rng.pick(eligible).id;
+}
+
+export function computeRoundQuota(sector, roundInSector, stakeId = 'foreman', bossId = null) {
+  const stake = DIFFICULTY_STAKES.find((s) => s.id === stakeId) || DIFFICULTY_STAKES[1];
+  let base;
+  if (sector <= SECTOR_BASE_QUOTAS.length) {
+    base = SECTOR_BASE_QUOTAS[sector - 1][roundInSector - 1];
+  } else {
+    // Endless Overdrive scaling past Sector 8
+    const extraRounds = (sector - 8) * 3 + (roundInSector - 3);
+    base = 78000000 * Math.pow(1.85, extraRounds);
+  }
+  let scaled = base * stake.quotaScale;
+  if (roundInSector === 3 && bossId === 'armor_plating') {
+    scaled *= 1.45;
+  }
+  // Round to clean numbers
+  if (scaled >= 10000) return Math.round(scaled / 500) * 500;
+  if (scaled >= 1000) return Math.round(scaled / 50) * 50;
+  return Math.round(scaled / 10) * 10;
+}
+
+export function computeMaxDropsForRound(stakeId, relicIds = []) {
+  const stake = DIFFICULTY_STAKES.find((s) => s.id === stakeId) || DIFFICULTY_STAKES[1];
+  let drops = stake.dropsPerRound;
+  if (relicIds.includes('backup_magazine')) drops += 1;
+  if (relicIds.includes('glass_cannon')) drops -= 1;
+  return Math.max(2, drops);
+}
+
+/**
+ * Creates a fresh run state object.
+ */
+export function createNewRun({
+  mode = 'standard', // 'standard' | 'daily' | 'sandbox'
+  tableId = 'standard_mill',
+  stakeId = 'foreman',
+  seed = null
+} = {}) {
+  const effectiveMode = mode;
+  const seedCode =
+    effectiveMode === 'daily'
+      ? getTodayDailySeed()
+      : (seed && String(seed).trim().toUpperCase()) || generateRandomSeedCode();
+
+  const effectiveTableId =
+    effectiveMode === 'daily'
+      ? FOUNDRY_TABLES[createRng(`${seedCode}:table`).int(0, FOUNDRY_TABLES.length - 1)].id
+      : tableId;
+
+  const effectiveStakeId = effectiveMode === 'daily' ? 'foreman' : stakeId;
+  const stake = DIFFICULTY_STAKES.find((s) => s.id === effectiveStakeId) || DIFFICULTY_STAKES[1];
+
+  const rng = createRng(seedCode);
+  const pegs = buildTablePegLayout(effectiveTableId);
+  const firstBossId = selectSectorBoss(rng, 1, []);
+  const magazine = ['steel', 'steel', 'steel', 'rubber', 'midas'];
+  const queue = rng.shuffle(magazine);
+
+  const state = {
+    version: 1,
+    mode: effectiveMode,
+    seedCode,
+    rngState: rng.getState(),
+    tableId: effectiveTableId,
+    stakeId: effectiveStakeId,
+    phase: 'playing', // 'playing' | 'shop' | 'victory' | 'gameover'
+    endlessActive: false,
+    sector: 1,
+    roundInSector: 1, // 1, 2, 3 (3 = Boss)
+    sectorBossId: firstBossId,
+    usedBossIds: [firstBossId],
+    cash: effectiveMode === 'sandbox' ? 999 : stake.startingCash,
+    pegs,
+    relics: [],
+    magazine,
+    orbQueue: queue,
+    cyclesRemaining: 2,
+    dropsRemaining: computeMaxDropsForRound(effectiveStakeId, []),
+    dropsUsedThisRound: 0,
+    roundOutput: 0,
+    targetQuota: computeRoundQuota(1, 1, effectiveStakeId, null),
+    lastDropSummary: null,
+    lastRoundReward: null,
+    shop: null,
+    stats: {
+      roundsCleared: 0,
+      totalDropsFired: 0,
+      totalOutput: 0,
+      bestSingleDrop: 0,
+      highestCombo: 0,
+      maxSimultaneousOrbs: 1,
+      pegsInstalled: 0,
+      cashEarnedTotal: effectiveMode === 'sandbox' ? 999 : stake.startingCash
+    }
+  };
+
+  return state;
+}
+
+function getRunRng(run) {
+  const rng = createRng(run.seedCode);
+  rng.setState(run.rngState);
+  return rng;
+}
+
+function syncRunRng(run, rng) {
+  run.rngState = rng.getState();
+}
+
+export function getActiveBossForRound(run) {
+  if (run.roundInSector !== 3) return null;
+  return BOSS_TRIBULATIONS.find((b) => b.id === run.sectorBossId) || null;
+}
+
+export function getUpcomingBoss(run) {
+  return BOSS_TRIBULATIONS.find((b) => b.id === run.sectorBossId) || null;
+}
+
+export function peekCurrentOrb(run) {
+  if (!run.orbQueue || run.orbQueue.length === 0) {
+    const rng = getRunRng(run);
+    run.orbQueue = rng.shuffle(run.magazine.length > 0 ? run.magazine : ['steel']);
+    syncRunRng(run, rng);
+  }
+  return run.orbQueue[0];
+}
+
+export function cycleCurrentOrb(run) {
+  if (run.phase !== 'playing' || run.cyclesRemaining <= 0 || run.magazine.length <= 1) {
+    return false;
+  }
+  run.cyclesRemaining -= 1;
+  const first = run.orbQueue.shift();
+  run.orbQueue.push(first);
+  return true;
+}
+
+/**
+ * Starts a physics drop simulation for the current orb in `run`.
+ */
+export function startDropFromRun(run, launchX, aimX, aimY) {
+  if (run.phase !== 'playing' || run.dropsRemaining <= 0) return null;
+  const rng = getRunRng(run);
+  const orbTypeId = peekCurrentOrb(run);
+  const activeBoss = getActiveBossForRound(run);
+  const isFinalDrop = run.dropsRemaining === 1;
+
+  const dropRng = rng.fork(`drop:${run.sector}:${run.roundInSector}:${run.dropsUsedThisRound}`);
+  // Advance run RNG slightly
+  rng.next();
+  syncRunRng(run, rng);
+
+  return createDropSimulation({
+    pegs: run.pegs,
+    tableId: run.tableId,
+    orbTypeId,
+    launchX,
+    aimX,
+    aimY,
+    relicIds: [...run.relics],
+    bossId: activeBoss ? activeBoss.id : null,
+    startingCash: run.cash,
+    isFinalDrop,
+    rng: dropRng
+  });
+}
+
+/**
+ * Applies the finished DropSimulation summary back into `run` and transitions round/shop/victory/gameover.
+ * Returns any unlocked achievement IDs and state transition metadata.
+ */
+export function commitDropResult(run, summary, profile = null) {
+  // Consume front orb from queue
+  run.orbQueue.shift();
+  if (run.orbQueue.length === 0) {
+    const rng = getRunRng(run);
+    run.orbQueue = rng.shuffle(run.magazine);
+    syncRunRng(run, rng);
+  }
+
+  run.dropsRemaining = Math.max(0, run.dropsRemaining - 1);
+  run.dropsUsedThisRound += 1;
+  run.roundOutput += summary.output;
+  run.cash = Math.max(0, run.cash + summary.cashDelta);
+  if (run.mode === 'sandbox') {
+    run.cash = Math.max(run.cash, 999);
+  }
+  run.lastDropSummary = summary;
+
+  // Update stats
+  run.stats.totalDropsFired += 1;
+  run.stats.totalOutput += summary.output;
+  if (summary.cashDelta > 0) {
+    run.stats.cashEarnedTotal += summary.cashDelta;
+  }
+  if (summary.output > run.stats.bestSingleDrop) {
+    run.stats.bestSingleDrop = summary.output;
+  }
+  if (summary.totalBounces > run.stats.highestCombo) {
+    run.stats.highestCombo = summary.totalBounces;
+  }
+  if (summary.maxSimultaneousOrbs > run.stats.maxSimultaneousOrbs) {
+    run.stats.maxSimultaneousOrbs = summary.maxSimultaneousOrbs;
+  }
+
+  const newlyUnlocked = [];
+  const checkUnlock = (achId, cond) => {
+    if (!cond) return;
+    if (profile && !profile.achievements.includes(achId)) {
+      profile.achievements.push(achId);
+      newlyUnlocked.push(achId);
+    }
+  };
+
+  checkUnlock('big_drop_10k', summary.output >= 10000);
+  checkUnlock('big_drop_1m', summary.output >= 1000000);
+  checkUnlock('combo_35', summary.totalBounces >= 35);
+  checkUnlock('multiball_6', summary.maxSimultaneousOrbs >= 6);
+  checkUnlock('wealthy_40', run.mode !== 'sandbox' && run.cash >= 40);
+  checkUnlock('anvil_scaler', summary.maxAnvilSparks >= 110);
+
+  let outcome = 'continue_round';
+
+  if (run.roundOutput >= run.targetQuota) {
+    // Round cleared!
+    run.stats.roundsCleared += 1;
+    checkUnlock('one_shot', run.dropsUsedThisRound === 1);
+    checkUnlock('daily_player', run.mode === 'daily');
+
+    const activeBoss = getActiveBossForRound(run);
+    if (activeBoss && profile && !profile.discoveredBosses.includes(activeBoss.id)) {
+      profile.discoveredBosses.push(activeBoss.id);
+    }
+    if (run.sector === 1 && run.roundInSector === 3) {
+      checkUnlock('first_clear', true);
+    }
+
+    // Check Sector 8-3 Finale victory!
+    if (run.sector === 8 && run.roundInSector === 3 && !run.endlessActive) {
+      run.phase = 'victory';
+      outcome = 'victory';
+      checkUnlock('win_run', true);
+      checkUnlock('win_overclock', run.stakeId === 'overclock');
+      recordRunToProfile(run, profile, true);
+      return { outcome, newlyUnlocked };
+    }
+
+    // Compute payout & generate Workshop Shop
+    const baseWage = run.roundInSector === 3 ? 6 : run.roundInSector === 2 ? 5 : 4;
+    const unusedRate = run.relics.includes('scrap_recycler') ? 4 : 2;
+    const unusedBonus = run.dropsRemaining * unusedRate;
+    const interestCap = run.relics.includes('compound_ledger') ? 10 : 5;
+    const interest = Math.min(interestCap, Math.floor(run.cash / 5));
+    const bossBonus = activeBoss && activeBoss.id === 'toll_collector' ? 7 : 0;
+    const totalPayout = baseWage + unusedBonus + interest + bossBonus;
+
+    run.cash += totalPayout;
+    if (run.mode === 'sandbox') run.cash = Math.max(run.cash, 999);
+    run.stats.cashEarnedTotal += totalPayout;
+    checkUnlock('wealthy_40', run.mode !== 'sandbox' && run.cash >= 40);
+
+    run.lastRoundReward = {
+      clearedSector: run.sector,
+      clearedRound: run.roundInSector,
+      roundOutput: run.roundOutput,
+      targetQuota: run.targetQuota,
+      baseWage,
+      unusedDrops: run.dropsRemaining,
+      unusedBonus,
+      interest,
+      bossBonus,
+      totalPayout
+    };
+
+    run.phase = 'shop';
+    run.shop = generateWorkshopShop(run);
+    outcome = 'round_cleared';
+  } else if (run.dropsRemaining <= 0) {
+    run.phase = 'gameover';
+    outcome = 'gameover';
+    recordRunToProfile(run, profile, false);
+  }
+
+  return { outcome, newlyUnlocked };
+}
+
+export function generateWorkshopShop(run) {
+  const rng = getRunRng(run);
+
+  // 3 FREE post-round Blueprint Peg choices (pick 1 to install for free!)
+  const freeBlueprintIds = [];
+  for (let i = 0; i < 3; i++) {
+    const offer = pickRandomPegOffer(rng, run.sector, freeBlueprintIds);
+    freeBlueprintIds.push(offer.id);
+  }
+
+  // 3 Shop Gadget Pegs for purchase
+  const pegOffers = [];
+  const usedPegs = [];
+  for (let i = 0; i < 3; i++) {
+    const offer = pickRandomPegOffer(rng, run.sector, usedPegs);
+    usedPegs.push(offer.id);
+    pegOffers.push(offer);
+  }
+
+  // 2 Relic Module offers
+  const relicOffers = [];
+  const excludedRelics = [...run.relics];
+  for (let i = 0; i < 2; i++) {
+    const offer = pickRandomRelicOffer(rng, run.sector, excludedRelics);
+    if (offer) {
+      excludedRelics.push(offer.id);
+      relicOffers.push(offer);
+    }
+  }
+
+  // 1 Special Orb offer
+  const orbId = rng.pick(SHOP_ORB_IDS);
+  const orbDef = ORB_TYPES[orbId];
+  const orbOffer = {
+    kind: 'orb',
+    id: orbDef.id,
+    cost: orbDef.cost,
+    sold: false
+  };
+
+  syncRunRng(run, rng);
+
+  return {
+    blueprintClaimed: false,
+    freeBlueprints: freeBlueprintIds,
+    pegOffers,
+    relicOffers,
+    orbOffer,
+    rerollCost: 2,
+    pendingPegInstall: null // { source: 'blueprint'|'shop'|'sandbox', offerIndex, pegTypeId }
+  };
+}
+
+export function rerollWorkshopShop(run) {
+  if (run.phase !== 'shop' || !run.shop) return false;
+  const cost = run.mode === 'sandbox' ? 0 : run.shop.rerollCost;
+  if (run.cash < cost) return false;
+
+  run.cash -= cost;
+  const rng = getRunRng(run);
+
+  const pegOffers = [];
+  const usedPegs = [];
+  for (let i = 0; i < 3; i++) {
+    const offer = pickRandomPegOffer(rng, run.sector, usedPegs);
+    usedPegs.push(offer.id);
+    pegOffers.push(offer);
+  }
+
+  const relicOffers = [];
+  const excludedRelics = [...run.relics];
+  for (let i = 0; i < 2; i++) {
+    const offer = pickRandomRelicOffer(rng, run.sector, excludedRelics);
+    if (offer) {
+      excludedRelics.push(offer.id);
+      relicOffers.push(offer);
+    }
+  }
+
+  const orbId = rng.pick(SHOP_ORB_IDS);
+  const orbDef = ORB_TYPES[orbId];
+
+  syncRunRng(run, rng);
+
+  run.shop.pegOffers = pegOffers;
+  run.shop.relicOffers = relicOffers;
+  run.shop.orbOffer = { kind: 'orb', id: orbDef.id, cost: orbDef.cost, sold: false };
+  run.shop.rerollCost += 1;
+  run.shop.pendingPegInstall = null;
+  return true;
+}
+
+/**
+ * Installs a Gadget Peg onto `pegSlotIndex` from either a free Blueprint, a Shop offer, or Sandbox palette.
+ */
+export function installPegOnBoard(run, pegSlotIndex, source, offerIndexOrId, profile = null) {
+  if (pegSlotIndex < 0 || pegSlotIndex >= run.pegs.length) return false;
+
+  let pegTypeId = null;
+  let cost = 0;
+
+  if (source === 'sandbox') {
+    if (run.mode !== 'sandbox') return false;
+    pegTypeId = offerIndexOrId;
+    if (!PEG_TYPES[pegTypeId]) return false;
+  } else {
+    if (run.phase !== 'shop' || !run.shop) return false;
+    if (source === 'blueprint') {
+      if (run.shop.blueprintClaimed) return false;
+      pegTypeId = run.shop.freeBlueprints[offerIndexOrId];
+      if (!pegTypeId) return false;
+      cost = 0;
+    } else if (source === 'shop') {
+      const offer = run.shop.pegOffers[offerIndexOrId];
+      if (!offer || offer.sold) return false;
+      cost = run.mode === 'sandbox' ? 0 : offer.cost;
+      if (run.cash < cost) return false;
+      pegTypeId = offer.id;
+    } else {
+      return false;
+    }
+  }
+
+  run.cash -= cost;
+  run.pegs[pegSlotIndex].type = pegTypeId;
+  run.pegs[pegSlotIndex].bonusSparks = 0;
+  run.stats.pegsInstalled += 1;
+
+  if (source === 'blueprint') {
+    run.shop.blueprintClaimed = true;
+    run.shop.pendingPegInstall = null;
+  } else if (source === 'shop') {
+    run.shop.pegOffers[offerIndexOrId].sold = true;
+    run.shop.pendingPegInstall = null;
+  }
+
+  if (profile && !profile.discoveredPegs.includes(pegTypeId)) {
+    profile.discoveredPegs.push(pegTypeId);
+  }
+  return true;
+}
+
+export function buyRelicFromShop(run, offerIndex, profile = null) {
+  if (run.phase !== 'shop' || !run.shop) return { ok: false, reason: 'Not in shop' };
+  if (run.relics.length >= MAX_RELIC_SLOTS) return { ok: false, reason: 'Relic slots full (5/5)' };
+  const offer = run.shop.relicOffers[offerIndex];
+  if (!offer || offer.sold) return { ok: false, reason: 'Unavailable' };
+  if (run.relics.includes(offer.id)) return { ok: false, reason: 'Already equipped' };
+
+  const cost = run.mode === 'sandbox' ? 0 : offer.cost;
+  if (run.cash < cost) return { ok: false, reason: 'Insufficient Bullion' };
+
+  run.cash -= cost;
+  offer.sold = true;
+  run.relics.push(offer.id);
+
+  const newlyUnlocked = [];
+  if (profile) {
+    if (!profile.discoveredRelics.includes(offer.id)) {
+      profile.discoveredRelics.push(offer.id);
+    }
+    if (run.relics.length >= MAX_RELIC_SLOTS && !profile.achievements.includes('full_relics')) {
+      profile.achievements.push('full_relics');
+      newlyUnlocked.push('full_relics');
+    }
+  }
+  return { ok: true, newlyUnlocked };
+}
+
+export function grantSandboxRelic(run, relicId, profile = null) {
+  if (run.mode !== 'sandbox') return false;
+  if (run.relics.includes(relicId) || run.relics.length >= MAX_RELIC_SLOTS || !RELIC_MAP[relicId]) {
+    return false;
+  }
+  run.relics.push(relicId);
+  if (profile && !profile.discoveredRelics.includes(relicId)) {
+    profile.discoveredRelics.push(relicId);
+  }
+  return true;
+}
+
+export function sellRelic(run, relicSlotIndex) {
+  if (relicSlotIndex < 0 || relicSlotIndex >= run.relics.length) return false;
+  const [removedId] = run.relics.splice(relicSlotIndex, 1);
+  const def = RELIC_MAP[removedId];
+  const refund = def ? Math.max(2, Math.floor(def.cost / 2)) : 2;
+  run.cash += refund;
+  return true;
+}
+
+export function moveRelicSlot(run, fromIndex, toIndex) {
+  if (
+    fromIndex < 0 ||
+    fromIndex >= run.relics.length ||
+    toIndex < 0 ||
+    toIndex >= run.relics.length ||
+    fromIndex === toIndex
+  ) {
+    return false;
+  }
+  const [item] = run.relics.splice(fromIndex, 1);
+  run.relics.splice(toIndex, 0, item);
+  return true;
+}
+
+export function buyOrbFromShop(run, profile = null) {
+  if (run.phase !== 'shop' || !run.shop || !run.shop.orbOffer) return false;
+  const offer = run.shop.orbOffer;
+  if (offer.sold) return false;
+  const cost = run.mode === 'sandbox' ? 0 : offer.cost;
+  if (run.cash < cost) return false;
+
+  run.cash -= cost;
+  offer.sold = true;
+  run.magazine.push(offer.id);
+
+  if (profile && !profile.discoveredOrbs.includes(offer.id)) {
+    profile.discoveredOrbs.push(offer.id);
+  }
+  return true;
+}
+
+export function addSandboxOrb(run, orbId, profile = null) {
+  if (run.mode !== 'sandbox' || !ORB_TYPES[orbId]) return false;
+  run.magazine.push(orbId);
+  run.orbQueue.unshift(orbId);
+  if (profile && !profile.discoveredOrbs.includes(orbId)) {
+    profile.discoveredOrbs.push(orbId);
+  }
+  return true;
+}
+
+export function removeOrbFromMagazine(run, magIndex, costToRemove = 2) {
+  if (run.magazine.length <= 3) return false; // Keep at least 3 orbs in hopper
+  if (magIndex < 0 || magIndex >= run.magazine.length) return false;
+  const actualCost = run.mode === 'sandbox' ? 0 : costToRemove;
+  if (run.cash < actualCost) return false;
+
+  run.cash -= actualCost;
+  run.magazine.splice(magIndex, 1);
+  const rng = getRunRng(run);
+  run.orbQueue = rng.shuffle(run.magazine);
+  syncRunRng(run, rng);
+  return true;
+}
+
+/**
+ * Leaves the Workshop Shop (or enters Endless Overdrive from Victory) to begin the next round!
+ */
+export function advanceToNextRound(run) {
+  if (run.phase === 'victory') {
+    run.endlessActive = true;
+  } else if (run.phase !== 'shop') {
+    return false;
+  }
+
+  const rng = getRunRng(run);
+
+  if (run.roundInSector < 3) {
+    run.roundInSector += 1;
+  } else {
+    run.sector += 1;
+    run.roundInSector = 1;
+    const nextBoss = selectSectorBoss(rng, run.sector, run.usedBossIds);
+    run.sectorBossId = nextBoss;
+    run.usedBossIds.push(nextBoss);
+  }
+
+  const activeBossId = run.roundInSector === 3 ? run.sectorBossId : null;
+  run.targetQuota = computeRoundQuota(run.sector, run.roundInSector, run.stakeId, activeBossId);
+  run.roundOutput = 0;
+  run.dropsRemaining = computeMaxDropsForRound(run.stakeId, run.relics);
+  run.dropsUsedThisRound = 0;
+  run.cyclesRemaining = 2;
+  run.orbQueue = rng.shuffle(run.magazine);
+  run.shop = null;
+  run.phase = 'playing';
+
+  syncRunRng(run, rng);
+  return true;
+}
+
+export function recordRunToProfile(run, profile, won = false) {
+  if (!profile || run.mode === 'sandbox') return;
+  profile.totalRuns = (profile.totalRuns || 0) + 1;
+  if (won) profile.wins = (profile.wins || 0) + 1;
+  if (run.stats.totalOutput > (profile.bestRunOutput || 0)) {
+    profile.bestRunOutput = run.stats.totalOutput;
+  }
+  if (run.stats.bestSingleDrop > (profile.bestSingleDrop || 0)) {
+    profile.bestSingleDrop = run.stats.bestSingleDrop;
+  }
+  if (run.sector > (profile.highestSector || 1)) {
+    profile.highestSector = run.sector;
+  }
+  if (run.mode === 'daily') {
+    const prev = profile.dailyRecords[run.seedCode] || 0;
+    if (run.stats.totalOutput > prev) {
+      profile.dailyRecords[run.seedCode] = run.stats.totalOutput;
+    }
+  }
+  const summaryEntry = {
+    date: new Date().toISOString().slice(0, 10),
+    mode: run.mode,
+    seed: run.seedCode,
+    tableId: run.tableId,
+    stakeId: run.stakeId,
+    won,
+    sector: run.sector,
+    round: run.roundInSector,
+    totalOutput: run.stats.totalOutput,
+    bestDrop: run.stats.bestSingleDrop,
+    relics: [...run.relics]
+  };
+  profile.recentRuns = [summaryEntry, ...(profile.recentRuns || [])].slice(0, 12);
+}
+
+/**
+ * Generates a compact shareable ASCII/Unicode Run Receipt for clipboard sharing.
+ */
+export function buildShareableReceipt(run) {
+  const table = FOUNDRY_TABLES.find((t) => t.id === run.tableId) || FOUNDRY_TABLES[0];
+  const status =
+    run.phase === 'victory' || (run.endlessActive && run.sector > 8)
+      ? '🏆 VICTORY'
+      : `⚙️ SECTOR ${run.sector}-${run.roundInSector}`;
+  const relicGlyphs =
+    run.relics.length > 0
+      ? run.relics.map((id) => RELIC_MAP[id]?.glyph || '◈').join(' ')
+      : 'None';
+  const gadgetCount = run.pegs.filter((p) => p.type !== 'iron_pin').length;
+
+  return [
+    `DROPWORKS [${run.seedCode}] — ${status}`,
+    `Table: ${table.name} (${run.stakeId.toUpperCase()})`,
+    `Best Drop: ${formatNumber(run.stats.bestSingleDrop)} | Total: ${formatNumber(run.stats.totalOutput)}`,
+    `Max Combo: ${run.stats.highestCombo}x | Gadgets: ${gadgetCount}/${run.pegs.length}`,
+    `Relics: ${relicGlyphs}`
+  ].join('\n');
+}
