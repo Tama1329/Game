@@ -8,7 +8,7 @@ Engineer your own kinetic foundry pegboard, chain **`Sparks × Heat`** multiplie
 
 ## ▶ Play Instantly (Zero Install)
 
-1. **GitHub Pages**: Enable GitHub Pages on `main` (handled automatically by `.github/workflows/ci-and-pages.yml`), or
+1. **GitHub Actions & Pages**: `.github/workflows/ci-and-pages.yml` uploads the standalone build artifact (`dropworks-standalone`) on every push and auto-deploys to GitHub Pages whenever Pages is enabled on the repository.
 2. **Single-File Offline Bundle**: Open [`dist/dropworks-standalone.html`](./dist/dropworks-standalone.html) directly in any desktop or mobile browser—no server, build tools, or internet connection required!
 3. **Local Static Server**:
    ```bash

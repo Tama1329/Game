@@ -19,6 +19,8 @@ concurrency:
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.check_pages.outputs.enabled }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,14 +33,33 @@ jobs:
       - name: Run Unit Tests & Physics Balance Verification
         run: npm run verify
 
-      - name: Upload Pages Artifact
+      - name: Upload Standalone HTML Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: dropworks-standalone
+          path: dist/dropworks-standalone.html
+
+      - name: Check GitHub Pages Status
+        id: check_pages
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/dropworks')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "GitHub Pages is not enabled on this repository; skipping Pages deployment."
+          fi
+
+      - name: Upload Pages Artifact
+        if: steps.check_pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
 
   deploy-pages:
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/dropworks')
+    if: needs.verify-and-build.outputs.pages_enabled == 'true'
     needs: verify-and-build
     runs-on: ubuntu-latest
     environment:
