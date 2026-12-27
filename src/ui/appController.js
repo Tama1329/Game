@@ -1,7 +1,8 @@
 /**
  * DROPWORKS Interactive Application & UI Controller
  * Coordinates input (mouse, touch, keyboard), 60fps animation loop, Workshop shop,
- * spatial peg installation, Sandbox lab, Codex, audio, and local autosaving.
+ * spatial peg installation, Sandbox lab, Codex, Bilingual EN/VI i18n, Player Guide,
+ * 5-step interactive Tutorial Coach, audio, and local autosaving.
  */
 
 import {
@@ -16,6 +17,19 @@ import {
   ACHIEVEMENTS,
   buildTablePegLayout
 } from '../core/catalog.js';
+import {
+  t,
+  localizeRarity,
+  localizePeg,
+  localizeRelic,
+  localizeOrb,
+  localizeBoss,
+  localizeTable,
+  localizeStake,
+  localizeAchievement,
+  GUIDE_SECTIONS,
+  TUTORIAL_STEPS
+} from '../core/i18n.js';
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -67,6 +81,9 @@ export class AppController {
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
 
+    this.tutorialActive = false;
+    this.tutorialStepIndex = 0;
+
     this.run = null;
     this.activeSim = null;
 
@@ -78,8 +95,10 @@ export class AppController {
 
     this.bindElements();
     this.bindEvents();
+    this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
+    this.renderGuideModal();
     this.renderTitleScreen();
 
     // Load background attraction board while title modal is open
@@ -93,11 +112,66 @@ export class AppController {
     requestAnimationFrame((ts) => this.loop(ts));
   }
 
+  getLang() {
+    return this.profile?.settings?.lang === 'vi' ? 'vi' : 'en';
+  }
+
+  tr(key, params = {}) {
+    return t(this.getLang(), key, params);
+  }
+
+  setLanguage(lang) {
+    const normalized = lang === 'vi' ? 'vi' : 'en';
+    this.profile.settings.lang = normalized;
+    saveProfile(this.profile);
+    this.applyStaticTranslations();
+    this.populateSandboxSelectors();
+    this.syncSettingsControls();
+    this.renderGuideModal();
+    this.renderTitleScreen(!this.el.btnCloseTitle.hidden);
+    if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
+    if (!this.el.modalCodex.hidden) this.renderCodexModal();
+    if (!this.el.modalEndgame.hidden && this.run) {
+      this.openEndgameModal(this.run.phase === 'victory');
+    }
+    this.syncAllUI();
+    this.syncTutorialCoachUI();
+  }
+
+  applyStaticTranslations() {
+    const lang = this.getLang();
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = this.tr(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = this.tr(el.dataset.i18nHtml);
+    });
+
+    if (this.el.seedInput) {
+      this.el.seedInput.placeholder = this.tr('seedPlaceholder');
+    }
+    if (this.el.btnLangToggle) {
+      this.el.btnLangToggle.textContent = this.tr('navLangBtn');
+    }
+    if (this.el.btnSpeed) {
+      this.el.btnSpeed.title = this.tr('speedTooltip');
+    }
+
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.setLang === lang);
+    });
+  }
+
   bindElements() {
     const $ = (id) => document.getElementById(id);
     this.el = {
       modeBadge: $('hud-mode-badge'),
       magCount: $('hud-mag-count'),
+      btnLangToggle: $('btn-lang-toggle'),
       muteToggle: $('btn-mute-toggle'),
       installBanner: $('install-banner'),
       installTitle: $('install-banner-title'),
@@ -112,6 +186,13 @@ export class AppController {
       btnCycle: $('btn-cycle-orb'),
       cycleCount: $('hud-cycle-count'),
       btnSpeed: $('btn-speed-toggle'),
+      tutorialCoach: $('tutorial-coach'),
+      tutorialBadge: $('tutorial-step-badge'),
+      tutorialTitle: $('tutorial-step-title'),
+      tutorialBody: $('tutorial-step-body'),
+      btnTutorialPrev: $('btn-tutorial-prev'),
+      btnTutorialNext: $('btn-tutorial-next'),
+      btnTutorialSkip: $('btn-tutorial-skip'),
       sector: $('hud-sector'),
       drops: $('hud-drops'),
       cash: $('hud-cash'),
@@ -153,12 +234,15 @@ export class AppController {
       stakesGrid: $('title-stakes-grid'),
       seedInput: $('input-custom-seed'),
       profileStatsBar: $('profile-stats-bar'),
+      modalGuide: $('modal-guide'),
+      guideGrid: $('guide-sections-grid'),
       modalMagazine: $('modal-magazine'),
       magazineGrid: $('magazine-cards-grid'),
       modalCodex: $('modal-codex'),
       codexTabs: $('codex-tabs'),
       codexGrid: $('codex-content-grid'),
       modalSettings: $('modal-settings'),
+      settingLang: $('setting-lang'),
       settingSfx: $('setting-sfx'),
       settingMusic: $('setting-music'),
       settingShake: $('setting-shake'),
@@ -247,6 +331,7 @@ export class AppController {
         }
       } else if (e.code === 'Escape') {
         this.cancelPendingInstall();
+        this.el.modalGuide.hidden = true;
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
@@ -272,6 +357,41 @@ export class AppController {
     });
     this.el.btnCancelInstall.addEventListener('click', () => this.cancelPendingInstall());
 
+    // Language switchers (Top bar, Title screen, Settings modal)
+    this.el.btnLangToggle.addEventListener('click', () => {
+      this.sound.playClick();
+      this.setLanguage(this.getLang() === 'vi' ? 'en' : 'vi');
+    });
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.sound.playClick();
+        this.setLanguage(btn.dataset.setLang);
+      });
+    });
+    this.el.settingLang.addEventListener('change', (e) => {
+      this.sound.playClick();
+      this.setLanguage(e.target.value);
+    });
+
+    // Tutorial Coach buttons
+    this.el.btnTutorialPrev.addEventListener('click', () => {
+      this.sound.playClick();
+      this.setTutorialStep(Math.max(0, this.tutorialStepIndex - 1));
+    });
+    this.el.btnTutorialNext.addEventListener('click', () => {
+      this.sound.playClick();
+      const total = this.getTutorialSteps().length;
+      if (this.tutorialStepIndex >= total - 1) {
+        this.finishTutorial(true);
+      } else {
+        this.setTutorialStep(this.tutorialStepIndex + 1);
+      }
+    });
+    this.el.btnTutorialSkip.addEventListener('click', () => {
+      this.sound.playClick();
+      this.finishTutorial(false);
+    });
+
     // Topbar modals
     document.getElementById('btn-open-title').addEventListener('click', () => {
       this.sound.playClick();
@@ -281,6 +401,21 @@ export class AppController {
     this.el.btnCloseTitle.addEventListener('click', () => {
       this.sound.playClick();
       this.el.modalTitle.hidden = true;
+    });
+
+    const openGuide = () => {
+      this.sound.playClick();
+      this.renderGuideModal();
+      this.el.modalGuide.hidden = false;
+    };
+    document.getElementById('btn-open-guide').addEventListener('click', openGuide);
+    document.getElementById('btn-title-guide').addEventListener('click', openGuide);
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      this.el.modalGuide.hidden = true;
+    });
+    document.getElementById('btn-guide-start-tutorial').addEventListener('click', () => {
+      this.el.modalGuide.hidden = true;
+      this.startTutorialRun();
     });
 
     const openMag = () => {
@@ -317,6 +452,10 @@ export class AppController {
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       this.el.modalSettings.hidden = true;
     });
+    document.getElementById('btn-replay-tutorial').addEventListener('click', () => {
+      this.el.modalSettings.hidden = true;
+      this.startTutorialRun();
+    });
 
     this.el.muteToggle.addEventListener('click', () => {
       this.profile.settings.muted = !this.profile.settings.muted;
@@ -352,13 +491,16 @@ export class AppController {
 
     // Title modal run starters
     document.getElementById('btn-start-standard').addEventListener('click', () => {
-      this.startRun('standard');
+      this.startRun('standard', false);
+    });
+    document.getElementById('btn-start-tutorial').addEventListener('click', () => {
+      this.startTutorialRun();
     });
     document.getElementById('btn-start-daily').addEventListener('click', () => {
-      this.startRun('daily');
+      this.startRun('daily', false);
     });
     document.getElementById('btn-start-sandbox').addEventListener('click', () => {
-      this.startRun('sandbox');
+      this.startRun('sandbox', false);
     });
     this.el.btnResumeSaved.addEventListener('click', () => {
       const saved = loadActiveRun();
@@ -381,6 +523,9 @@ export class AppController {
     });
     this.el.btnNextRound.addEventListener('click', () => {
       this.cancelPendingInstall();
+      if (this.tutorialActive && this.tutorialStepIndex === 4) {
+        this.finishTutorial(true);
+      }
       if (advanceToNextRound(this.run)) {
         this.sound.playInstall();
         this.persistActiveRun();
@@ -404,7 +549,7 @@ export class AppController {
         saveProfile(this.profile);
         this.syncAllUI();
       } else {
-        this.showToast('Relic already equipped or 5/5 slots full.');
+        this.showToast(this.tr('toastSandboxRelicFull'));
       }
     });
     document.getElementById('btn-sandbox-add-orb').addEventListener('click', () => {
@@ -428,9 +573,9 @@ export class AppController {
       const text = this.el.endgameReceipt.textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          this.showToast('Run Receipt copied to clipboard!');
+          this.showToast(this.tr('toastReceiptCopied'));
         }).catch(() => {
-          this.showToast('Select the receipt box to copy.');
+          this.showToast(this.tr('toastReceiptFallback'));
         });
       }
     });
@@ -450,9 +595,95 @@ export class AppController {
     });
   }
 
+  getTutorialSteps() {
+    return TUTORIAL_STEPS[this.getLang()] || TUTORIAL_STEPS.en;
+  }
+
+  clearTutorialHighlights() {
+    document.querySelectorAll('.tutorial-highlight').forEach((node) => {
+      node.classList.remove('tutorial-highlight');
+    });
+  }
+
+  startTutorialRun() {
+    this.selectedTableId = 'standard_mill';
+    this.selectedStakeId = 'apprentice';
+    this.startRun('standard', true);
+  }
+
+  setTutorialStep(idx) {
+    const steps = this.getTutorialSteps();
+    this.tutorialStepIndex = clamp(idx, 0, steps.length - 1);
+    this.syncTutorialCoachUI();
+  }
+
+  advanceTutorialOnEvent(eventName) {
+    if (!this.tutorialActive) return;
+    if (eventName === 'drop_started' && this.tutorialStepIndex === 0) {
+      this.setTutorialStep(1);
+    } else if (eventName === 'mag_pulse' && this.tutorialStepIndex === 1) {
+      this.setTutorialStep(2);
+    } else if (eventName === 'drop_finished' && this.tutorialStepIndex === 1) {
+      this.setTutorialStep(2);
+    } else if (eventName === 'round_cleared') {
+      this.setTutorialStep(4);
+    } else if (eventName === 'peg_installed' && this.tutorialStepIndex === 4) {
+      this.finishTutorial(true);
+    }
+  }
+
+  finishTutorial(showDoneToast = false) {
+    this.tutorialActive = false;
+    this.tutorialStepIndex = 0;
+    this.profile.tutorialCompleted = true;
+    saveProfile(this.profile);
+    this.clearTutorialHighlights();
+    if (this.el.tutorialCoach) {
+      this.el.tutorialCoach.hidden = true;
+    }
+    if (showDoneToast) {
+      this.showToast(this.tr('toastTutorialComplete'));
+    }
+  }
+
+  syncTutorialCoachUI() {
+    this.clearTutorialHighlights();
+    if (!this.tutorialActive || !this.el.tutorialCoach) {
+      if (this.el.tutorialCoach) this.el.tutorialCoach.hidden = true;
+      return;
+    }
+
+    const steps = this.getTutorialSteps();
+    const step = steps[this.tutorialStepIndex];
+    if (!step) return;
+
+    this.el.tutorialCoach.hidden = false;
+    this.el.tutorialBadge.textContent = this.tr('tutorialBadge', {
+      step: this.tutorialStepIndex + 1,
+      total: steps.length
+    });
+    this.el.tutorialTitle.textContent = step.title;
+    this.el.tutorialBody.innerHTML = step.body;
+    this.el.btnTutorialPrev.disabled = this.tutorialStepIndex === 0;
+    this.el.btnTutorialNext.textContent =
+      this.tutorialStepIndex >= steps.length - 1
+        ? this.tr('btnTutorialFinish')
+        : this.tr('btnTutorialNext');
+
+    if (step.targetSelector) {
+      const target = document.querySelector(step.targetSelector);
+      if (target && !target.hidden) target.classList.add('tutorial-highlight');
+    }
+    if (step.extraSelector) {
+      const extra = document.querySelector(step.extraSelector);
+      if (extra && !extra.hidden) extra.classList.add('tutorial-highlight');
+    }
+  }
+
   isAnyModalOpen() {
     return (
       !this.el.modalTitle.hidden ||
+      !this.el.modalGuide.hidden ||
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
       !this.el.modalSettings.hidden ||
@@ -461,30 +692,48 @@ export class AppController {
   }
 
   populateSandboxSelectors() {
+    const lang = this.getLang();
+    const prevPeg = this.el.sandboxPegSelect.value || 'overclock_core';
+    const prevRelic = this.el.sandboxRelicSelect.value;
+    const prevOrb = this.el.sandboxOrbSelect.value || 'nova';
+
     this.el.sandboxPegSelect.innerHTML = Object.values(PEG_TYPES)
-      .map((p) => `<option value="${p.id}">${p.glyph} ${p.name} (${p.rarity})</option>`)
+      .map((raw) => {
+        const p = localizePeg(lang, raw);
+        return `<option value="${p.id}">${p.glyph} ${p.name} (${localizeRarity(lang, p.rarity)})</option>`;
+      })
       .join('');
-    this.el.sandboxPegSelect.value = 'overclock_core';
+    this.el.sandboxPegSelect.value = prevPeg;
 
     this.el.sandboxRelicSelect.innerHTML = RELICS
-      .map((r) => `<option value="${r.id}">${r.glyph} ${r.name}</option>`)
+      .map((raw) => {
+        const r = localizeRelic(lang, raw);
+        return `<option value="${r.id}">${r.glyph} ${r.name}</option>`;
+      })
       .join('');
+    if (prevRelic) this.el.sandboxRelicSelect.value = prevRelic;
 
     this.el.sandboxOrbSelect.innerHTML = Object.values(ORB_TYPES)
-      .map((o) => `<option value="${o.id}">${o.glyph} ${o.name}</option>`)
+      .map((raw) => {
+        const o = localizeOrb(lang, raw);
+        return `<option value="${o.id}">${o.glyph} ${o.name}</option>`;
+      })
       .join('');
-    this.el.sandboxOrbSelect.value = 'nova';
+    this.el.sandboxOrbSelect.value = prevOrb;
   }
 
   syncSettingsControls() {
     const s = this.profile.settings;
+    const lang = this.getLang();
+    if (this.el.settingLang) this.el.settingLang.value = lang;
     this.el.settingSfx.value = Math.round((s.sfxVolume ?? 0.75) * 100);
     this.el.settingMusic.value = Math.round((s.musicVolume ?? 0.45) * 100);
     this.el.settingShake.checked = s.screenShake !== false;
     this.el.settingReducedMotion.checked = Boolean(s.reducedMotion);
     this.el.settingHighContrast.checked = Boolean(s.highContrast);
-    this.el.muteToggle.textContent = s.muted ? '🔇 Muted' : '🔊 SFX';
+    this.el.muteToggle.textContent = s.muted ? this.tr('navMuted') : this.tr('navSfx');
     this.el.btnSpeed.textContent = `${(s.simSpeed || 1.0).toFixed(1)}×`;
+    this.el.btnLangToggle.textContent = this.tr('navLangBtn');
   }
 
   cycleSimSpeed() {
@@ -497,7 +746,7 @@ export class AppController {
     this.sound.playClick();
   }
 
-  startRun(mode = 'standard') {
+  startRun(mode = 'standard', forceTutorial = false) {
     this.sound.unlock();
     this.sound.playInstall();
     this.activeSim = null;
@@ -508,17 +757,29 @@ export class AppController {
       mode,
       tableId: this.selectedTableId,
       stakeId: this.selectedStakeId,
-      seed: mode === 'standard' && customSeed ? customSeed : null
+      seed: mode === 'standard' && customSeed && !forceTutorial ? customSeed : null
     });
 
     this.launchX = 300;
     this.aimX = 300;
     this.aimY = 300;
     this.el.modalTitle.hidden = true;
+    this.el.modalGuide.hidden = true;
     this.el.modalEndgame.hidden = true;
+
+    const autoStartTutorial =
+      mode === 'standard' && !this.profile.tutorialCompleted && this.profile.totalRuns === 0;
+    if (forceTutorial || autoStartTutorial) {
+      this.tutorialActive = true;
+      this.tutorialStepIndex = 0;
+    } else {
+      this.tutorialActive = false;
+      this.clearTutorialHighlights();
+    }
 
     this.persistActiveRun();
     this.syncAllUI();
+    this.syncTutorialCoachUI();
   }
 
   persistActiveRun() {
@@ -573,23 +834,19 @@ export class AppController {
 
   findSmartPegSlot(pegTypeId) {
     if (!this.run || this.run.pegs.length === 0) return 0;
-    // Prefer unupgraded iron_pin slots near center & amplifiers
     let bestIdx = 0;
     let bestScore = -Infinity;
     for (let i = 0; i < this.run.pegs.length; i++) {
       const p = this.run.pegs[i];
       let score = p.type === 'iron_pin' ? 1000 : -200;
-      // Favor central high-traffic zone
       score -= Math.abs(p.x - 300) * 0.8;
       score -= Math.abs(p.y - 310) * 0.4;
       if (pegTypeId === 'amplifier_gear') {
-        // Count nearby gadget pegs to buff
         const gadgetsNearby = this.run.pegs.filter(
           (other, idx) => idx !== i && other.type !== 'iron_pin' && Math.hypot(other.x - p.x, other.y - p.y) <= 98
         ).length;
         score += gadgetsNearby * 90;
       } else {
-        // Favor slots already buffed by an amplifier_gear
         const ampsNearby = this.run.pegs.filter(
           (other, idx) => idx !== i && other.type === 'amplifier_gear' && Math.hypot(other.x - p.x, other.y - p.y) <= 98
         ).length;
@@ -615,16 +872,22 @@ export class AppController {
     );
     if (ok) {
       const p = this.run.pegs[pegSlotIndex];
-      const def = PEG_TYPES[p.type] || PEG_TYPES.iron_pin;
+      const def = localizePeg(this.getLang(), PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
       this.sound.playInstall();
       this.renderer.spawnParticles(p.x, p.y, def.color, 14, 165, this.profile.settings);
-      this.renderer.spawnPopup(p.x, p.y - 14, `INSTALLED ${def.name.toUpperCase()}!`, 'cash');
+      this.renderer.spawnPopup(
+        p.x,
+        p.y - 14,
+        this.tr('popupInstalled', { name: def.name.toUpperCase() }),
+        'cash'
+      );
       if (pending.source !== 'sandbox') {
         this.sandboxPendingPegId = null;
       }
       saveProfile(this.profile);
       this.persistActiveRun();
       this.syncAllUI();
+      this.advanceTutorialOnEvent('peg_installed');
     }
   }
 
@@ -638,23 +901,24 @@ export class AppController {
     const nearIdx = this.findNearestPegIndex(x, y, 24);
     this.renderer.hoveredPegIndex = nearIdx;
 
+    const lang = this.getLang();
     if (nearIdx >= 0 && this.run) {
       const p = this.run.pegs[nearIdx];
-      const def = PEG_TYPES[p.type] || PEG_TYPES.iron_pin;
-      const bonus = p.bonusSparks ? ` (+${p.bonusSparks} scaled)` : '';
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      const bonus = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
       this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} — ${def.summary}`;
-      this.el.inspectorCoords.textContent = `SLOT #${nearIdx + 1}`;
+      this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: nearIdx + 1 });
     } else {
       const pending = this.getPendingInstall();
       if (pending) {
-        const def = PEG_TYPES[pending.pegTypeId];
-        this.el.inspectorText.textContent = `Select any peg slot on the machine to install ${def.name}.`;
-        this.el.inspectorCoords.textContent = 'INSTALL';
+        const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId]);
+        this.el.inspectorText.textContent = this.tr('inspectorInstall', { name: def.name });
+        this.el.inspectorCoords.textContent = this.tr('inspectorInstallTag');
       } else if (this.activeSim) {
-        this.el.inspectorText.textContent = 'Drop in progress — trigger MAG-PULSE [SPACE / Right-Click] to kick orbs upward!';
-        this.el.inspectorCoords.textContent = 'LIVE';
+        this.el.inspectorText.textContent = this.tr('inspectorLive');
+        this.el.inspectorCoords.textContent = this.tr('inspectorLiveTag');
       } else {
-        this.el.inspectorText.textContent = 'Aim along the top rail & click or press SPACE to drop. Hover any peg to inspect.';
+        this.el.inspectorText.textContent = this.tr('inspectorDefault');
         this.el.inspectorCoords.textContent = `X:${Math.round(this.launchX)}`;
       }
     }
@@ -667,6 +931,7 @@ export class AppController {
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
+    this.advanceTutorialOnEvent('drop_started');
   }
 
   handleMagPulse(tx, ty) {
@@ -674,6 +939,7 @@ export class AppController {
     if (this.activeSim.triggerMagPulse(tx, ty)) {
       this.sound.playMagPulse();
       this.syncLiveOdometer();
+      this.advanceTutorialOnEvent('mag_pulse');
     }
   }
 
@@ -756,36 +1022,52 @@ export class AppController {
 
   onDropFinished(summary) {
     if (!this.run) return;
+    const lang = this.getLang();
     const { outcome, newlyUnlocked } = commitDropResult(this.run, summary, this.profile);
     saveProfile(this.profile);
     this.persistActiveRun();
 
     for (const achId of newlyUnlocked) {
-      const ach = ACHIEVEMENTS.find((a) => a.id === achId);
-      if (ach) this.showToast(`🏆 Milestone Unlocked: ${ach.name}`);
+      const rawAch = ACHIEVEMENTS.find((a) => a.id === achId);
+      if (rawAch) {
+        const ach = localizeAchievement(lang, rawAch);
+        this.showToast(this.tr('toastMilestone', { name: ach.name }));
+      }
     }
 
     if (outcome === 'round_cleared') {
       this.sound.playRoundClear();
-      this.showToast(`Quota Smashed! +$${this.run.lastRoundReward.totalPayout} Bullion`);
+      this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
+      this.advanceTutorialOnEvent('round_cleared');
     } else if (outcome === 'victory') {
       this.sound.playVictory();
+      this.finishTutorial(false);
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
       this.sound.playGameOver();
+      this.finishTutorial(false);
       this.openEndgameModal(false);
+    } else {
+      this.advanceTutorialOnEvent('drop_finished');
     }
 
     this.syncAllUI();
   }
 
   openEndgameModal(won) {
-    this.el.endgameHeading.textContent = won ? '🏆 GRAND FOUNDRY VICTORY!' : '⚙ QUOTA SHORTFALL';
+    this.el.endgameHeading.textContent = won
+      ? this.tr('endgameVictoryTitle')
+      : this.tr('endgameDefeatTitle');
     this.el.endgameHeading.className = won ? 'hero-title text-brass' : 'hero-title text-coral';
     this.el.endgameSubtitle.textContent = won
-      ? 'You conquered Sector 8-3 (The Grand Overseer)! Copy your Run Receipt or push your machine into Endless Overdrive.'
-      : `Your shift ended in Sector ${this.run.sector}-${this.run.roundInSector} (${formatNumber(this.run.roundOutput)} / ${formatNumber(this.run.targetQuota)}).`;
-    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run);
+      ? this.tr('endgameVictorySub')
+      : this.tr('endgameDefeatSub', {
+          sector: this.run.sector,
+          round: this.run.roundInSector,
+          output: formatNumber(this.run.roundOutput),
+          quota: formatNumber(this.run.targetQuota)
+        });
+    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run, this.getLang());
     this.el.btnEndless.hidden = !won;
     this.el.modalEndgame.hidden = false;
   }
@@ -803,13 +1085,14 @@ export class AppController {
   syncAllUI() {
     if (!this.run) return;
     const r = this.run;
+    const lang = this.getLang();
 
     const modeLabel =
       r.mode === 'daily'
-        ? `DAILY [${r.seedCode}]`
+        ? this.tr('modeDaily', { seed: r.seedCode })
         : r.mode === 'sandbox'
-          ? 'SANDBOX LAB'
-          : `SEED ${r.seedCode}`;
+          ? this.tr('modeSandbox')
+          : this.tr('modeSeed', { seed: r.seedCode });
     this.el.modeBadge.textContent = modeLabel;
     this.el.magCount.textContent = String(r.magazine.length);
 
@@ -819,11 +1102,15 @@ export class AppController {
 
     const roundType =
       r.roundInSector === 3
-        ? 'BOSS TRIBULATION QUOTA'
+        ? this.tr('roundBoss')
         : r.roundInSector === 2
-          ? 'REFINERY QUOTA'
-          : 'STANDARD QUOTA';
-    this.el.roundLabel.textContent = `SECTOR ${r.sector}-${r.roundInSector} • ${roundType}`;
+          ? this.tr('roundRefinery')
+          : this.tr('roundStandard');
+    this.el.roundLabel.textContent = this.tr('roundLabel', {
+      sector: r.sector,
+      round: r.roundInSector,
+      type: roundType
+    });
     this.el.roundOutput.textContent = formatNumber(r.roundOutput);
     this.el.targetQuota.textContent = formatNumber(r.targetQuota);
 
@@ -831,15 +1118,21 @@ export class AppController {
     this.el.quotaBar.style.width = `${pct.toFixed(1)}%`;
 
     // Boss forecast / active plate
-    const boss = getUpcomingBoss(r);
-    if (boss) {
+    const rawBoss = getUpcomingBoss(r);
+    if (rawBoss) {
+      const boss = localizeBoss(lang, rawBoss);
       const isBossNow = r.roundInSector === 3;
       this.el.bossPlate.classList.toggle('is-active', isBossNow);
       this.el.bossGlyph.textContent = boss.glyph;
       this.el.bossTitle.textContent = isBossNow
-        ? `ACTIVE TRIBULATION: ${boss.name}`
-        : `Round ${r.sector}-3 Boss Forecast: ${boss.name}`;
+        ? this.tr('bossActive', { name: boss.name })
+        : this.tr('bossForecast', { sector: r.sector, name: boss.name });
       this.el.bossDesc.textContent = boss.summary;
+    }
+
+    if (!this.getPendingInstall() && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
+      this.el.inspectorText.textContent = this.tr('inspectorDefault');
+      this.el.inspectorCoords.textContent = this.tr('inspectorReady');
     }
 
     this.syncLiveOdometer();
@@ -856,6 +1149,7 @@ export class AppController {
     if (isShop) {
       this.renderWorkshopPanel();
     }
+    this.syncTutorialCoachUI();
   }
 
   syncLiveOdometer() {
@@ -866,7 +1160,7 @@ export class AppController {
       this.el.odoHeat.textContent = `${snap.heat.toFixed(2)}×`;
       this.el.odoOutput.textContent = formatNumber(snap.projectedOutput);
       this.el.combo.textContent = `${snap.totalBounces}×`;
-      this.el.gateBadge.textContent = `GATE ×${snap.gateMultiplier.toFixed(2)}`;
+      this.el.gateBadge.textContent = this.tr('gateCurrent', { mult: snap.gateMultiplier.toFixed(2) });
       this.el.pulseCount.textContent = String(snap.pulseCharges);
       this.el.btnPulse.disabled = snap.pulseCharges <= 0;
       const previewCash = Math.max(0, this.run.cash + snap.cashEarnedThisDrop);
@@ -877,14 +1171,14 @@ export class AppController {
       this.el.odoHeat.textContent = `${s.finalHeat.toFixed(2)}×`;
       this.el.odoOutput.textContent = formatNumber(s.output);
       this.el.combo.textContent = `${s.totalBounces}×`;
-      this.el.gateBadge.textContent = `LAST GATE ×${s.gateMultiplier.toFixed(2)}`;
+      this.el.gateBadge.textContent = this.tr('gateLast', { mult: s.gateMultiplier.toFixed(2) });
     } else {
       const orb = ORB_TYPES[peekCurrentOrb(this.run)] || ORB_TYPES.steel;
       this.el.odoSparks.textContent = String(orb.baseSparks);
       this.el.odoHeat.textContent = `${orb.baseHeat.toFixed(2)}×`;
       this.el.odoOutput.textContent = String(Math.round(orb.baseSparks * orb.baseHeat));
       this.el.combo.textContent = '0×';
-      this.el.gateBadge.textContent = 'READY';
+      this.el.gateBadge.textContent = this.tr('gateReady');
     }
   }
 
@@ -914,30 +1208,34 @@ export class AppController {
       this.el.installBanner.hidden = true;
       return;
     }
-    const def = PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin;
+    const def = localizePeg(this.getLang(), PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
     this.el.installBanner.hidden = false;
-    this.el.installTitle.textContent = `INSTALLING: ${def.glyph} ${def.name.toUpperCase()}`;
-    this.el.installSub.textContent = `${def.summary} — Click any peg slot on the machine or click Smart-Place.`;
+    this.el.installTitle.textContent = this.tr('installTitle', {
+      glyph: def.glyph,
+      name: def.name.toUpperCase()
+    });
+    this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
   }
 
   renderRelicsRack() {
+    const lang = this.getLang();
     const slots = [];
     for (let i = 0; i < 5; i++) {
       const relicId = this.run.relics[i];
       if (!relicId) {
-        slots.push(`<div class="relic-card empty"><span>Slot ${i + 1}</span></div>`);
+        slots.push(`<div class="relic-card empty"><span>${this.tr('relicSlotEmpty', { num: i + 1 })}</span></div>`);
         continue;
       }
-      const def = RELIC_MAP[relicId];
+      const def = localizeRelic(lang, RELIC_MAP[relicId]);
       const refund = Math.max(2, Math.floor(def.cost / 2));
       slots.push(`
         <div class="relic-card" title="${def.name}: ${def.summary}">
           <span class="relic-icon">${def.glyph}</span>
           <span class="relic-name">${def.name}</span>
           <div class="relic-controls">
-            ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="Move Left">←</button>` : ''}
-            ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="Move Right">→</button>` : ''}
-            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="Sell for $${refund}">$${refund}</button>
+            ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="${this.tr('relicMoveLeft')}">←</button>` : ''}
+            ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="${this.tr('relicMoveRight')}">→</button>` : ''}
+            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="${this.tr('relicSellTitle', { refund })}">$${refund}</button>
           </div>
         </div>
       `);
@@ -973,14 +1271,15 @@ export class AppController {
   }
 
   renderOrbQueue() {
+    const lang = this.getLang();
     const queue = this.run.orbQueue.slice(0, 5);
     this.el.orbQueue.innerHTML = queue
       .map((orbId, idx) => {
-        const def = ORB_TYPES[orbId] || ORB_TYPES.steel;
+        const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
           <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" title="${def.summary}">
             <span class="orb-dot" style="background:${def.color}"></span>
-            <span>${idx === 0 ? 'NEXT: ' : ''}${def.name}</span>
+            <span>${idx === 0 ? this.tr('orbNextPrefix') : ''}${def.name}</span>
           </div>
         `;
       })
@@ -990,30 +1289,33 @@ export class AppController {
   renderWorkshopPanel() {
     const shop = this.run.shop;
     if (!shop) return;
+    const lang = this.getLang();
 
     const rw = this.run.lastRoundReward;
     if (rw) {
       const parts = [
-        `Base +$${rw.baseWage}`,
-        `Unused Drops +$${rw.unusedBonus}`,
-        `Interest +$${rw.interest}`
+        this.tr('payoutBase', { amount: rw.baseWage }),
+        this.tr('payoutUnused', { amount: rw.unusedBonus }),
+        this.tr('payoutInterest', { amount: rw.interest })
       ];
-      if (rw.bossBonus > 0) parts.push(`Auditor Clear +$${rw.bossBonus}`);
+      if (rw.bossBonus > 0) parts.push(this.tr('payoutBoss', { amount: rw.bossBonus }));
       this.el.payoutBox.innerHTML = `
-        <span><strong class="text-mint">✓ Sector ${rw.clearedSector}-${rw.clearedRound} Cleared!</strong> (${parts.join(' • ')})</span>
-        <strong class="text-brass">Total Payout: +$${rw.totalPayout}</strong>
+        <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
+        <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
     }
 
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
-    this.el.btnReroll.textContent = `↻ Reroll ($${rerollCost})`;
+    this.el.btnReroll.textContent = this.tr('btnReroll', { cost: rerollCost });
     this.el.btnReroll.disabled = this.run.cash < rerollCost;
 
     // Free blueprints
-    this.el.blueprintStatus.textContent = shop.blueprintClaimed ? '✓ CLAIMED' : '1 FREE PICK';
+    this.el.blueprintStatus.textContent = shop.blueprintClaimed
+      ? this.tr('blueprintClaimed')
+      : this.tr('blueprintFreePick');
     this.el.blueprintsGrid.innerHTML = shop.freeBlueprints
       .map((pegId, idx) => {
-        const def = PEG_TYPES[pegId];
+        const def = localizePeg(lang, PEG_TYPES[pegId]);
         const isSelected =
           shop.pendingPegInstall &&
           shop.pendingPegInstall.source === 'blueprint' &&
@@ -1023,7 +1325,7 @@ export class AppController {
             <div>
               <div class="item-top">
                 <span class="item-name">${def.glyph} ${def.name}</span>
-                <span class="rarity-tag rarity-${def.rarity}">${def.rarity}</span>
+                <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
               </div>
               <div class="item-desc">${def.summary}</div>
             </div>
@@ -1033,7 +1335,7 @@ export class AppController {
               data-bp-pick="${idx}"
               ${shop.blueprintClaimed ? 'disabled' : ''}
             >
-              ${shop.blueprintClaimed ? 'Claimed' : isSelected ? 'Smart-Place Now ▶' : 'Install FREE'}
+              ${shop.blueprintClaimed ? this.tr('btnClaimed') : isSelected ? this.tr('btnSmartPlaceNow') : this.tr('btnInstallFree')}
             </button>
           </div>
         `;
@@ -1062,7 +1364,7 @@ export class AppController {
     // Paid Gadget Pegs
     this.el.pegsGrid.innerHTML = shop.pegOffers
       .map((offer, idx) => {
-        const def = PEG_TYPES[offer.id];
+        const def = localizePeg(lang, PEG_TYPES[offer.id]);
         const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
         const isSelected =
           shop.pendingPegInstall &&
@@ -1074,7 +1376,7 @@ export class AppController {
             <div>
               <div class="item-top">
                 <span class="item-name">${def.glyph} ${def.name}</span>
-                <span class="rarity-tag rarity-${def.rarity}">${def.rarity}</span>
+                <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
               </div>
               <div class="item-desc">${def.summary}</div>
             </div>
@@ -1084,7 +1386,7 @@ export class AppController {
               data-shop-peg="${idx}"
               ${offer.sold || !canAfford ? 'disabled' : ''}
             >
-              ${offer.sold ? 'Installed' : isSelected ? 'Smart-Place Now ▶' : `Buy & Install ($${cost})`}
+              ${offer.sold ? this.tr('btnInstalled') : isSelected ? this.tr('btnSmartPlaceNow') : this.tr('btnBuyInstall', { cost })}
             </button>
           </div>
         `;
@@ -1113,7 +1415,7 @@ export class AppController {
     // Relics + Orb offer
     const cards = [];
     shop.relicOffers.forEach((offer, idx) => {
-      const def = RELIC_MAP[offer.id];
+      const def = localizeRelic(lang, RELIC_MAP[offer.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
       const canBuy = !offer.sold && this.run.cash >= cost && this.run.relics.length < 5;
       cards.push(`
@@ -1121,12 +1423,12 @@ export class AppController {
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
-              <span class="rarity-tag rarity-${def.rarity}">RELIC • ${def.rarity}</span>
+              <span class="rarity-tag rarity-${def.rarity}">${this.tr('tagRelic', { rarity: localizeRarity(lang, def.rarity) })}</span>
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm btn-teal" data-shop-relic="${idx}" ${canBuy ? '' : 'disabled'}>
-            ${offer.sold ? 'Equipped' : this.run.relics.length >= 5 ? 'Slots Full (5/5)' : `Equip Relic ($${cost})`}
+            ${offer.sold ? this.tr('btnEquipped') : this.run.relics.length >= 5 ? this.tr('btnSlotsFull') : this.tr('btnEquipRelic', { cost })}
           </button>
         </div>
       `);
@@ -1134,7 +1436,7 @@ export class AppController {
 
     if (shop.orbOffer) {
       const o = shop.orbOffer;
-      const def = ORB_TYPES[o.id];
+      const def = localizeOrb(lang, ORB_TYPES[o.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : o.cost;
       const canBuy = !o.sold && this.run.cash >= cost;
       cards.push(`
@@ -1142,12 +1444,12 @@ export class AppController {
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
-              <span class="rarity-tag rarity-uncommon">HOPPER ORB</span>
+              <span class="rarity-tag rarity-uncommon">${this.tr('tagHopperOrb')}</span>
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm" id="btn-buy-shop-orb" ${canBuy ? '' : 'disabled'}>
-            ${o.sold ? 'Added to Hopper' : `Add Orb ($${cost})`}
+            ${o.sold ? this.tr('btnAddedHopper') : this.tr('btnAddOrb', { cost })}
           </button>
         </div>
       `);
@@ -1162,8 +1464,11 @@ export class AppController {
         if (res.ok) {
           this.sound.playInstall();
           for (const achId of res.newlyUnlocked) {
-            const ach = ACHIEVEMENTS.find((a) => a.id === achId);
-            if (ach) this.showToast(`🏆 Milestone Unlocked: ${ach.name}`);
+            const rawAch = ACHIEVEMENTS.find((a) => a.id === achId);
+            if (rawAch) {
+              const ach = localizeAchievement(lang, rawAch);
+              this.showToast(this.tr('toastMilestone', { name: ach.name }));
+            }
           }
           saveProfile(this.profile);
           this.persistActiveRun();
@@ -1185,7 +1490,25 @@ export class AppController {
     }
   }
 
+  renderGuideModal() {
+    if (!this.el.guideGrid) return;
+    const sections = GUIDE_SECTIONS[this.getLang()] || GUIDE_SECTIONS.en;
+    this.el.guideGrid.innerHTML = sections
+      .map(
+        (sec) => `
+          <div class="guide-card">
+            <h3 class="guide-card-title"><span>${sec.icon}</span><span>${sec.title}</span></h3>
+            <ul class="guide-list">
+              ${sec.bullets.map((b) => `<li>${b}</li>`).join('')}
+            </ul>
+          </div>
+        `
+      )
+      .join('');
+  }
+
   renderTitleScreen(allowClose = false) {
+    const lang = this.getLang();
     this.el.btnCloseTitle.hidden = !allowClose;
 
     const saved = loadActiveRun();
@@ -1195,20 +1518,29 @@ export class AppController {
       saved.phase !== 'victory' &&
       (saved.sector > 1 || saved.roundInSector > 1 || (saved.stats && saved.stats.totalDropsFired > 0));
     if (hasProgress) {
-      const tbl = FOUNDRY_TABLES.find((t) => t.id === saved.tableId) || FOUNDRY_TABLES[0];
+      const rawTbl = FOUNDRY_TABLES.find((tbl) => tbl.id === saved.tableId) || FOUNDRY_TABLES[0];
+      const tbl = localizeTable(lang, rawTbl);
       this.el.resumeBanner.hidden = false;
-      this.el.resumeDesc.textContent = `${tbl.name} • Sector ${saved.sector}-${saved.roundInSector} • $${saved.cash} Bullion`;
+      this.el.resumeDesc.textContent = this.tr('resumeDesc', {
+        table: tbl.name,
+        sector: saved.sector,
+        round: saved.roundInSector,
+        cash: saved.cash
+      });
     } else {
       this.el.resumeBanner.hidden = true;
     }
 
-    this.el.tablesGrid.innerHTML = FOUNDRY_TABLES.map((t) => `
-      <button type="button" class="choice-tile ${this.selectedTableId === t.id ? 'active' : ''}" data-select-table="${t.id}">
-        <div class="choice-title">${t.name}</div>
-        <div class="choice-sub">${t.subtitle}</div>
-        <div class="choice-desc">${t.description}</div>
-      </button>
-    `).join('');
+    this.el.tablesGrid.innerHTML = FOUNDRY_TABLES.map((raw) => {
+      const tbl = localizeTable(lang, raw);
+      return `
+        <button type="button" class="choice-tile ${this.selectedTableId === tbl.id ? 'active' : ''}" data-select-table="${tbl.id}">
+          <div class="choice-title">${tbl.name}</div>
+          <div class="choice-sub">${tbl.subtitle}</div>
+          <div class="choice-desc">${tbl.description}</div>
+        </button>
+      `;
+    }).join('');
 
     this.el.tablesGrid.querySelectorAll('[data-select-table]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1218,13 +1550,16 @@ export class AppController {
       });
     });
 
-    this.el.stakesGrid.innerHTML = DIFFICULTY_STAKES.map((s) => `
-      <button type="button" class="choice-tile ${this.selectedStakeId === s.id ? 'active' : ''}" data-select-stake="${s.id}">
-        <div class="choice-title">${s.name}</div>
-        <div class="choice-sub">$${s.startingCash} Start • ${s.quotaScale}× Quota</div>
-        <div class="choice-desc">${s.summary}</div>
-      </button>
-    `).join('');
+    this.el.stakesGrid.innerHTML = DIFFICULTY_STAKES.map((raw) => {
+      const s = localizeStake(lang, raw);
+      return `
+        <button type="button" class="choice-tile ${this.selectedStakeId === s.id ? 'active' : ''}" data-select-stake="${s.id}">
+          <div class="choice-title">${s.name}</div>
+          <div class="choice-sub">${this.tr('stakeMeta', { cash: s.startingCash, scale: s.quotaScale })}</div>
+          <div class="choice-desc">${s.summary}</div>
+        </button>
+      `;
+    }).join('');
 
     this.el.stakesGrid.querySelectorAll('[data-select-stake]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1237,19 +1572,20 @@ export class AppController {
     const todaySeed = getTodayDailySeed();
     const dailyBest = this.profile.dailyRecords?.[todaySeed] || 0;
     this.el.profileStatsBar.innerHTML = `
-      <span>RUNS: ${this.profile.totalRuns} | WINS: ${this.profile.wins}</span>
-      <span>BEST DROP: ${formatNumber(this.profile.bestSingleDrop)}</span>
-      <span>TODAY (${todaySeed}): ${dailyBest > 0 ? formatNumber(dailyBest) : 'UNPLAYED'}</span>
+      <span>${this.tr('statsRunsWins', { runs: this.profile.totalRuns, wins: this.profile.wins })}</span>
+      <span>${this.tr('statsBestDrop', { best: formatNumber(this.profile.bestSingleDrop) })}</span>
+      <span>${this.tr('statsToday', { seed: todaySeed, val: dailyBest > 0 ? formatNumber(dailyBest) : this.tr('statsUnplayed') })}</span>
     `;
   }
 
   renderMagazineModal() {
     if (!this.run) return;
+    const lang = this.getLang();
     const canTrim = !this.activeSim && this.run.magazine.length > 3 && (this.run.cash >= 2 || this.run.mode === 'sandbox');
     const trimCost = this.run.mode === 'sandbox' ? 0 : 2;
     this.el.magazineGrid.innerHTML = this.run.magazine
       .map((orbId, idx) => {
-        const def = ORB_TYPES[orbId] || ORB_TYPES.steel;
+        const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
           <div class="shop-item">
             <div>
@@ -1260,7 +1596,7 @@ export class AppController {
               <div class="item-desc">${def.summary}</div>
             </div>
             <button type="button" class="btn btn-sm" data-trim-orb="${idx}" ${canTrim ? '' : 'disabled'}>
-              ${this.run.magazine.length <= 3 ? 'Min 3 Orbs' : `Scrap Orb ($${trimCost})`}
+              ${this.run.magazine.length <= 3 ? this.tr('magMinOrbs') : this.tr('magScrapOrb', { cost: trimCost })}
             </button>
           </div>
         `;
@@ -1281,6 +1617,7 @@ export class AppController {
   }
 
   renderCodexModal() {
+    const lang = this.getLang();
     this.el.codexTabs.querySelectorAll('[data-codex-tab]').forEach((btn) => {
       btn.classList.toggle('btn-primary', btn.dataset.codexTab === this.activeCodexTab);
     });
@@ -1288,13 +1625,14 @@ export class AppController {
     let html = '';
     if (this.activeCodexTab === 'pegs') {
       html = Object.values(PEG_TYPES)
-        .map((p) => {
+        .map((raw) => {
+          const p = localizePeg(lang, raw);
           const seen = this.profile.discoveredPegs.includes(p.id);
           return `
             <div class="shop-item">
               <div class="item-top">
                 <span class="item-name" style="color:${p.accent}">${p.glyph} ${p.name}</span>
-                <span class="rarity-tag rarity-${p.rarity}">${seen ? p.rarity : 'NEW'}</span>
+                <span class="rarity-tag rarity-${p.rarity}">${seen ? localizeRarity(lang, p.rarity) : this.tr('codexNew')}</span>
               </div>
               <div class="item-desc">${p.summary}</div>
               <div style="font-size:0.7rem;color:var(--ink-muted)">${p.detail}</div>
@@ -1303,13 +1641,14 @@ export class AppController {
         })
         .join('');
     } else if (this.activeCodexTab === 'relics') {
-      html = RELICS.map((r) => {
+      html = RELICS.map((raw) => {
+        const r = localizeRelic(lang, raw);
         const seen = this.profile.discoveredRelics.includes(r.id);
         return `
           <div class="shop-item">
             <div class="item-top">
               <span class="item-name">${r.glyph} ${r.name}</span>
-              <span class="rarity-tag rarity-${r.rarity}">${seen ? 'DISCOVERED' : r.rarity}</span>
+              <span class="rarity-tag rarity-${r.rarity}">${seen ? this.tr('codexDiscovered') : localizeRarity(lang, r.rarity)}</span>
             </div>
             <div class="item-desc">${r.summary}</div>
             <div style="font-size:0.7rem;color:var(--ink-muted)">${r.detail}</div>
@@ -1318,34 +1657,41 @@ export class AppController {
       }).join('');
     } else if (this.activeCodexTab === 'orbs') {
       html = Object.values(ORB_TYPES)
-        .map((o) => `
-          <div class="shop-item">
-            <div class="item-top">
-              <span class="item-name"><span class="orb-dot" style="background:${o.color}"></span> ${o.name}</span>
-              <span class="rarity-tag">$${o.cost}</span>
+        .map((raw) => {
+          const o = localizeOrb(lang, raw);
+          return `
+            <div class="shop-item">
+              <div class="item-top">
+                <span class="item-name"><span class="orb-dot" style="background:${o.color}"></span> ${o.name}</span>
+                <span class="rarity-tag">$${o.cost}</span>
+              </div>
+              <div class="item-desc">${o.summary}</div>
             </div>
-            <div class="item-desc">${o.summary}</div>
-          </div>
-        `)
+          `;
+        })
         .join('');
     } else if (this.activeCodexTab === 'bosses') {
-      html = BOSS_TRIBULATIONS.map((b) => `
-        <div class="shop-item">
-          <div class="item-top">
-            <span class="item-name" style="color:${b.color}">${b.glyph} ${b.name}</span>
-            <span class="rarity-tag">Sector ${b.minSector}+</span>
+      html = BOSS_TRIBULATIONS.map((raw) => {
+        const b = localizeBoss(lang, raw);
+        return `
+          <div class="shop-item">
+            <div class="item-top">
+              <span class="item-name" style="color:${b.color}">${b.glyph} ${b.name}</span>
+              <span class="rarity-tag">${this.tr('codexSectorMin', { min: b.minSector })}</span>
+            </div>
+            <div class="item-desc">${b.summary}</div>
           </div>
-          <div class="item-desc">${b.summary}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     } else if (this.activeCodexTab === 'achievements') {
-      html = ACHIEVEMENTS.map((a) => {
+      html = ACHIEVEMENTS.map((raw) => {
+        const a = localizeAchievement(lang, raw);
         const unlocked = this.profile.achievements.includes(a.id);
         return `
           <div class="shop-item ${unlocked ? 'selected' : ''}">
             <div class="item-top">
               <span class="item-name">${unlocked ? '🏆' : '🔒'} ${a.name}</span>
-              <span class="rarity-tag ${unlocked ? 'text-mint' : ''}">${unlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+              <span class="rarity-tag ${unlocked ? 'text-mint' : ''}">${unlocked ? this.tr('codexUnlocked') : this.tr('codexLocked')}</span>
             </div>
             <div class="item-desc">${a.desc}</div>
           </div>

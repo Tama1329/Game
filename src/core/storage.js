@@ -27,6 +27,12 @@ function getBackend() {
 }
 
 export function createDefaultProfile() {
+  const browserLang =
+    typeof navigator !== 'undefined' && typeof navigator.language === 'string'
+      ? navigator.language.toLowerCase()
+      : 'en';
+  const defaultLang = browserLang.startsWith('vi') ? 'vi' : 'en';
+
   return {
     version: 1,
     totalRuns: 0,
@@ -41,7 +47,9 @@ export function createDefaultProfile() {
     discoveredOrbs: ['steel', 'rubber', 'midas'],
     discoveredBosses: [],
     achievements: [],
+    tutorialCompleted: false,
     settings: {
+      lang: defaultLang,
       sfxVolume: 0.75,
       musicVolume: 0.45,
       muted: false,

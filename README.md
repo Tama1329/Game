@@ -41,6 +41,8 @@ Engineer your own kinetic foundry pegboard, chain **`Sparks × Heat`** multiplie
 - **20 Reorderable Relic Modules**: Stack passive triggers, wall-ricochet engines, interest expanders, multi-ball swarm protocols, flank gate inverters, and final-drop overdrives.
 - **8 Specialty Hopper Orbs**: *Steel, Superball, Tungsten Heavy (double-trigger), Mitosis, Midas Bullion, Plasma Arc, Phase-Wrap,* and *Supernova*.
 - **8 Boss Tribulations**: Sector-ending modifiers (*The Rust Dampener, Crosswind Turbine, Cryo Slag, Core Lockout, EMP Static, The Bullion Auditor, Titan Quota,* and Sector 8-3's **THE GRAND OVERSEER**).
+- **Bilingual English & Vietnamese (`EN` / `VI`)**: Instant 1-click language switching across the entire UI, Canvas gate labels, Codex, Guide, Tutorial, and Shareable Run Receipts (auto-detects browser locale and saves preference).
+- **Player Guide & 5-Step Interactive Tutorial**: Built-in strategy manual (`? Guide`) and non-blocking on-board Tutorial Coach that spotlights controls and auto-advances through aiming, `MAG-PULSE`, scoring math, cycling/interest, and Workshop peg installation.
 - **Daily Seeded Challenge, Custom Seeds, Shareable Run Receipts, Sandbox Lab, Codex, 12 Milestones, & Procedural Web Audio Synthesizer**.
 
 ---

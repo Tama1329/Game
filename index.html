@@ -21,11 +21,13 @@
       <span class="brand-sub" id="hud-mode-badge">FOUNDRY OS v1.0</span>
     </div>
     <nav class="topbar-actions" aria-label="Game controls">
-      <button type="button" class="btn btn-sm" id="btn-open-title">New / Modes</button>
-      <button type="button" class="btn btn-sm" id="btn-open-magazine"><span>Hopper (<span id="hud-mag-count">5</span>)</span></button>
-      <button type="button" class="btn btn-sm" id="btn-open-codex">Codex</button>
+      <button type="button" class="btn btn-sm" id="btn-open-title" data-i18n="navNewModes">New / Modes</button>
+      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide">? Guide</button>
+      <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
+      <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
+      <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
       <button type="button" class="btn btn-sm" id="btn-mute-toggle" aria-label="Toggle audio">🔊 SFX</button>
-      <button type="button" class="btn btn-sm" id="btn-open-settings">Settings</button>
+      <button type="button" class="btn btn-sm" id="btn-open-settings" data-i18n="navSettings">Settings</button>
     </nav>
   </header>
 
@@ -40,8 +42,8 @@
           </div>
         </div>
         <div style="display: flex; gap: 6px; flex-shrink: 0;">
-          <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install">Smart-Place</button>
-          <button type="button" class="btn btn-sm" id="btn-cancel-install">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install" data-i18n="btnSmartPlace">Smart-Place</button>
+          <button type="button" class="btn btn-sm" id="btn-cancel-install" data-i18n="btnCancel">Cancel</button>
         </div>
       </div>
 
@@ -56,37 +58,51 @@
 
       <div class="control-deck">
         <button type="button" class="btn btn-primary btn-lg" id="btn-drop-orb">
-          <span>DROP ORB <span style="font-family: var(--font-mono); font-size: 0.75rem;">[SPACE]</span></span>
+          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span style="font-family: var(--font-mono); font-size: 0.72rem;">[SPACE]</span></span>
         </button>
         <button type="button" class="btn btn-teal" id="btn-mag-pulse" disabled>
-          <span>⚡ PULSE (<span id="hud-pulse-count">2</span>)</span>
+          <span><span data-i18n="btnPulse">⚡ PULSE</span> (<span id="hud-pulse-count">2</span>)</span>
         </button>
         <button type="button" class="btn" id="btn-cycle-orb">
-          <span>↻ CYCLE (<span id="hud-cycle-count">2</span>)</span>
+          <span><span data-i18n="btnCycle">↻ CYCLE</span> (<span id="hud-cycle-count">2</span>)</span>
         </button>
         <button type="button" class="btn btn-sm" id="btn-speed-toggle" title="Toggle Physics Speed">1.0×</button>
       </div>
     </section>
 
-    <!-- Right Column: Telemetry, Odometer, Relics, Workshop Shop & Sandbox Tools -->
+    <!-- Right Column: Tutorial Coach, Telemetry, Odometer, Relics, Workshop Shop & Sandbox Tools -->
     <aside class="rack-column" aria-label="Telemetry and Workshop">
+      <!-- Non-blocking Interactive 5-Step Tutorial Coach -->
+      <section class="panel tutorial-coach" id="tutorial-coach" hidden aria-live="polite">
+        <div class="panel-header" style="margin-bottom: 6px;">
+          <span class="tutorial-badge" id="tutorial-step-badge">TUTORIAL • STEP 1/5</span>
+          <button type="button" class="btn btn-sm" id="btn-tutorial-skip" data-i18n="btnTutorialSkip">Skip ✕</button>
+        </div>
+        <div class="tutorial-title" id="tutorial-step-title"></div>
+        <p class="tutorial-body" id="tutorial-step-body"></p>
+        <div class="tutorial-actions">
+          <button type="button" class="btn btn-sm" id="btn-tutorial-prev" data-i18n="btnTutorialPrev">◀ Back</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-tutorial-next" data-i18n="btnTutorialNext">Next ▶</button>
+        </div>
+      </section>
+
       <!-- Sector & Quota Telemetry Panel -->
       <section class="panel" id="panel-telemetry">
         <div class="status-grid">
           <div class="stat-cell">
-            <span class="stat-label">Sector</span>
+            <span class="stat-label" data-i18n="statSector">Sector</span>
             <span class="stat-value" id="hud-sector">1-1</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Drops Left</span>
+            <span class="stat-label" data-i18n="statDropsLeft">Drops Left</span>
             <span class="stat-value text-teal" id="hud-drops">4</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Bullion</span>
+            <span class="stat-label" data-i18n="statBullion">Bullion</span>
             <span class="stat-value text-brass" id="hud-cash">$6</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Combo</span>
+            <span class="stat-label" data-i18n="statCombo">Combo</span>
             <span class="stat-value text-coral" id="hud-combo">0×</span>
           </div>
         </div>
@@ -119,24 +135,24 @@
       <!-- Live Drop Calculation Odometer -->
       <section class="panel" id="panel-odometer">
         <div class="panel-header">
-          <h2 class="panel-title">Kinetic Output Computer</h2>
+          <h2 class="panel-title" data-i18n="odometerTitle">Kinetic Output Computer</h2>
           <span id="hud-gate-badge" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted);">
-            GATE ×1.00
+            READY
           </span>
         </div>
         <div class="odometer">
           <div class="odo-box sparks">
-            <div class="odo-title">Sparks</div>
+            <div class="odo-title" data-i18n="odoSparks">Sparks</div>
             <div class="odo-num text-teal" id="odo-sparks">15</div>
           </div>
           <div class="odo-op">×</div>
           <div class="odo-box heat">
-            <div class="odo-title">Heat</div>
+            <div class="odo-title" data-i18n="odoHeat">Heat</div>
             <div class="odo-num text-coral" id="odo-heat">1.00</div>
           </div>
           <div class="odo-op">=</div>
           <div class="odo-box output">
-            <div class="odo-title">Drop Output</div>
+            <div class="odo-title" data-i18n="odoOutput">Drop Output</div>
             <div class="odo-num text-brass" id="odo-output">15</div>
           </div>
         </div>
@@ -145,8 +161,8 @@
       <!-- Relic Modules Rack -->
       <section class="panel" id="panel-relics">
         <div class="panel-header">
-          <h2 class="panel-title">Relic Modules (<span id="hud-relic-count">0</span>/5)</h2>
-          <span style="font-size: 0.72rem; color: var(--ink-muted);">Hover for details • ←/→ reorder</span>
+          <h2 class="panel-title"><span data-i18n="relicsTitle">Relic Modules</span> (<span id="hud-relic-count">0</span>/5)</h2>
+          <span style="font-size: 0.72rem; color: var(--ink-muted);" data-i18n="relicsHint">Hover for details • ←/→ reorder</span>
         </div>
         <div class="relic-slots" id="relic-slots-container"></div>
       </section>
@@ -154,8 +170,8 @@
       <!-- Upcoming Orb Hopper Strip (shown during Playing phase) -->
       <section class="panel" id="panel-hopper">
         <div class="panel-header">
-          <h2 class="panel-title">Launch Hopper Queue</h2>
-          <button type="button" class="btn btn-sm" id="btn-inspect-deck">Edit Hopper</button>
+          <h2 class="panel-title" data-i18n="hopperQueueTitle">Launch Hopper Queue</h2>
+          <button type="button" class="btn btn-sm" id="btn-inspect-deck" data-i18n="btnEditHopper">Edit Hopper</button>
         </div>
         <div class="orb-queue-strip" id="orb-queue-container"></div>
       </section>
@@ -163,10 +179,10 @@
       <!-- Foundry Workshop Shop (shown when Round Cleared!) -->
       <section class="panel" id="panel-workshop" hidden>
         <div class="panel-header">
-          <h2 class="panel-title text-brass">⚙ Foundry Workshop</h2>
+          <h2 class="panel-title text-brass" data-i18n="workshopTitle">⚙ Foundry Workshop</h2>
           <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-sm" id="btn-reroll-shop">Reroll ($2)</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-next-round">NEXT ROUND ▶</button>
+            <button type="button" class="btn btn-sm" id="btn-reroll-shop">↻ Reroll ($2)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-next-round" data-i18n="btnNextRound">NEXT ROUND ▶</button>
           </div>
         </div>
 
@@ -174,19 +190,19 @@
 
         <div id="workshop-blueprint-section">
           <div class="shop-section-label">
-            <span>★ Free Post-Round Blueprint (Pick 1 to Install)</span>
+            <span data-i18n="blueprintHeading">★ Free Post-Round Blueprint (Pick 1 to Install)</span>
             <span id="blueprint-status-tag" class="text-mint">1 FREE PICK</span>
           </div>
           <div class="shop-cards-grid" id="workshop-blueprints-grid"></div>
         </div>
 
         <div class="shop-section-label">
-          <span>Gadget Pegs (Install onto Board)</span>
+          <span data-i18n="shopPegsHeading">Gadget Pegs (Install onto Board)</span>
         </div>
         <div class="shop-cards-grid" id="workshop-pegs-grid"></div>
 
         <div class="shop-section-label">
-          <span>Relic Modules &amp; Specialty Orbs</span>
+          <span data-i18n="shopRelicsOrbsHeading">Relic Modules &amp; Specialty Orbs</span>
         </div>
         <div class="shop-cards-grid" id="workshop-relics-orbs-grid"></div>
       </section>
@@ -194,20 +210,20 @@
       <!-- Sandbox Engineer Lab Palette (shown in Sandbox mode) -->
       <section class="panel" id="panel-sandbox" hidden>
         <div class="panel-header">
-          <h2 class="panel-title text-mint">🧪 Sandbox Engineer Palette</h2>
-          <button type="button" class="btn btn-sm" id="btn-sandbox-clear-board">Reset Board</button>
+          <h2 class="panel-title text-mint" data-i18n="sandboxTitle">🧪 Sandbox Engineer Palette</h2>
+          <button type="button" class="btn btn-sm" id="btn-sandbox-clear-board" data-i18n="btnResetBoard">Reset Board</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
           <select id="sandbox-peg-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-sandbox-arm-peg">Arm Peg Brush</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-sandbox-arm-peg" data-i18n="btnArmPegBrush">Arm Peg Brush</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
           <select id="sandbox-relic-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm btn-teal" id="btn-sandbox-add-relic">+ Equip Relic</button>
+          <button type="button" class="btn btn-sm btn-teal" id="btn-sandbox-add-relic" data-i18n="btnSandboxAddRelic">+ Equip Relic</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <select id="sandbox-orb-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm" id="btn-sandbox-add-orb">+ Queue Orb</button>
+          <button type="button" class="btn btn-sm" id="btn-sandbox-add-orb" data-i18n="btnSandboxAddOrb">+ Queue Orb</button>
         </div>
       </section>
     </aside>
@@ -219,9 +235,16 @@
       <div class="hero-header">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <h2 class="hero-title" id="title-modal-heading"><span class="text-brass">⚙</span> DROPWORKS</h2>
-          <button type="button" class="btn btn-sm" id="btn-close-title" hidden>Resume Current Board ✕</button>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="lang-switch-group" role="group" aria-label="Language switcher">
+              <button type="button" class="btn btn-sm btn-primary" data-set-lang="en">EN</button>
+              <button type="button" class="btn btn-sm" data-set-lang="vi">VI</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-title-guide" data-i18n="btnTitleGuide">📖 How to Play</button>
+            <button type="button" class="btn btn-sm" id="btn-close-title" data-i18n="btnResumeBoard" hidden>Resume Current Board ✕</button>
+          </div>
         </div>
-        <p class="hero-lead">
+        <p class="hero-lead" data-i18n-html="titleLead">
           Engineer a custom pegboard machine, chain <strong>Sparks × Heat</strong> combos, fire active
           <strong>MAG-PULSES</strong> mid-drop, and conquer 8 escalating Sector Quotas.
         </p>
@@ -229,21 +252,21 @@
 
       <div id="resume-saved-banner" class="payout-summary" hidden style="align-items: center;">
         <div>
-          <strong class="text-mint">Saved Shift Detected:</strong>
+          <strong class="text-mint" data-i18n="resumeDetected">Saved Shift Detected:</strong>
           <span id="resume-saved-desc">Sector 2-1</span>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-resume-saved">Resume Saved Run ▶</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-resume-saved" data-i18n="btnResumeSaved">Resume Saved Run ▶</button>
       </div>
 
-      <div class="shop-section-label"><span>1. Select Foundry Machine Table</span></div>
+      <div class="shop-section-label"><span data-i18n="titleStep1">1. Select Foundry Machine Table</span></div>
       <div class="selector-grid" id="title-tables-grid"></div>
 
-      <div class="shop-section-label"><span>2. Select Shift Difficulty</span></div>
+      <div class="shop-section-label"><span data-i18n="titleStep2">2. Select Shift Difficulty</span></div>
       <div class="selector-grid" id="title-stakes-grid"></div>
 
       <div class="mode-row">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);">Optional Seed:</label>
+          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
           <input
             id="input-custom-seed"
             class="seed-input"
@@ -253,9 +276,10 @@
           />
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn" id="btn-start-sandbox">🧪 Sandbox Lab</button>
-          <button type="button" class="btn btn-teal" id="btn-start-daily">📅 Daily Challenge</button>
-          <button type="button" class="btn btn-primary btn-lg" id="btn-start-standard">START SHIFT ▶</button>
+          <button type="button" class="btn" id="btn-start-sandbox" data-i18n="btnSandboxLab">🧪 Sandbox Lab</button>
+          <button type="button" class="btn btn-teal" id="btn-start-daily" data-i18n="btnDailyChallenge">📅 Daily Challenge</button>
+          <button type="button" class="btn" id="btn-start-tutorial" data-i18n="btnStartTutorial">🎓 Guided Tutorial</button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-standard" data-i18n="btnStartShift">START SHIFT ▶</button>
         </div>
       </div>
 
@@ -266,14 +290,33 @@
     </div>
   </div>
 
+  <!-- Player Guide & Strategy Manual Modal -->
+  <div class="modal-backdrop" id="modal-guide" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" id="guide-heading" style="font-size: 1rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
+          <p style="margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-secondary);" data-i18n="guideLead">
+            Learn the core loop, scoring math, active skills, and synergy tricks in 60 seconds.
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-guide" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="guide-grid" id="guide-sections-grid"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-iron);">
+        <button type="button" class="btn btn-primary" id="btn-guide-start-tutorial" data-i18n="btnGuideStartTutorial">🎓 Start Interactive Tutorial</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hopper Magazine Modal -->
   <div class="modal-backdrop" id="modal-magazine" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mag-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;">Orb Launch Hopper</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-magazine">Close ✕</button>
+        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-magazine" data-i18n="btnClose">Close ✕</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;">
+      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
         Orbs are drawn in shuffled cycles from your Hopper. You can scrap unwanted orbs for <strong>$2 Bullion</strong> (minimum 3 orbs).
       </p>
       <div class="codex-grid" id="magazine-cards-grid"></div>
@@ -284,15 +327,15 @@
   <div class="modal-backdrop" id="modal-codex" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;">Foundry Codex &amp; Milestones</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-codex">Close ✕</button>
+        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
-        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs">Gadget Pegs (17)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="relics">Relics (20)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="orbs">Orbs (8)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="bosses">Tribulations (8)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="achievements">Milestones (12)</button>
+        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (17)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (20)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="orbs" data-i18n="tabOrbs">Orbs (8)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="bosses" data-i18n="tabBosses">Tribulations (8)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="achievements" data-i18n="tabAchievements">Milestones (12)</button>
       </div>
       <div class="codex-grid" id="codex-content-grid"></div>
     </div>
@@ -302,30 +345,40 @@
   <div class="modal-backdrop" id="modal-settings" hidden>
     <div class="modal-card" style="max-width: 480px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;">Audio &amp; Accessibility</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-settings">Close ✕</button>
+        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="settings-list">
         <label class="setting-row">
-          <span>Sound Effects Volume</span>
+          <span data-i18n="settingLanguage">Language / Ngôn ngữ</span>
+          <select id="setting-lang" class="seed-input" style="width: auto; text-transform: none;">
+            <option value="en">English</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="settingSfx">Sound Effects Volume</span>
           <input type="range" id="setting-sfx" min="0" max="100" value="75" />
         </label>
         <label class="setting-row">
-          <span>Foundry Ambience Hum</span>
+          <span data-i18n="settingMusic">Foundry Ambience Hum</span>
           <input type="range" id="setting-music" min="0" max="100" value="45" />
         </label>
         <label class="setting-row">
-          <span>Impact Screen Shake</span>
+          <span data-i18n="settingShake">Impact Screen Shake</span>
           <input type="checkbox" id="setting-shake" checked />
         </label>
         <label class="setting-row">
-          <span>Reduced Motion</span>
+          <span data-i18n="settingReducedMotion">Reduced Motion</span>
           <input type="checkbox" id="setting-reduced-motion" />
         </label>
         <label class="setting-row">
-          <span>High-Contrast Peg Glyphs</span>
+          <span data-i18n="settingHighContrast">High-Contrast Peg Glyphs</span>
           <input type="checkbox" id="setting-high-contrast" />
         </label>
+        <button type="button" class="btn btn-teal" id="btn-replay-tutorial" data-i18n="btnReplayTutorial" style="margin-top: 4px;">
+          🎓 Replay Interactive Tutorial
+        </button>
       </div>
     </div>
   </div>
@@ -339,10 +392,10 @@
       </div>
       <pre class="receipt-pre" id="endgame-receipt"></pre>
       <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
-        <button type="button" class="btn" id="btn-copy-receipt">📋 Copy Run Receipt</button>
+        <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-teal" id="btn-endless-continue" hidden>∞ Enter Endless Overdrive</button>
-          <button type="button" class="btn btn-primary" id="btn-endgame-new-run">New Shift ▶</button>
+          <button type="button" class="btn btn-teal" id="btn-endless-continue" data-i18n="btnEndless" hidden>∞ Enter Endless Overdrive</button>
+          <button type="button" class="btn btn-primary" id="btn-endgame-new-run" data-i18n="btnNewShift">New Shift ▶</button>
         </div>
       </div>
     </div>

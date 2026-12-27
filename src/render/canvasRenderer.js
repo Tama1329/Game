@@ -23,6 +23,7 @@ import {
   predictAimTrajectory,
   clamp
 } from '../core/physics.js';
+import { localizeGateLabel } from '../core/i18n.js';
 
 export class CanvasRenderer {
   constructor(canvas) {
@@ -218,12 +219,14 @@ export class CanvasRenderer {
           this.triggerShake(5, 0.16, settings);
           this.spawnParticles(ev.x, ev.y, '#2fb599', 16, 220, settings);
           break;
-        case 'gate_enter':
+        case 'gate_enter': {
           this.gateFlares[ev.gateIndex] = 1.0;
-          this.spawnPopup(ev.x, GATE_TOP_Y - 16, `${ev.label} ×${ev.mult}`, ev.mult >= 2 ? 'mult' : 'info');
+          const gateTxt = localizeGateLabel(settings.lang || 'en', ev.label);
+          this.spawnPopup(ev.x, GATE_TOP_Y - 16, `${gateTxt} ×${ev.mult}`, ev.mult >= 2 ? 'mult' : 'info');
           this.spawnParticles(ev.x, GATE_TOP_Y + 14, ev.mult >= 2 ? '#e5a93c' : '#94a3b8', 12, 140, settings);
           if (ev.mult >= 2.5) this.triggerShake(4.5, 0.15, settings);
           break;
+        }
         default:
           break;
       }
@@ -458,7 +461,8 @@ export class CanvasRenderer {
 
       ctx.fillStyle = g.bonusCash > 0 ? '#f6e05e' : '#b7afa2';
       ctx.font = '600 10px system-ui, sans-serif';
-      const subText = g.bonusCash > 0 ? `${g.label} +$${g.bonusCash}` : g.label;
+      const localizedGate = localizeGateLabel(settings.lang || 'en', g.label);
+      const subText = g.bonusCash > 0 ? `${localizedGate} +$${g.bonusCash}` : localizedGate;
       ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 48, gateWidth - 10);
       ctx.restore();
 

@@ -19,5 +19,7 @@ test('standalone HTML bundle has valid inline JavaScript and preserves dollar to
     new vm.Script(js, { filename: 'dropworks-standalone.js' });
   });
   assert.ok(js.includes("glyph: '$'"), "Expected glyph: '$' to remain intact");
-  assert.ok(js.includes('+$${rw.totalPayout}'), 'Expected +$${rw.totalPayout} to remain intact');
+  assert.ok(js.includes("payoutTotal: 'Total Payout: +${amount}'"), 'Expected EN payoutTotal template to remain intact');
+  assert.ok(js.includes("payoutTotal: 'Tổng nhận: +${amount}'"), 'Expected VI payoutTotal template to remain intact');
+  assert.ok(js.includes('btnDropOrb: \'THẢ BÓNG\''), 'Expected VI translations to be bundled');
 });

@@ -265,7 +265,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding: 6px 12px;
   background: var(--bg-panel);
   border: 1px solid var(--border-iron);
@@ -274,11 +274,16 @@ select {
   color: var(--ink-secondary);
 }
 
+#inspector-coords {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .control-deck {
   width: 100%;
   max-width: 540px;
   display: grid;
-  grid-template-columns: 1.5fr 1.15fr 0.9fr auto;
+  grid-template-columns: 1.45fr 1.15fr 1.0fr auto;
   gap: 8px;
   padding: 10px;
   background: var(--bg-panel);
@@ -863,6 +868,130 @@ select {
   }
 }
 
+/* Language Switcher & Guide Cards */
+.lang-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+}
+
+.lang-switch-group .btn {
+  box-shadow: none;
+  border-color: transparent;
+  padding: 4px 9px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.guide-card {
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+}
+
+.guide-card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bullion-bright);
+  margin: 0 0 8px;
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.guide-list code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #23201b;
+  border: 1px solid #38332c;
+  color: var(--ink-primary);
+}
+
+/* Interactive 5-Step Tutorial Coach */
+.tutorial-coach {
+  background: #272116;
+  border: 1px solid var(--bullion-brass);
+  box-shadow: 0 0 0 1px rgba(229, 169, 60, 0.2), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tutorial-coach[hidden] {
+  display: none !important;
+}
+
+.tutorial-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--bullion-bright);
+  background: rgba(229, 169, 60, 0.14);
+  border: 1px solid rgba(229, 169, 60, 0.4);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.tutorial-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.tutorial-body {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tutorial-highlight {
+  position: relative;
+  z-index: 20;
+  outline: 2px solid var(--bullion-bright);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bullion-bright), 0 0 18px rgba(229, 169, 60, 0.35);
+  animation: tutorialPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tutorialPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(247, 203, 107, 0.9), 0 0 12px rgba(229, 169, 60, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(247, 203, 107, 1), 0 0 22px rgba(229, 169, 60, 0.55);
+  }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 940px) {
   .cabinet-layout {
@@ -879,6 +1008,12 @@ select {
   }
 
   .selector-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .guide-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -910,11 +1045,13 @@ select {
       <span class="brand-sub" id="hud-mode-badge">FOUNDRY OS v1.0</span>
     </div>
     <nav class="topbar-actions" aria-label="Game controls">
-      <button type="button" class="btn btn-sm" id="btn-open-title">New / Modes</button>
-      <button type="button" class="btn btn-sm" id="btn-open-magazine"><span>Hopper (<span id="hud-mag-count">5</span>)</span></button>
-      <button type="button" class="btn btn-sm" id="btn-open-codex">Codex</button>
+      <button type="button" class="btn btn-sm" id="btn-open-title" data-i18n="navNewModes">New / Modes</button>
+      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide">? Guide</button>
+      <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
+      <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
+      <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
       <button type="button" class="btn btn-sm" id="btn-mute-toggle" aria-label="Toggle audio">🔊 SFX</button>
-      <button type="button" class="btn btn-sm" id="btn-open-settings">Settings</button>
+      <button type="button" class="btn btn-sm" id="btn-open-settings" data-i18n="navSettings">Settings</button>
     </nav>
   </header>
 
@@ -929,8 +1066,8 @@ select {
           </div>
         </div>
         <div style="display: flex; gap: 6px; flex-shrink: 0;">
-          <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install">Smart-Place</button>
-          <button type="button" class="btn btn-sm" id="btn-cancel-install">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install" data-i18n="btnSmartPlace">Smart-Place</button>
+          <button type="button" class="btn btn-sm" id="btn-cancel-install" data-i18n="btnCancel">Cancel</button>
         </div>
       </div>
 
@@ -945,37 +1082,51 @@ select {
 
       <div class="control-deck">
         <button type="button" class="btn btn-primary btn-lg" id="btn-drop-orb">
-          <span>DROP ORB <span style="font-family: var(--font-mono); font-size: 0.75rem;">[SPACE]</span></span>
+          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span style="font-family: var(--font-mono); font-size: 0.72rem;">[SPACE]</span></span>
         </button>
         <button type="button" class="btn btn-teal" id="btn-mag-pulse" disabled>
-          <span>⚡ PULSE (<span id="hud-pulse-count">2</span>)</span>
+          <span><span data-i18n="btnPulse">⚡ PULSE</span> (<span id="hud-pulse-count">2</span>)</span>
         </button>
         <button type="button" class="btn" id="btn-cycle-orb">
-          <span>↻ CYCLE (<span id="hud-cycle-count">2</span>)</span>
+          <span><span data-i18n="btnCycle">↻ CYCLE</span> (<span id="hud-cycle-count">2</span>)</span>
         </button>
         <button type="button" class="btn btn-sm" id="btn-speed-toggle" title="Toggle Physics Speed">1.0×</button>
       </div>
     </section>
 
-    <!-- Right Column: Telemetry, Odometer, Relics, Workshop Shop & Sandbox Tools -->
+    <!-- Right Column: Tutorial Coach, Telemetry, Odometer, Relics, Workshop Shop & Sandbox Tools -->
     <aside class="rack-column" aria-label="Telemetry and Workshop">
+      <!-- Non-blocking Interactive 5-Step Tutorial Coach -->
+      <section class="panel tutorial-coach" id="tutorial-coach" hidden aria-live="polite">
+        <div class="panel-header" style="margin-bottom: 6px;">
+          <span class="tutorial-badge" id="tutorial-step-badge">TUTORIAL • STEP 1/5</span>
+          <button type="button" class="btn btn-sm" id="btn-tutorial-skip" data-i18n="btnTutorialSkip">Skip ✕</button>
+        </div>
+        <div class="tutorial-title" id="tutorial-step-title"></div>
+        <p class="tutorial-body" id="tutorial-step-body"></p>
+        <div class="tutorial-actions">
+          <button type="button" class="btn btn-sm" id="btn-tutorial-prev" data-i18n="btnTutorialPrev">◀ Back</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-tutorial-next" data-i18n="btnTutorialNext">Next ▶</button>
+        </div>
+      </section>
+
       <!-- Sector & Quota Telemetry Panel -->
       <section class="panel" id="panel-telemetry">
         <div class="status-grid">
           <div class="stat-cell">
-            <span class="stat-label">Sector</span>
+            <span class="stat-label" data-i18n="statSector">Sector</span>
             <span class="stat-value" id="hud-sector">1-1</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Drops Left</span>
+            <span class="stat-label" data-i18n="statDropsLeft">Drops Left</span>
             <span class="stat-value text-teal" id="hud-drops">4</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Bullion</span>
+            <span class="stat-label" data-i18n="statBullion">Bullion</span>
             <span class="stat-value text-brass" id="hud-cash">$6</span>
           </div>
           <div class="stat-cell">
-            <span class="stat-label">Combo</span>
+            <span class="stat-label" data-i18n="statCombo">Combo</span>
             <span class="stat-value text-coral" id="hud-combo">0×</span>
           </div>
         </div>
@@ -1008,24 +1159,24 @@ select {
       <!-- Live Drop Calculation Odometer -->
       <section class="panel" id="panel-odometer">
         <div class="panel-header">
-          <h2 class="panel-title">Kinetic Output Computer</h2>
+          <h2 class="panel-title" data-i18n="odometerTitle">Kinetic Output Computer</h2>
           <span id="hud-gate-badge" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted);">
-            GATE ×1.00
+            READY
           </span>
         </div>
         <div class="odometer">
           <div class="odo-box sparks">
-            <div class="odo-title">Sparks</div>
+            <div class="odo-title" data-i18n="odoSparks">Sparks</div>
             <div class="odo-num text-teal" id="odo-sparks">15</div>
           </div>
           <div class="odo-op">×</div>
           <div class="odo-box heat">
-            <div class="odo-title">Heat</div>
+            <div class="odo-title" data-i18n="odoHeat">Heat</div>
             <div class="odo-num text-coral" id="odo-heat">1.00</div>
           </div>
           <div class="odo-op">=</div>
           <div class="odo-box output">
-            <div class="odo-title">Drop Output</div>
+            <div class="odo-title" data-i18n="odoOutput">Drop Output</div>
             <div class="odo-num text-brass" id="odo-output">15</div>
           </div>
         </div>
@@ -1034,8 +1185,8 @@ select {
       <!-- Relic Modules Rack -->
       <section class="panel" id="panel-relics">
         <div class="panel-header">
-          <h2 class="panel-title">Relic Modules (<span id="hud-relic-count">0</span>/5)</h2>
-          <span style="font-size: 0.72rem; color: var(--ink-muted);">Hover for details • ←/→ reorder</span>
+          <h2 class="panel-title"><span data-i18n="relicsTitle">Relic Modules</span> (<span id="hud-relic-count">0</span>/5)</h2>
+          <span style="font-size: 0.72rem; color: var(--ink-muted);" data-i18n="relicsHint">Hover for details • ←/→ reorder</span>
         </div>
         <div class="relic-slots" id="relic-slots-container"></div>
       </section>
@@ -1043,8 +1194,8 @@ select {
       <!-- Upcoming Orb Hopper Strip (shown during Playing phase) -->
       <section class="panel" id="panel-hopper">
         <div class="panel-header">
-          <h2 class="panel-title">Launch Hopper Queue</h2>
-          <button type="button" class="btn btn-sm" id="btn-inspect-deck">Edit Hopper</button>
+          <h2 class="panel-title" data-i18n="hopperQueueTitle">Launch Hopper Queue</h2>
+          <button type="button" class="btn btn-sm" id="btn-inspect-deck" data-i18n="btnEditHopper">Edit Hopper</button>
         </div>
         <div class="orb-queue-strip" id="orb-queue-container"></div>
       </section>
@@ -1052,10 +1203,10 @@ select {
       <!-- Foundry Workshop Shop (shown when Round Cleared!) -->
       <section class="panel" id="panel-workshop" hidden>
         <div class="panel-header">
-          <h2 class="panel-title text-brass">⚙ Foundry Workshop</h2>
+          <h2 class="panel-title text-brass" data-i18n="workshopTitle">⚙ Foundry Workshop</h2>
           <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-sm" id="btn-reroll-shop">Reroll ($2)</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-next-round">NEXT ROUND ▶</button>
+            <button type="button" class="btn btn-sm" id="btn-reroll-shop">↻ Reroll ($2)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-next-round" data-i18n="btnNextRound">NEXT ROUND ▶</button>
           </div>
         </div>
 
@@ -1063,19 +1214,19 @@ select {
 
         <div id="workshop-blueprint-section">
           <div class="shop-section-label">
-            <span>★ Free Post-Round Blueprint (Pick 1 to Install)</span>
+            <span data-i18n="blueprintHeading">★ Free Post-Round Blueprint (Pick 1 to Install)</span>
             <span id="blueprint-status-tag" class="text-mint">1 FREE PICK</span>
           </div>
           <div class="shop-cards-grid" id="workshop-blueprints-grid"></div>
         </div>
 
         <div class="shop-section-label">
-          <span>Gadget Pegs (Install onto Board)</span>
+          <span data-i18n="shopPegsHeading">Gadget Pegs (Install onto Board)</span>
         </div>
         <div class="shop-cards-grid" id="workshop-pegs-grid"></div>
 
         <div class="shop-section-label">
-          <span>Relic Modules &amp; Specialty Orbs</span>
+          <span data-i18n="shopRelicsOrbsHeading">Relic Modules &amp; Specialty Orbs</span>
         </div>
         <div class="shop-cards-grid" id="workshop-relics-orbs-grid"></div>
       </section>
@@ -1083,20 +1234,20 @@ select {
       <!-- Sandbox Engineer Lab Palette (shown in Sandbox mode) -->
       <section class="panel" id="panel-sandbox" hidden>
         <div class="panel-header">
-          <h2 class="panel-title text-mint">🧪 Sandbox Engineer Palette</h2>
-          <button type="button" class="btn btn-sm" id="btn-sandbox-clear-board">Reset Board</button>
+          <h2 class="panel-title text-mint" data-i18n="sandboxTitle">🧪 Sandbox Engineer Palette</h2>
+          <button type="button" class="btn btn-sm" id="btn-sandbox-clear-board" data-i18n="btnResetBoard">Reset Board</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
           <select id="sandbox-peg-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-sandbox-arm-peg">Arm Peg Brush</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-sandbox-arm-peg" data-i18n="btnArmPegBrush">Arm Peg Brush</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
           <select id="sandbox-relic-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm btn-teal" id="btn-sandbox-add-relic">+ Equip Relic</button>
+          <button type="button" class="btn btn-sm btn-teal" id="btn-sandbox-add-relic" data-i18n="btnSandboxAddRelic">+ Equip Relic</button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <select id="sandbox-orb-select" class="seed-input" style="width: auto; flex: 1; text-transform: none;"></select>
-          <button type="button" class="btn btn-sm" id="btn-sandbox-add-orb">+ Queue Orb</button>
+          <button type="button" class="btn btn-sm" id="btn-sandbox-add-orb" data-i18n="btnSandboxAddOrb">+ Queue Orb</button>
         </div>
       </section>
     </aside>
@@ -1108,9 +1259,16 @@ select {
       <div class="hero-header">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
           <h2 class="hero-title" id="title-modal-heading"><span class="text-brass">⚙</span> DROPWORKS</h2>
-          <button type="button" class="btn btn-sm" id="btn-close-title" hidden>Resume Current Board ✕</button>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="lang-switch-group" role="group" aria-label="Language switcher">
+              <button type="button" class="btn btn-sm btn-primary" data-set-lang="en">EN</button>
+              <button type="button" class="btn btn-sm" data-set-lang="vi">VI</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-title-guide" data-i18n="btnTitleGuide">📖 How to Play</button>
+            <button type="button" class="btn btn-sm" id="btn-close-title" data-i18n="btnResumeBoard" hidden>Resume Current Board ✕</button>
+          </div>
         </div>
-        <p class="hero-lead">
+        <p class="hero-lead" data-i18n-html="titleLead">
           Engineer a custom pegboard machine, chain <strong>Sparks × Heat</strong> combos, fire active
           <strong>MAG-PULSES</strong> mid-drop, and conquer 8 escalating Sector Quotas.
         </p>
@@ -1118,21 +1276,21 @@ select {
 
       <div id="resume-saved-banner" class="payout-summary" hidden style="align-items: center;">
         <div>
-          <strong class="text-mint">Saved Shift Detected:</strong>
+          <strong class="text-mint" data-i18n="resumeDetected">Saved Shift Detected:</strong>
           <span id="resume-saved-desc">Sector 2-1</span>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-resume-saved">Resume Saved Run ▶</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-resume-saved" data-i18n="btnResumeSaved">Resume Saved Run ▶</button>
       </div>
 
-      <div class="shop-section-label"><span>1. Select Foundry Machine Table</span></div>
+      <div class="shop-section-label"><span data-i18n="titleStep1">1. Select Foundry Machine Table</span></div>
       <div class="selector-grid" id="title-tables-grid"></div>
 
-      <div class="shop-section-label"><span>2. Select Shift Difficulty</span></div>
+      <div class="shop-section-label"><span data-i18n="titleStep2">2. Select Shift Difficulty</span></div>
       <div class="selector-grid" id="title-stakes-grid"></div>
 
       <div class="mode-row">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);">Optional Seed:</label>
+          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
           <input
             id="input-custom-seed"
             class="seed-input"
@@ -1142,9 +1300,10 @@ select {
           />
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn" id="btn-start-sandbox">🧪 Sandbox Lab</button>
-          <button type="button" class="btn btn-teal" id="btn-start-daily">📅 Daily Challenge</button>
-          <button type="button" class="btn btn-primary btn-lg" id="btn-start-standard">START SHIFT ▶</button>
+          <button type="button" class="btn" id="btn-start-sandbox" data-i18n="btnSandboxLab">🧪 Sandbox Lab</button>
+          <button type="button" class="btn btn-teal" id="btn-start-daily" data-i18n="btnDailyChallenge">📅 Daily Challenge</button>
+          <button type="button" class="btn" id="btn-start-tutorial" data-i18n="btnStartTutorial">🎓 Guided Tutorial</button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-standard" data-i18n="btnStartShift">START SHIFT ▶</button>
         </div>
       </div>
 
@@ -1155,14 +1314,33 @@ select {
     </div>
   </div>
 
+  <!-- Player Guide & Strategy Manual Modal -->
+  <div class="modal-backdrop" id="modal-guide" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" id="guide-heading" style="font-size: 1rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
+          <p style="margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-secondary);" data-i18n="guideLead">
+            Learn the core loop, scoring math, active skills, and synergy tricks in 60 seconds.
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-guide" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="guide-grid" id="guide-sections-grid"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-iron);">
+        <button type="button" class="btn btn-primary" id="btn-guide-start-tutorial" data-i18n="btnGuideStartTutorial">🎓 Start Interactive Tutorial</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hopper Magazine Modal -->
   <div class="modal-backdrop" id="modal-magazine" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mag-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;">Orb Launch Hopper</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-magazine">Close ✕</button>
+        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-magazine" data-i18n="btnClose">Close ✕</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;">
+      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
         Orbs are drawn in shuffled cycles from your Hopper. You can scrap unwanted orbs for <strong>$2 Bullion</strong> (minimum 3 orbs).
       </p>
       <div class="codex-grid" id="magazine-cards-grid"></div>
@@ -1173,15 +1351,15 @@ select {
   <div class="modal-backdrop" id="modal-codex" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;">Foundry Codex &amp; Milestones</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-codex">Close ✕</button>
+        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
-        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs">Gadget Pegs (17)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="relics">Relics (20)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="orbs">Orbs (8)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="bosses">Tribulations (8)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="achievements">Milestones (12)</button>
+        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (17)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (20)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="orbs" data-i18n="tabOrbs">Orbs (8)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="bosses" data-i18n="tabBosses">Tribulations (8)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="achievements" data-i18n="tabAchievements">Milestones (12)</button>
       </div>
       <div class="codex-grid" id="codex-content-grid"></div>
     </div>
@@ -1191,30 +1369,40 @@ select {
   <div class="modal-backdrop" id="modal-settings" hidden>
     <div class="modal-card" style="max-width: 480px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;">Audio &amp; Accessibility</h2>
-        <button type="button" class="btn btn-sm" id="btn-close-settings">Close ✕</button>
+        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-settings" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="settings-list">
         <label class="setting-row">
-          <span>Sound Effects Volume</span>
+          <span data-i18n="settingLanguage">Language / Ngôn ngữ</span>
+          <select id="setting-lang" class="seed-input" style="width: auto; text-transform: none;">
+            <option value="en">English</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="settingSfx">Sound Effects Volume</span>
           <input type="range" id="setting-sfx" min="0" max="100" value="75" />
         </label>
         <label class="setting-row">
-          <span>Foundry Ambience Hum</span>
+          <span data-i18n="settingMusic">Foundry Ambience Hum</span>
           <input type="range" id="setting-music" min="0" max="100" value="45" />
         </label>
         <label class="setting-row">
-          <span>Impact Screen Shake</span>
+          <span data-i18n="settingShake">Impact Screen Shake</span>
           <input type="checkbox" id="setting-shake" checked />
         </label>
         <label class="setting-row">
-          <span>Reduced Motion</span>
+          <span data-i18n="settingReducedMotion">Reduced Motion</span>
           <input type="checkbox" id="setting-reduced-motion" />
         </label>
         <label class="setting-row">
-          <span>High-Contrast Peg Glyphs</span>
+          <span data-i18n="settingHighContrast">High-Contrast Peg Glyphs</span>
           <input type="checkbox" id="setting-high-contrast" />
         </label>
+        <button type="button" class="btn btn-teal" id="btn-replay-tutorial" data-i18n="btnReplayTutorial" style="margin-top: 4px;">
+          🎓 Replay Interactive Tutorial
+        </button>
       </div>
     </div>
   </div>
@@ -1228,10 +1416,10 @@ select {
       </div>
       <pre class="receipt-pre" id="endgame-receipt"></pre>
       <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
-        <button type="button" class="btn" id="btn-copy-receipt">📋 Copy Run Receipt</button>
+        <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-teal" id="btn-endless-continue" hidden>∞ Enter Endless Overdrive</button>
-          <button type="button" class="btn btn-primary" id="btn-endgame-new-run">New Shift ▶</button>
+          <button type="button" class="btn btn-teal" id="btn-endless-continue" data-i18n="btnEndless" hidden>∞ Enter Endless Overdrive</button>
+          <button type="button" class="btn btn-primary" id="btn-endgame-new-run" data-i18n="btnNewShift">New Shift ▶</button>
         </div>
       </div>
     </div>
@@ -1351,6 +1539,12 @@ function getBackend() {
   };
 }
 function createDefaultProfile() {
+  const browserLang =
+    typeof navigator !== 'undefined' && typeof navigator.language === 'string'
+      ? navigator.language.toLowerCase()
+      : 'en';
+  const defaultLang = browserLang.startsWith('vi') ? 'vi' : 'en';
+
   return {
     version: 1,
     totalRuns: 0,
@@ -1365,7 +1559,9 @@ function createDefaultProfile() {
     discoveredOrbs: ['steel', 'rubber', 'midas'],
     discoveredBosses: [],
     achievements: [],
+    tutorialCompleted: false,
     settings: {
+      lang: defaultLang,
       sfxVolume: 0.75,
       musicVolume: 0.45,
       muted: false,
@@ -2319,6 +2515,959 @@ function buildTablePegLayout(tableId) {
   pegs[29].type = 'copper_bumper';
   pegs[31].type = 'copper_bumper';
   return pegs;
+}
+
+
+  // --- Module: src/core/i18n.js ---
+/**
+ * DROPWORKS Bilingual Localization (English & Vietnamese),
+ * New-Player Strategy Guide, and 5-Step Interactive Tutorial Definitions.
+ * Zero external dependencies — bundled identically in ES modules & standalone HTML.
+ */
+const SUPPORTED_LANGUAGES = ['en', 'vi'];
+const UI_STRINGS = {
+  en: {
+    brandSub: 'FOUNDRY OS v1.0',
+    navNewModes: 'New / Modes',
+    navGuide: '? Guide',
+    navHopper: 'Hopper',
+    navCodex: 'Codex',
+    navSfx: '🔊 SFX',
+    navMuted: '🔇 Muted',
+    navSettings: 'Settings',
+    navLangBtn: '🌐 EN',
+
+    installTitle: 'INSTALLING: {glyph} {name}',
+    installSub: '{summary} — Click any peg slot on the machine or press Smart-Place.',
+    btnSmartPlace: 'Smart-Place',
+    btnCancel: 'Cancel',
+
+    inspectorDefault: 'Aim along the top rail & click or press SPACE to drop. Hover any peg to inspect.',
+    inspectorLive: 'Drop in progress — trigger MAG-PULSE [SPACE / Right-Click] to kick orbs upward!',
+    inspectorInstall: 'Select any peg slot on the machine to install {name}.',
+    inspectorReady: 'READY',
+    inspectorLiveTag: 'LIVE',
+    inspectorInstallTag: 'INSTALL',
+    inspectorSlot: 'SLOT #{slot}',
+    inspectorScaled: ' (+{bonus} scaled)',
+    popupInstalled: 'INSTALLED {name}!',
+
+    btnDropOrb: 'DROP ORB',
+    btnPulse: '⚡ PULSE',
+    btnCycle: '↻ CYCLE',
+    speedTooltip: 'Toggle Physics Speed',
+
+    statSector: 'Sector',
+    statDropsLeft: 'Drops Left',
+    statBullion: 'Bullion',
+    statCombo: 'Combo',
+
+    roundStandard: 'STANDARD QUOTA',
+    roundRefinery: 'REFINERY QUOTA',
+    roundBoss: 'BOSS TRIBULATION QUOTA',
+    roundLabel: 'SECTOR {sector}-{round} • {type}',
+
+    bossActive: 'ACTIVE TRIBULATION: {name}',
+    bossForecast: 'Round {sector}-3 Boss Forecast: {name}',
+
+    odometerTitle: 'Kinetic Output Computer',
+    gateReady: 'READY',
+    gateCurrent: 'GATE ×{mult}',
+    gateLast: 'LAST GATE ×{mult}',
+    odoSparks: 'Sparks',
+    odoHeat: 'Heat',
+    odoOutput: 'Drop Output',
+
+    relicsTitle: 'Relic Modules',
+    relicsHint: 'Hover for details • ←/→ reorder',
+    relicSlotEmpty: 'Slot {num}',
+    relicMoveLeft: 'Move Left',
+    relicMoveRight: 'Move Right',
+    relicSellTitle: 'Sell for ${refund}',
+
+    hopperQueueTitle: 'Launch Hopper Queue',
+    btnEditHopper: 'Edit Hopper',
+    orbNextPrefix: 'NEXT: ',
+
+    workshopTitle: '⚙ Foundry Workshop',
+    btnReroll: '↻ Reroll (${cost})',
+    btnNextRound: 'NEXT ROUND ▶',
+    payoutCleared: '✓ Sector {sector}-{round} Cleared!',
+    payoutBase: 'Base +${amount}',
+    payoutUnused: 'Unused Drops +${amount}',
+    payoutInterest: 'Interest +${amount}',
+    payoutBoss: 'Auditor Clear +${amount}',
+    payoutTotal: 'Total Payout: +${amount}',
+    blueprintHeading: '★ Free Post-Round Blueprint (Pick 1 to Install)',
+    blueprintFreePick: '1 FREE PICK',
+    blueprintClaimed: '✓ CLAIMED',
+    btnClaimed: 'Claimed',
+    btnSmartPlaceNow: 'Smart-Place Now ▶',
+    btnInstallFree: 'Install FREE',
+    shopPegsHeading: 'Gadget Pegs (Install onto Board)',
+    btnInstalled: 'Installed',
+    btnBuyInstall: 'Buy & Install (${cost})',
+    shopRelicsOrbsHeading: 'Relic Modules & Specialty Orbs',
+    tagRelic: 'RELIC • {rarity}',
+    tagHopperOrb: 'HOPPER ORB',
+    btnEquipped: 'Equipped',
+    btnSlotsFull: 'Slots Full (5/5)',
+    btnEquipRelic: 'Equip Relic (${cost})',
+    btnAddedHopper: 'Added to Hopper',
+    btnAddOrb: 'Add Orb (${cost})',
+
+    sandboxTitle: '🧪 Sandbox Engineer Palette',
+    btnResetBoard: 'Reset Board',
+    btnArmPegBrush: 'Arm Peg Brush',
+    btnSandboxAddRelic: '+ Equip Relic',
+    btnSandboxAddOrb: '+ Queue Orb',
+    toastSandboxRelicFull: 'Relic already equipped or 5/5 slots full.',
+
+    titleLead:
+      'Engineer a custom pegboard machine, chain <strong>Sparks × Heat</strong> combos, fire active <strong>MAG-PULSES</strong> mid-drop, and conquer 8 escalating Sector Quotas.',
+    btnResumeBoard: 'Resume Current Board ✕',
+    btnTitleGuide: '📖 How to Play',
+    resumeDetected: 'Saved Shift Detected:',
+    resumeDesc: '{table} • Sector {sector}-{round} • ${cash} Bullion',
+    btnResumeSaved: 'Resume Saved Run ▶',
+    titleStep1: '1. Select Foundry Machine Table',
+    titleStep2: '2. Select Shift Difficulty',
+    stakeMeta: '${cash} Start • {scale}× Quota',
+    labelSeed: 'Optional Seed:',
+    seedPlaceholder: 'RANDOM',
+    btnSandboxLab: '🧪 Sandbox Lab',
+    btnDailyChallenge: '📅 Daily Challenge',
+    btnStartTutorial: '🎓 Guided Tutorial',
+    btnStartShift: 'START SHIFT ▶',
+    statsRunsWins: 'RUNS: {runs} | WINS: {wins}',
+    statsBestDrop: 'BEST DROP: {best}',
+    statsToday: 'TODAY ({seed}): {val}',
+    statsUnplayed: 'UNPLAYED',
+
+    modeDaily: 'DAILY [{seed}]',
+    modeSandbox: 'SANDBOX LAB',
+    modeSeed: 'SEED {seed}',
+
+    magTitle: 'Orb Launch Hopper',
+    btnClose: 'Close ✕',
+    magDesc:
+      'Orbs are drawn in shuffled cycles from your Hopper. You can scrap unwanted orbs for <strong>$2 Bullion</strong> (minimum 3 orbs).',
+    magMinOrbs: 'Min 3 Orbs',
+    magScrapOrb: 'Scrap Orb (${cost})',
+
+    codexTitle: 'Foundry Codex & Milestones',
+    tabPegs: 'Gadget Pegs (17)',
+    tabRelics: 'Relics (20)',
+    tabOrbs: 'Orbs (8)',
+    tabBosses: 'Tribulations (8)',
+    tabAchievements: 'Milestones (12)',
+    codexNew: 'NEW',
+    codexDiscovered: 'DISCOVERED',
+    codexSectorMin: 'Sector {min}+',
+    codexUnlocked: 'UNLOCKED',
+    codexLocked: 'LOCKED',
+
+    guideTitle: '📖 Player Guide & Strategy Manual',
+    guideLead: 'Learn the core loop, scoring math, active skills, and synergy tricks in 60 seconds.',
+    btnGuideStartTutorial: '🎓 Start Interactive Tutorial',
+    tutorialBadge: 'TUTORIAL • STEP {step}/{total}',
+    btnTutorialPrev: '◀ Back',
+    btnTutorialNext: 'Next ▶',
+    btnTutorialFinish: 'Finish ✓',
+    btnTutorialSkip: 'Skip ✕',
+    toastTutorialComplete: '🎓 Tutorial Complete! Enjoy your shift, Foreman!',
+
+    settingsTitle: 'Audio, Language & Accessibility',
+    settingLanguage: 'Language / Ngôn ngữ',
+    settingSfx: 'Sound Effects Volume',
+    settingMusic: 'Foundry Ambience Hum',
+    settingShake: 'Impact Screen Shake',
+    settingReducedMotion: 'Reduced Motion',
+    settingHighContrast: 'High-Contrast Peg Glyphs',
+    btnReplayTutorial: '🎓 Replay Interactive Tutorial',
+
+    toastMilestone: '🏆 Milestone Unlocked: {name}',
+    toastQuotaSmashed: 'Quota Smashed! +${amount} Bullion',
+    toastReceiptCopied: 'Run Receipt copied to clipboard!',
+    toastReceiptFallback: 'Select the receipt box to copy.',
+
+    endgameVictoryTitle: '🏆 GRAND FOUNDRY VICTORY!',
+    endgameDefeatTitle: '⚙ QUOTA SHORTFALL',
+    endgameVictorySub:
+      'You conquered Sector 8-3 (The Grand Overseer)! Copy your Run Receipt or push your machine into Endless Overdrive.',
+    endgameDefeatSub: 'Your shift ended in Sector {sector}-{round} ({output} / {quota}).',
+    btnCopyReceipt: '📋 Copy Run Receipt',
+    btnEndless: '∞ Enter Endless Overdrive',
+    btnNewShift: 'New Shift ▶',
+
+    receiptVictory: '🏆 VICTORY',
+    receiptSector: '⚙ SECTOR {sector}-{round}',
+    receiptLineTable: 'Table: {table} ({stake})',
+    receiptLineScore: 'Best Drop: {best} | Total: {total}',
+    receiptLineCombo: 'Max Combo: {combo}x | Gadgets: {gadgets}/{totalPegs}',
+    receiptLineRelics: 'Relics: {relics}',
+    receiptNone: 'None',
+
+    rarityStarter: 'starter',
+    rarityCommon: 'common',
+    rarityUncommon: 'uncommon',
+    rarityRare: 'rare',
+    rarityLegendary: 'legendary'
+  },
+
+  vi: {
+    brandSub: 'HỆ ĐIỀU HÀNH LÒ ĐÚC v1.0',
+    navNewModes: 'Mới / Chế độ',
+    navGuide: '? Hướng dẫn',
+    navHopper: 'Băng đạn',
+    navCodex: 'Từ điển',
+    navSfx: '🔊 Âm thanh',
+    navMuted: '🔇 Đã tắt',
+    navSettings: 'Cài đặt',
+    navLangBtn: '🌐 VI',
+
+    installTitle: 'ĐANG LẮP: {glyph} {name}',
+    installSub: '{summary} — Nhấn vào bất kỳ chốt nào trên bàn máy hoặc bấm Lắp thông minh.',
+    btnSmartPlace: 'Lắp thông minh',
+    btnCancel: 'Hủy',
+
+    inspectorDefault: 'Rê chuột dọc thanh ray trên để ngắm & nhấn chuột hoặc SPACE để thả. Rê qua chốt để xem chi tiết.',
+    inspectorLive: 'Bóng đang rơi — kích hoạt XUNG TỪ [SPACE / Chuột phải] để hất bóng bay ngược lên!',
+    inspectorInstall: 'Chọn một vị trí chốt bất kỳ trên bàn máy để lắp {name}.',
+    inspectorReady: 'SẴN SÀNG',
+    inspectorLiveTag: 'ĐANG RƠI',
+    inspectorInstallTag: 'ĐANG LẮP',
+    inspectorSlot: 'Ô #{slot}',
+    inspectorScaled: ' (+{bonus} đã rèn)',
+    popupInstalled: 'ĐÃ LẮP {name}!',
+
+    btnDropOrb: 'THẢ BÓNG',
+    btnPulse: '⚡ XUNG TỪ',
+    btnCycle: '↻ ĐỔI',
+    speedTooltip: 'Đổi tốc độ vật lý',
+
+    statSector: 'Khu vực',
+    statDropsLeft: 'Lượt thả',
+    statBullion: 'Vàng thỏi',
+    statCombo: 'Combo',
+
+    roundStandard: 'ĐỊNH MỨC TIÊU CHUẨN',
+    roundRefinery: 'ĐỊNH MỨC TINH LUYỆN',
+    roundBoss: 'ĐỊNH MỨC TRÙM KHU VỰC',
+    roundLabel: 'KHU {sector}-{round} • {type}',
+
+    bossActive: 'HIỆU ỨNG TRÙM ĐANG BẬT: {name}',
+    bossForecast: 'Dự báo Trùm vòng {sector}-3: {name}',
+
+    odometerTitle: 'Máy tính Sản lượng Động năng',
+    gateReady: 'SẴN SÀNG',
+    gateCurrent: 'CỔNG ×{mult}',
+    gateLast: 'CỔNG TRƯỚC ×{mult}',
+    odoSparks: 'Tia lửa',
+    odoHeat: 'Nhiệt',
+    odoOutput: 'Sản lượng',
+
+    relicsTitle: 'Mô-đun Cổ vật',
+    relicsHint: 'Rê để xem • ←/→ đổi thứ tự',
+    relicSlotEmpty: 'Ô {num}',
+    relicMoveLeft: 'Dịch trái',
+    relicMoveRight: 'Dịch phải',
+    relicSellTitle: 'Bán lấy ${refund}',
+
+    hopperQueueTitle: 'Hàng đợi Băng đạn',
+    btnEditHopper: 'Sửa băng đạn',
+    orbNextPrefix: 'KẾ TIẾP: ',
+
+    workshopTitle: '⚙ Xưởng Lò Đúc',
+    btnReroll: '↻ Đổi mới (${cost})',
+    btnNextRound: 'VÒNG TIẾP ▶',
+    payoutCleared: '✓ Vượt Khu {sector}-{round}!',
+    payoutBase: 'Lương +${amount}',
+    payoutUnused: 'Lượt dư +${amount}',
+    payoutInterest: 'Lãi +${amount}',
+    payoutBoss: 'Thưởng Trùm +${amount}',
+    payoutTotal: 'Tổng nhận: +${amount}',
+    blueprintHeading: '★ Bản thiết kế Miễn phí sau vòng (Chọn 1 để lắp)',
+    blueprintFreePick: '1 LƯỢT MIỄN PHÍ',
+    blueprintClaimed: '✓ ĐÃ NHẬN',
+    btnClaimed: 'Đã nhận',
+    btnSmartPlaceNow: 'Lắp thông minh ngay ▶',
+    btnInstallFree: 'Lắp MIỄN PHÍ',
+    shopPegsHeading: 'Chốt Công nghệ (Lắp lên bàn máy)',
+    btnInstalled: 'Đã lắp',
+    btnBuyInstall: 'Mua & Lắp (${cost})',
+    shopRelicsOrbsHeading: 'Cổ vật & Bóng đặc biệt',
+    tagRelic: 'CỔ VẬT • {rarity}',
+    tagHopperOrb: 'BÓNG MỚI',
+    btnEquipped: 'Đã gắn',
+    btnSlotsFull: 'Đầy ô (5/5)',
+    btnEquipRelic: 'Gắn Cổ vật (${cost})',
+    btnAddedHopper: 'Đã thêm vào băng đạn',
+    btnAddOrb: 'Thêm bóng (${cost})',
+
+    sandboxTitle: '🧪 Bảng Kỹ sư Sandbox',
+    btnResetBoard: 'Đặt lại bàn',
+    btnArmPegBrush: 'Chọn cọ lắp chốt',
+    btnSandboxAddRelic: '+ Gắn Cổ vật',
+    btnSandboxAddOrb: '+ Thêm bóng',
+    toastSandboxRelicFull: 'Cổ vật đã được gắn hoặc đã đầy 5/5 ô.',
+
+    titleLead:
+      'Tự lắp ráp bàn máy chốt cơ khí, nối chuỗi combo <strong>Tia lửa × Nhiệt</strong>, kích hoạt <strong>XUNG TỪ</strong> giữa không trung và chinh phục 8 Khu vực thử thách.',
+    btnResumeBoard: 'Quay lại bàn hiện tại ✕',
+    btnTitleGuide: '📖 Hướng dẫn chơi',
+    resumeDetected: 'Phát hiện ca chơi đang lưu:',
+    resumeDesc: '{table} • Khu {sector}-{round} • ${cash} Vàng thỏi',
+    btnResumeSaved: 'Tiếp tục ván lưu ▶',
+    titleStep1: '1. Chọn Bàn Máy Lò Đúc',
+    titleStep2: '2. Chọn Độ Khó',
+    stakeMeta: 'Vốn ${cash} • Định mức {scale}×',
+    labelSeed: 'Mã Seed (tùy chọn):',
+    seedPlaceholder: 'NGẪU NHIÊN',
+    btnSandboxLab: '🧪 Phòng Sandbox',
+    btnDailyChallenge: '📅 Thử thách ngày',
+    btnStartTutorial: '🎓 Chơi Hướng dẫn',
+    btnStartShift: 'BẮT ĐẦU ▶',
+    statsRunsWins: 'VÁN CHƠI: {runs} | THẮNG: {wins}',
+    statsBestDrop: 'KỶ LỤC 1 LƯỢT: {best}',
+    statsToday: 'HÔM NAY ({seed}): {val}',
+    statsUnplayed: 'CHƯA CHƠI',
+
+    modeDaily: 'NGÀY [{seed}]',
+    modeSandbox: 'SANDBOX LAB',
+    modeSeed: 'SEED {seed}',
+
+    magTitle: 'Băng đạn Bóng',
+    btnClose: 'Đóng ✕',
+    magDesc:
+      'Bóng được rút ngẫu nhiên theo vòng từ Băng đạn. Bạn có thể hủy bỏ bóng không cần thiết để nhận <strong>$2 Vàng thỏi</strong> (tối thiểu giữ 3 bóng).',
+    magMinOrbs: 'Tối thiểu 3 bóng',
+    magScrapOrb: 'Hủy bóng (${cost})',
+
+    codexTitle: 'Từ điển Lò Đúc & Thành tựu',
+    tabPegs: 'Chốt (17)',
+    tabRelics: 'Cổ vật (20)',
+    tabOrbs: 'Bóng (8)',
+    tabBosses: 'Trùm (8)',
+    tabAchievements: 'Thành tựu (12)',
+    codexNew: 'MỚI',
+    codexDiscovered: 'ĐÃ MỞ',
+    codexSectorMin: 'Khu {min}+',
+    codexUnlocked: 'ĐÃ ĐẠT',
+    codexLocked: 'CHƯA ĐẠT',
+
+    guideTitle: '📖 Cẩm nang & Hướng dẫn Tân thủ',
+    guideLead: 'Nắm trọn mục tiêu, công thức tính điểm, kỹ năng chủ động và mẹo xây bàn máy chỉ trong 60 giây.',
+    btnGuideStartTutorial: '🎓 Bắt đầu Ca Hướng dẫn',
+    tutorialBadge: 'HƯỚNG DẪN • BƯỚC {step}/{total}',
+    btnTutorialPrev: '◀ Trước',
+    btnTutorialNext: 'Tiếp ▶',
+    btnTutorialFinish: 'Hoàn tất ✓',
+    btnTutorialSkip: 'Bỏ qua ✕',
+    toastTutorialComplete: '🎓 Hoàn tất Hướng dẫn! Chúc bạn có những pha nổ combo cực đã!',
+
+    settingsTitle: 'Âm thanh, Ngôn ngữ & Trợ năng',
+    settingLanguage: 'Ngôn ngữ / Language',
+    settingSfx: 'Âm lượng hiệu ứng (SFX)',
+    settingMusic: 'Âm nền xưởng đúc',
+    settingShake: 'Rung màn hình khi va chạm',
+    settingReducedMotion: 'Giảm chuyển động',
+    settingHighContrast: 'Tăng tương phản ký hiệu chốt',
+    btnReplayTutorial: '🎓 Chơi lại Hướng dẫn tương tác',
+
+    toastMilestone: '🏆 Mở khóa Thành tựu: {name}',
+    toastQuotaSmashed: 'Vượt định mức! +${amount} Vàng thỏi',
+    toastReceiptCopied: 'Đã sao chép Phiếu kết quả vào clipboard!',
+    toastReceiptFallback: 'Hãy bôi đen khung kết quả để sao chép.',
+
+    endgameVictoryTitle: '🏆 ĐẠI THẮNG LÒ ĐÚC!',
+    endgameDefeatTitle: '⚙ KHÔNG ĐỦ ĐỊNH MỨC',
+    endgameVictorySub:
+      'Bạn đã hạ gục Khu 8-3 (Đại Giám Sát)! Hãy sao chép Phiếu kết quả hoặc bước vào Chế độ Vô tận.',
+    endgameDefeatSub: 'Ca làm kết thúc tại Khu {sector}-{round} ({output} / {quota}).',
+    btnCopyReceipt: '📋 Chép kết quả',
+    btnEndless: '∞ Chế độ Vô tận',
+    btnNewShift: 'Ván mới ▶',
+
+    receiptVictory: '🏆 CHIẾN THẮNG',
+    receiptSector: '⚙ KHU {sector}-{round}',
+    receiptLineTable: 'Bàn máy: {table} ({stake})',
+    receiptLineScore: 'Lượt cao nhất: {best} | Tổng: {total}',
+    receiptLineCombo: 'Combo tối đa: {combo}x | Chốt nâng cấp: {gadgets}/{totalPegs}',
+    receiptLineRelics: 'Cổ vật: {relics}',
+    receiptNone: 'Không có',
+
+    rarityStarter: 'cơ bản',
+    rarityCommon: 'thường',
+    rarityUncommon: 'khá',
+    rarityRare: 'hiếm',
+    rarityLegendary: 'huyền thoại'
+  }
+};
+const VI_CATALOG_TRANSLATIONS = {
+  pegs: {
+    iron_pin: {
+      name: 'Chốt Sắt',
+      summary: '+12 Tia lửa mỗi lần chạm.',
+      detail: 'Chốt cơ bản của lò đúc. Hãy nâng cấp hoặc tăng lực bằng các Chốt Công nghệ.'
+    },
+    copper_bumper: {
+      name: 'Đệm Đồng',
+      summary: '+28 Tia lửa, +0.25 Nhiệt, độ nảy ngược rất cao.',
+      detail: 'Vòng lò xo đẩy bóng bay ngược lên cụm chốt tầng trên để ăn thêm combo.'
+    },
+    blaze_coil: {
+      name: 'Cuộn Lửa',
+      summary: '+10 Tia lửa và +1.5 Nhiệt mỗi lần chạm.',
+      detail: 'Lò gia nhiệt cảm ứng giúp đẩy nhanh hệ số Nhiệt cho lượt thả.'
+    },
+    mint_stamp: {
+      name: 'Khuôn Đúc Tiền',
+      summary: '+18 Tia lửa. Đúc +$1 Vàng thỏi mỗi lần chạm thứ 2.',
+      detail: 'Kiếm thêm tiền ngay giữa lượt thả (tối đa $6/lượt mỗi khuôn).'
+    },
+    battery_node: {
+      name: 'Trụ Pin Năng lượng',
+      summary: '+22 Tia lửa, +0.4 Nhiệt. Hồi +1 XUNG TỪ (1 lần/lượt).',
+      detail: 'Nạp lại năng lượng xung điện giữa chừng để tiếp tục hất bóng lên cao.'
+    },
+    amplifier_gear: {
+      name: 'Bánh răng Khuếch đại',
+      summary: '+16 Tia lửa, +0.5 Nhiệt. Các chốt gần cạnh tăng +50% sản lượng!',
+      detail: 'Mọi chốt nằm trong bán kính 95px nhận thêm +50% Tia lửa và Nhiệt cộng thêm.'
+    },
+    splitter_saw: {
+      name: 'Lưỡi Cưa Phân tách',
+      summary: '+20 Tia lửa, +0.5 Nhiệt. Tách bóng làm đôi (2 lần/lượt).',
+      detail: 'Chẻ bóng đang rơi thành 2 bóng động năng cùng kích hoạt chốt và cổng điểm.'
+    },
+    blast_charge: {
+      name: 'Khối Nổ',
+      summary: 'Phát nổ (2 lần/lượt), kích hoạt mọi chốt trong 105px!',
+      detail: 'Sóng xung kích kích nổ hàng loạt chốt lân cận và hất bóng bay vọt lên.'
+    },
+    gravity_well: {
+      name: 'Giếng Trọng lực',
+      summary: 'Kéo bóng gần đó quay quanh, cộng Tia lửa khi lượn vòng.',
+      detail: 'Uốn cong quỹ đạo rơi về vùng dày đặc chốt; chạm vào cộng +24 Tia lửa, +1.2 Nhiệt.'
+    },
+    warp_chute: {
+      name: 'Ống Dịch chuyển',
+      summary: 'Dịch chuyển bóng lên đỉnh bàn kèm +2.0 Nhiệt (2 lần/lượt).',
+      detail: 'Ống khí nén bắn bóng trở lại thanh ray trên để đi thêm một lượt trọn vẹn.'
+    },
+    forge_anvil: {
+      name: 'Đe Rèn',
+      summary: '+30 Tia lửa. Tăng vĩnh viễn +8 Tia lửa mỗi lần chạm!',
+      detail: 'Càng va chạm nhiều càng mạnh lên xuyên suốt toàn bộ các vòng sau.'
+    },
+    thermal_mult: {
+      name: 'Lò Phản ứng Nhiệt',
+      summary: 'Nhân hệ số Nhiệt hiện tại ×1.20 (tối đa 2 lần/lượt).',
+      detail: 'Biến điểm Nhiệt cộng dồn thành con số bùng nổ theo cấp số nhân.'
+    },
+    chain_arc: {
+      name: 'Cuộn Tesla',
+      summary: 'Phóng sét tới 3 chốt gần nhất, kích hoạt 100% hiệu ứng!',
+      detail: 'Dòng điện cao áp kích hoạt từ xa 3 chốt kề bên (tối đa 3 lần/lượt).'
+    },
+    golden_jackpot: {
+      name: 'Kho Vàng Thỏi',
+      summary: '+40 Tia lửa, +$1 (2 lần/lượt), +0.6 Nhiệt mỗi $5 đang giữ!',
+      detail: 'Càng tích trữ nhiều tiền thì mỗi cú chạm càng tạo đỉnh Nhiệt khủng.'
+    },
+    chrono_bumper: {
+      name: 'Bộ Đặt lại Thời gian',
+      summary: 'Hồi lại lượt dùng của các chốt khác gần bên (1 lần/lượt)!',
+      detail: 'Tái kích hoạt Cưa Phân tách, Khối Nổ, Ống Dịch chuyển, Pin và Lò Phản ứng kề bên.'
+    },
+    overclock_core: {
+      name: 'Lõi Ép xung',
+      summary: '+55 Tia lửa, ×1.32 Nhiệt (2 lần/lượt) và phóng sét 2 chốt gần!',
+      detail: 'Chốt tối thượng kết hợp nhân hệ số Nhiệt và sét dây chuyền.'
+    },
+    singularity_prism: {
+      name: 'Lăng kính Mặt trời',
+      summary: 'Hất tung mọi bóng lên cao, nhân bản 1 bóng, +65 Tia lửa, ×1.25 Nhiệt (1/lượt)!',
+      detail: 'Siêu phẩm ánh sáng nâng toàn bộ bóng trên bàn lên không trung và tạo thêm bản sao.'
+    }
+  },
+  relics: {
+    kinetic_dynamo: {
+      name: 'Máy phát Động năng',
+      summary: 'Mỗi 5 lần nảy trong 1 lượt cộng thêm +2.0 Nhiệt.',
+      detail: 'Cực hợp với bàn máy có nhiều đệm nảy và đa bóng.'
+    },
+    wall_ricochet: {
+      name: 'Vách Đập nảy',
+      summary: 'Đập tường trái/phải nhận +22 Tia lửa và +0.6 Nhiệt.',
+      detail: 'Tận dụng các cú bắn xiên đập vách thép để tích hệ số dễ dàng.'
+    },
+    compound_ledger: {
+      name: 'Sổ cái Đồng thau',
+      summary: 'Tăng trần lãi suất cuối vòng từ $5 lên $10 ($1 mỗi $5).',
+      detail: 'Giữ $50 Vàng thỏi để nhận trọn +$10 tiền lãi sau mỗi vòng.'
+    },
+    scrap_recycler: {
+      name: 'Máy Tái chế Phế liệu',
+      summary: 'Mỗi lượt thả dư cuối vòng trả +$4 (thay vì +$2).',
+      detail: 'Vượt vòng chỉ trong 1-2 lượt thả sẽ mang lại dòng tiền dồi dào.'
+    },
+    heavy_metallurgy: {
+      name: 'Búa Đòn đầu',
+      summary: 'Chốt đầu tiên trúng mỗi lượt kích hoạt 2 lần và +40 Tia lửa.',
+      detail: 'Hãy ngắm thẳng tia laser vào chốt hiếm mạnh nhất để nhân đôi hiệu ứng.'
+    },
+    capacitor_bank: {
+      name: 'Tụ điện Dự phòng',
+      summary: '+1 XUNG TỪ đầu mỗi lượt; mỗi lần dùng Xung cộng +2.0 Nhiệt.',
+      detail: 'Biến kỹ năng hất bóng thành công cụ ghi điểm trực tiếp.'
+    },
+    swarm_protocol: {
+      name: 'Giao thức Đàn bóng',
+      summary: 'Mỗi khi bóng tách/nhân bản, nhận +45 Tia lửa và +1.8 Nhiệt.',
+      detail: 'Tạo combo khủng khi đi cùng Lưỡi Cưa, Bóng Phân bào và Lăng kính Mặt trời.'
+    },
+    demolition_permit: {
+      name: 'Giấy phép Phá dỡ',
+      summary: 'Vụ nổ tăng +35% bán kính và cộng +3.0 Nhiệt.',
+      detail: 'Biến Khối Nổ và Bóng Siêu tân tinh thành phản ứng dây chuyền toàn màn hình.'
+    },
+    edge_runner: {
+      name: 'Bộ Đảo cổng biên',
+      summary: 'Nâng cấp 2 Cổng biên ngoài cùng từ ×0.5 lên ×3.5!',
+      detail: 'Biến hai rãnh biên nguy hiểm thành ô trúng thưởng lớn nhất bàn.'
+    },
+    bullion_furnace: {
+      name: 'Lò Nung Vàng',
+      summary: 'Bắt đầu mỗi lượt với +1.0 Nhiệt cho mỗi $4 đang giữ.',
+      detail: 'Giữ $28 sẽ cho bạn ngay +7.0 Nhiệt khởi điểm ở mọi lượt thả.'
+    },
+    backup_magazine: {
+      name: 'Phễu Dự trữ',
+      summary: '+1 lượt thả bóng mỗi vòng.',
+      detail: 'Thêm cơ hội ghi điểm và thêm tiền thưởng nếu vượt vòng sớm.'
+    },
+    pinball_wizard: {
+      name: 'Bánh đà Combo',
+      summary: 'Lượt đạt 14+ lần nảy sẽ nhân tổng Nhiệt cuối ×1.75.',
+      detail: 'Giữ bóng lơ lửng càng lâu bằng Đệm Đồng, Ống Dịch chuyển và XUNG TỪ.'
+    },
+    alchemist_lens: {
+      name: 'Thấu kính Giả kim',
+      summary: 'Mỗi +$1 kiếm được giữa lượt cộng +35 Tia lửa và +1.2 Nhiệt.',
+      detail: 'Kết hợp cực mạnh với Khuôn Đúc Tiền, Kho Vàng và Bóng Midas.'
+    },
+    chain_reactor: {
+      name: 'Siêu dẫn Hồ quang',
+      summary: 'Chốt bị kích từ xa (Nổ/Sét) cộng +15 Tia lửa và tính là 1 lần nảy.',
+      detail: 'Tăng tốc kích hoạt Máy phát Động năng và Bánh đà Combo.'
+    },
+    perpetual_motion: {
+      name: 'Thang máy Hồi quy',
+      summary: 'Quả bóng đầu tiên rơi vào Cổng mỗi lượt được bắn lại từ đỉnh!',
+      detail: 'Nhân đôi tuổi thọ và số lần ăn điểm của quả bóng dẫn đầu.'
+    },
+    sniper_sight: {
+      name: 'Ống ngắm Chuẩn xác',
+      summary: 'Lượt thả chỉ có tối đa 6 lần nảy sẽ nhân Tổng sản lượng ×3.75!',
+      detail: 'Mở ra lối chơi bắn tỉa tối giản ít va chạm.'
+    },
+    overtime_shift: {
+      name: 'Quá tải Lượt cuối',
+      summary: 'Ở lượt thả cuối cùng của vòng, nhân Nhiệt ×2.5!',
+      detail: 'Lá bài tẩy giúp lật kèo ngoạn mục trước những định mức khó.'
+    },
+    glass_cannon: {
+      name: 'Lõi Bất ổn',
+      summary: 'Nhân mọi Nhiệt ×1.65, nhưng -1 lượt thả mỗi vòng (tối thiểu 2).',
+      detail: 'Đánh đổi rủi ro cao lấy sức mạnh đột biến.'
+    },
+    master_blueprint: {
+      name: 'Bánh răng Trung tâm',
+      summary: 'Mọi Chốt Công nghệ ở cột giữa bàn sẽ kích hoạt HAI LẦN!',
+      detail: 'Đặt Lò Phản ứng, Đe Rèn và Cuộn Tesla ở 1/3 giữa bàn để gấp đôi hiệu lực.'
+    },
+    harmonic_resonator: {
+      name: 'Bộ Cộng hưởng Đa dạng',
+      summary: 'Mỗi loại Chốt Công nghệ khác nhau chạm trong lượt nhân Nhiệt ×1.12!',
+      detail: 'Chạm 6 loại chốt khác nhau trong một lượt sẽ nhân tổng Nhiệt ×1.97!'
+    }
+  },
+  orbs: {
+    steel: {
+      name: 'Bóng Thép',
+      summary: 'Bóng lò đúc cân bằng (15 Tia lửa, 1.0 Nhiệt).'
+    },
+    rubber: {
+      name: 'Bóng Siêu nảy',
+      summary: 'Nhẹ & cực kỳ đàn hồi (12 Tia lửa, 1.2 Nhiệt, nảy cao).'
+    },
+    tungsten: {
+      name: 'Bóng Vonfram',
+      summary: 'Nặng đô: mỗi chốt chạm vào kích hoạt HAI LẦN (35 Tia lửa, 1.3 Nhiệt)!'
+    },
+    splitter: {
+      name: 'Bóng Phân bào',
+      summary: 'Tự tách thành 2 quả bóng đầy đủ ở lần nảy thứ 3!'
+    },
+    midas: {
+      name: 'Bóng Midas',
+      summary: 'Đúc +$1 mỗi 4 lần nảy (tối đa $3) và +12 Tia lửa mỗi $5 đang giữ.'
+    },
+    plasma: {
+      name: 'Bóng Plasma',
+      summary: 'Phóng sét kích hoạt 1 chốt lân cận sau mỗi 3 lần nảy!'
+    },
+    ghost: {
+      name: 'Bóng Xuyên tường',
+      summary: 'Bay xuyên tường trái sang phải (+1.0 Nhiệt mỗi lần xuyên) & rơi chậm.'
+    },
+    nova: {
+      name: 'Bóng Siêu tân tinh',
+      summary: 'Kích nổ sóng kích hoạt hàng loạt chốt sau mỗi 5 lần nảy!'
+    }
+  },
+  bosses: {
+    the_dampener: {
+      name: 'Bộ Hãm Rỉ sét',
+      summary: 'Chốt Sắt chưa nâng cấp cho 0 Tia lửa. Chốt Công nghệ vẫn tính bình thường!'
+    },
+    crosswind_turbine: {
+      name: 'Tua-bin Gió ngang',
+      summary: 'Luồng gió đổi chiều liên tục thổi bóng lệch trái và phải.'
+    },
+    frost_crust: {
+      name: 'Xỉ Băng giá',
+      summary: '6 chốt bị đóng băng; cú chạm đầu chỉ phá băng trước khi tính điểm.'
+    },
+    center_blackout: {
+      name: 'Khóa Lõi Trung tâm',
+      summary: 'Cổng giữa giảm xuống ×0.75; các cổng biên tăng thêm +×0.75!'
+    },
+    emp_interference: {
+      name: 'Nhiễu EMP',
+      summary: 'Bắt đầu mỗi lượt với 0 lượt XUNG TỪ (Trụ Pin vẫn hồi được!).'
+    },
+    toll_collector: {
+      name: 'Thanh tra Vàng thỏi',
+      summary: 'Mỗi lượt thu $1 (hoặc -15% Tia lửa nếu $0), vượt vòng thưởng thêm +$7!'
+    },
+    armor_plating: {
+      name: 'Định mức Thiết giáp',
+      summary: 'Định mức tăng +45%, nhưng mỗi 8 lần nảy sẽ nhân ×1.20 Nhiệt (tối đa 4 lần)!'
+    },
+    grand_overseer: {
+      name: 'ĐẠI GIÁM SÁT',
+      summary: 'Chung kết Khu 8: Gió ngang dao động + 5 Chốt băng + Cổng mục tiêu di chuyển!'
+    }
+  },
+  tables: {
+    standard_mill: {
+      name: 'Xưởng Cán Tiêu chuẩn',
+      subtitle: 'Lưới so le cân bằng • 39 Chốt',
+      description: 'Bàn đinh đồng thau cổ điển với độ nảy cân đối và Cổng LÕI ×3.0 ngay giữa.'
+    },
+    twin_turbine: {
+      name: 'Tua-bin Kép',
+      subtitle: 'Hai vòng quay + Thanh đẩy • 38 Chốt',
+      description: 'Hai cụm chốt tròn đồng tâm kèm 2 thanh đẩy di chuyển bên dưới hất bóng ngược lên.'
+    },
+    prism_alchemist: {
+      name: 'Phễu Giả kim',
+      subtitle: 'Kim tự tháp + Cổng biên lớn • 40 Chốt',
+      description: 'Khối kim tự tháp dày đặc ở giữa, hai cổng ngoài cùng nhân tới ×3.25 và thưởng $1.'
+    }
+  },
+  gates: {
+    SCRAP: 'PHẾ',
+    FORGE: 'LÒ RÈN',
+    KILN: 'NUNG',
+    CORE: 'LÕI',
+    VENT: 'XẢ',
+    COIL: 'CUỘN',
+    DUCT: 'ỐNG',
+    APEX: 'ĐỈNH',
+    GOLD: 'VÀNG',
+    SLAG: 'XỈ',
+    RETORT: 'BÌNH',
+    AETHER: 'TINH',
+    'FLANK★': 'CÁNH★',
+    LOCKED: 'KHÓA',
+    TARGET: 'ĐÍCH',
+    WARD: 'CHẮN'
+  },
+  stakes: {
+    apprentice: {
+      name: 'Ca Học việc',
+      summary: 'Định mức 0.85×, vốn đầu $7. Lý tưởng để làm quen và thử combo.'
+    },
+    foreman: {
+      name: 'Tiêu chuẩn Quản đốc',
+      summary: 'Định mức chuẩn 1.0×, vốn đầu $6. Trải nghiệm cân bằng của DROPWORKS.'
+    },
+    overclock: {
+      name: 'Quá tải Bậc thầy',
+      summary: 'Định mức khắc nghiệt 1.5×, vốn đầu $5. Đòi hỏi phối hợp chặt chẽ.'
+    }
+  },
+  achievements: {
+    first_clear: {
+      name: 'Đạt chuẩn Ca trực',
+      desc: 'Vượt qua Khu 1 bằng cách đánh bại Trùm đầu tiên.'
+    },
+    big_drop_10k: {
+      name: 'Đợt sóng Kilowatt',
+      desc: 'Ghi từ 10.000+ Sản lượng chỉ trong 1 lượt thả.'
+    },
+    big_drop_1m: {
+      name: 'Nóng chảy Megawatt',
+      desc: 'Ghi từ 1.000.000+ Sản lượng chỉ trong 1 lượt thả.'
+    },
+    combo_35: {
+      name: 'Bậc thầy Pinball',
+      desc: 'Đạt chuỗi 35+ lần nảy chốt trong 1 lượt thả.'
+    },
+    multiball_6: {
+      name: 'Đàn bóng Lò đúc',
+      desc: 'Có từ 6 bóng trở lên cùng nảy trên bàn máy.'
+    },
+    wealthy_40: {
+      name: 'Đại gia Đồng thau',
+      desc: 'Tích trữ từ $40+ Vàng thỏi cùng lúc.'
+    },
+    one_shot: {
+      name: 'Một phát Ăn ngay',
+      desc: 'Vượt định mức vòng ngay ở lượt thả đầu tiên.'
+    },
+    full_relics: {
+      name: 'Lắp đầy Mô-đun',
+      desc: 'Trang bị kín cả 5 ô Cổ vật.'
+    },
+    anvil_scaler: {
+      name: 'Thợ rèn Lão luyện',
+      desc: 'Rèn một chốt Đe Rèn đạt từ 110+ Tia lửa.'
+    },
+    win_run: {
+      name: 'Đại Quản đốc',
+      desc: 'Hạ gục Khu 8-3 (Đại Giám Sát) và chiến thắng một ván!'
+    },
+    win_overclock: {
+      name: 'Huyền thoại Quá tải',
+      desc: 'Chiến thắng ở độ khó Quá tải Bậc thầy.'
+    },
+    daily_player: {
+      name: 'Chấm công Hàng ngày',
+      desc: 'Hoàn thành một vòng trong chế độ Thử thách ngày.'
+    }
+  }
+};
+const GUIDE_SECTIONS = {
+  en: [
+    {
+      icon: '🎯',
+      title: '1. Goal: 8 Sectors × 3 Rounds',
+      bullets: [
+        'Each round gives you <strong>4 Orb Drops</strong> to reach the <strong>Round Quota</strong>.',
+        'Round 3 of every Sector activates a <strong>Boss Tribulation</strong> — check the forecast plate early and build counters.',
+        'Clear Sector 8-3 (<em>The Grand Overseer</em>) to win and unlock <strong>Endless Overdrive</strong>.'
+      ]
+    },
+    {
+      icon: '⚡',
+      title: '2. Scoring Formula',
+      bullets: [
+        '<strong>Drop Output = Sparks × Heat × Catcher Gate</strong>.',
+        'Example: <code>200 Sparks × 5.0 Heat × 3.0 CORE = 3,000 Output</code>.',
+        'Stack additive Heat (<em>Blaze Coil</em>) early, then multiply it exponentially with <em>Thermal Reactor</em> or <em>Overclock Core</em>.'
+      ]
+    },
+    {
+      icon: '🎮',
+      title: '3. Controls & Active MAG-PULSE',
+      bullets: [
+        '<strong>Aim & Drop</strong>: Move mouse/finger (or <code>A</code>/<code>D</code>, <code>←</code>/<code>→</code>), then click or press <code>SPACE</code>.',
+        '<strong>MAG-PULSE (Mid-Drop Skill)</strong>: While orbs fall, press <code>SPACE</code>, <code>Right-Click</code>, or tap <strong>⚡ PULSE</strong> to kick orbs back up into your best pegs!',
+        '<strong>Cycle [C]</strong>: Rotate the next orb in your Hopper before dropping. Speed toggle switches <code>1.0× / 1.5× / 2.0×</code>.'
+      ]
+    },
+    {
+      icon: '🛠',
+      title: '4. Workshop, Interest & Synergies',
+      bullets: [
+        'Clearing a round grants <strong>1 FREE Blueprint Peg</strong> plus Bullion payout (<code>Base + Unused Drops + Interest</code>).',
+        '<strong>Bullion Interest</strong> pays <code>+$1</code> for every <code>$5</code> saved (capped at <code>$5</code>, or <code>$10</code> with <em>Brass Ledger</em>).',
+        'Place <strong>Amplifier Gears</strong> next to rare pegs for <code>+50%</code> aura boosts, or use <strong>Smart-Place</strong> for automatic optimal positioning.'
+      ]
+    }
+  ],
+  vi: [
+    {
+      icon: '🎯',
+      title: '1. Mục tiêu: 8 Khu × 3 Vòng',
+      bullets: [
+        'Mỗi vòng bạn có <strong>4 lượt thả bóng</strong> để đạt đủ <strong>Định mức Vòng</strong>.',
+        'Vòng thứ 3 mỗi Khu sẽ bật <strong>Hiệu ứng Trùm</strong> — xem trước trên bảng dự báo để chuẩn bị bàn máy khắc chế.',
+        'Vượt Khu 8-3 (<em>Đại Giám Sát</em>) để đại thắng và mở khóa <strong>Chế độ Vô tận</strong>.'
+      ]
+    },
+    {
+      icon: '⚡',
+      title: '2. Công thức Tính điểm',
+      bullets: [
+        '<strong>Sản lượng lượt = Tia lửa × Nhiệt × Cổng hứng</strong>.',
+        'Ví dụ: <code>200 Tia lửa × 5.0 Nhiệt × Cổng LÕI 3.0 = 3.000 điểm</code>.',
+        'Tích Nhiệt cộng thêm (<em>Cuộn Lửa</em>) ở đầu ván, rồi nhân bội số với <em>Lò Phản ứng Nhiệt</em> hoặc <em>Lõi Ép xung</em>.'
+      ]
+    },
+    {
+      icon: '🎮',
+      title: '3. Điều khiển & XUNG TỪ chủ động',
+      bullets: [
+        '<strong>Ngắm & Thả</strong>: Di chuột/chạm tay (hoặc phím <code>A</code>/<code>D</code>, <code>←</code>/<code>→</code>), nhấn chuột hoặc <code>SPACE</code>.',
+        '<strong>XUNG TỪ (Kỹ năng giữa lượt)</strong>: Khi bóng đang rơi, nhấn <code>SPACE</code>, <code>Chuột phải</code> hoặc bấm <strong>⚡ XUNG TỪ</strong> để hất bóng bay ngược lên!',
+        '<strong>Đổi bóng [C]</strong>: Xoay sang quả bóng kế tiếp trong Băng đạn trước khi thả. Có thể chỉnh tốc độ <code>1.0× / 1.5× / 2.0×</code>.'
+      ]
+    },
+    {
+      icon: '🛠',
+      title: '4. Xưởng Lò Đúc, Lãi suất & Combo',
+      bullets: [
+        'Qua mỗi vòng nhận ngay <strong>1 Bản thiết kế Miễn phí</strong> cùng tiền thưởng (<code>Lương + Lượt dư + Lãi suất</code>).',
+        '<strong>Lãi suất Vàng thỏi</strong>: Cứ mỗi <code>$5</code> giữ lại sinh thêm <code>+$1</code> lãi cuối vòng (tối đa <code>$5</code>, hoặc <code>$10</code> nếu có <em>Sổ cái Đồng thau</em>).',
+        'Đặt <strong>Bánh răng Khuếch đại</strong> cạnh các chốt hiếm để tăng <code>+50%</code> xung quanh, hoặc bấm <strong>Lắp thông minh</strong> để máy tự chọn ô tốt nhất.'
+      ]
+    }
+  ]
+};
+const TUTORIAL_STEPS = {
+  en: [
+    {
+      id: 'aim_drop',
+      targetSelector: '#foundry-canvas',
+      extraSelector: '#btn-drop-orb',
+      title: 'Aim & Launch Your First Orb',
+      body: 'Move your pointer across the board to align the dotted sightline toward a bright Gadget Peg (Blaze Coil or Mint Stamp), then click the board or press <strong>DROP ORB [SPACE]</strong>.'
+    },
+    {
+      id: 'mag_pulse',
+      targetSelector: '#btn-mag-pulse',
+      title: 'Fire MAG-PULSE Mid-Drop!',
+      body: 'While your orb is falling, press <strong>SPACE</strong>, <strong>Right-Click</strong>, or tap <strong>⚡ PULSE</strong> to blast it back upward into the upper pegs for massive bonus combos.'
+    },
+    {
+      id: 'formula',
+      targetSelector: '#panel-odometer',
+      title: 'Read the Sparks × Heat Computer',
+      body: 'Every peg adds <strong>Sparks</strong> and <strong>Heat</strong>, then the bottom <strong>Catcher Gate</strong> multiplies the total! Fill the yellow Quota bar before running out of Drops.'
+    },
+    {
+      id: 'hopper_relics',
+      targetSelector: '#btn-cycle-orb',
+      extraSelector: '#panel-relics',
+      title: 'Cycle Orbs & Save Bullion Interest',
+      body: 'Use <strong>↻ CYCLE [C]</strong> to pick your best orb before firing. Keep dropping to clear Sector 1-1 — every <strong>$5</strong> held earns <strong>+$1 interest</strong> after the round!'
+    },
+    {
+      id: 'workshop',
+      targetSelector: '#panel-workshop',
+      title: 'Claim Your Free Blueprint & Upgrade!',
+      body: 'Nice clear! Pick <strong>1 FREE Blueprint Peg</strong> below and click any board slot (or click <strong>Smart-Place Now ▶</strong>). When ready, hit <strong>NEXT ROUND ▶</strong> to advance.'
+    }
+  ],
+  vi: [
+    {
+      id: 'aim_drop',
+      targetSelector: '#foundry-canvas',
+      extraSelector: '#btn-drop-orb',
+      title: 'Ngắm và thả quả bóng đầu tiên',
+      body: 'Di chuột ngang bàn máy để hướng tia ngắm nét đứt vào chốt màu nổi bật (Cuộn Lửa hoặc Khuôn Đúc Tiền), rồi nhấn vào bàn hoặc bấm <strong>THẢ BÓNG [SPACE]</strong>.'
+    },
+    {
+      id: 'mag_pulse',
+      targetSelector: '#btn-mag-pulse',
+      title: 'Kích hoạt XUNG TỪ giữa chừng!',
+      body: 'Ngay khi bóng đang rơi, nhấn <strong>SPACE</strong>, <strong>Chuột phải</strong> hoặc bấm <strong>⚡ XUNG TỪ</strong> để hất bóng bay ngược lên cụm chốt trên và ăn combo lớn!'
+    },
+    {
+      id: 'formula',
+      targetSelector: '#panel-odometer',
+      title: 'Theo dõi Máy tính Tia lửa × Nhiệt',
+      body: 'Mỗi chốt chạm vào cộng <strong>Tia lửa</strong> và <strong>Nhiệt</strong>, sau đó <strong>Cổng hứng</strong> dưới đáy nhân toàn bộ! Hãy làm đầy thanh Định mức trước khi hết lượt thả.'
+    },
+    {
+      id: 'hopper_relics',
+      targetSelector: '#btn-cycle-orb',
+      extraSelector: '#panel-relics',
+      title: 'Đổi bóng & Giữ vốn sinh lãi',
+      body: 'Bấm <strong>↻ ĐỔI [C]</strong> để chọn quả bóng phù hợp trước khi thả. Hãy hoàn tất Khu 1-1 — mỗi <strong>$5</strong> bạn giữ sẽ sinh thêm <strong>+$1 tiền lãi</strong> cuối vòng!'
+    },
+    {
+      id: 'workshop',
+      targetSelector: '#panel-workshop',
+      title: 'Nhận Bản thiết kế Miễn phí & Nâng cấp!',
+      body: 'Tuyệt vời! Chọn <strong>1 Chốt Miễn phí</strong> bên dưới rồi click lên bàn máy (hoặc bấm <strong>Lắp thông minh ngay ▶</strong>). Xong xuôi bấm <strong>VÒNG TIẾP ▶</strong> để đi tiếp.'
+    }
+  ]
+};
+function t(lang, key, params = {}) {
+  const dict = UI_STRINGS[lang] || UI_STRINGS.en;
+  let template = dict[key];
+  if (template === undefined) {
+    template = UI_STRINGS.en[key] ?? key;
+  }
+  return String(template).replace(/\{(\w+)\}/g, (_, k) =>
+    params[k] !== undefined ? String(params[k]) : `{${k}}`
+  );
+}
+function localizeRarity(lang, rarity) {
+  const map = {
+    starter: 'rarityStarter',
+    common: 'rarityCommon',
+    uncommon: 'rarityUncommon',
+    rare: 'rarityRare',
+    legendary: 'rarityLegendary'
+  };
+  return t(lang, map[rarity] || 'rarityCommon');
+}
+function localizePeg(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.pegs[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeRelic(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.relics[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeOrb(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.orbs[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeBoss(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.bosses[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeTable(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.tables[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeGateLabel(lang, label) {
+  if (lang !== 'vi') return label;
+  return VI_CATALOG_TRANSLATIONS.gates[label] || label;
+}
+function localizeStake(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.stakes[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeAchievement(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.achievements[def.id];
+  return tr ? { ...def, ...tr } : def;
 }
 
 
@@ -4027,24 +5176,36 @@ function recordRunToProfile(run, profile, won = false) {
 /**
  * Generates a compact shareable ASCII/Unicode Run Receipt for clipboard sharing.
  */
-function buildShareableReceipt(run) {
-  const table = FOUNDRY_TABLES.find((t) => t.id === run.tableId) || FOUNDRY_TABLES[0];
+function buildShareableReceipt(run, lang = 'en') {
+  const rawTable = FOUNDRY_TABLES.find((tbl) => tbl.id === run.tableId) || FOUNDRY_TABLES[0];
+  const table = localizeTable(lang, rawTable);
+  const rawStake = DIFFICULTY_STAKES.find((st) => st.id === run.stakeId);
+  const stakeLabel = rawStake
+    ? (lang === 'vi' ? localizeStake(lang, rawStake).name : run.stakeId.toUpperCase())
+    : run.stakeId.toUpperCase();
   const status =
     run.phase === 'victory' || (run.endlessActive && run.sector > 8)
-      ? '🏆 VICTORY'
-      : `⚙️ SECTOR ${run.sector}-${run.roundInSector}`;
+      ? t(lang, 'receiptVictory')
+      : t(lang, 'receiptSector', { sector: run.sector, round: run.roundInSector });
   const relicGlyphs =
     run.relics.length > 0
       ? run.relics.map((id) => RELIC_MAP[id]?.glyph || '◈').join(' ')
-      : 'None';
+      : t(lang, 'receiptNone');
   const gadgetCount = run.pegs.filter((p) => p.type !== 'iron_pin').length;
 
   return [
     `DROPWORKS [${run.seedCode}] — ${status}`,
-    `Table: ${table.name} (${run.stakeId.toUpperCase()})`,
-    `Best Drop: ${formatNumber(run.stats.bestSingleDrop)} | Total: ${formatNumber(run.stats.totalOutput)}`,
-    `Max Combo: ${run.stats.highestCombo}x | Gadgets: ${gadgetCount}/${run.pegs.length}`,
-    `Relics: ${relicGlyphs}`
+    t(lang, 'receiptLineTable', { table: table.name, stake: stakeLabel }),
+    t(lang, 'receiptLineScore', {
+      best: formatNumber(run.stats.bestSingleDrop),
+      total: formatNumber(run.stats.totalOutput)
+    }),
+    t(lang, 'receiptLineCombo', {
+      combo: run.stats.highestCombo,
+      gadgets: gadgetCount,
+      totalPegs: run.pegs.length
+    }),
+    t(lang, 'receiptLineRelics', { relics: relicGlyphs })
   ].join('\n');
 }
 
@@ -4464,12 +5625,14 @@ class CanvasRenderer {
           this.triggerShake(5, 0.16, settings);
           this.spawnParticles(ev.x, ev.y, '#2fb599', 16, 220, settings);
           break;
-        case 'gate_enter':
+        case 'gate_enter': {
           this.gateFlares[ev.gateIndex] = 1.0;
-          this.spawnPopup(ev.x, GATE_TOP_Y - 16, `${ev.label} ×${ev.mult}`, ev.mult >= 2 ? 'mult' : 'info');
+          const gateTxt = localizeGateLabel(settings.lang || 'en', ev.label);
+          this.spawnPopup(ev.x, GATE_TOP_Y - 16, `${gateTxt} ×${ev.mult}`, ev.mult >= 2 ? 'mult' : 'info');
           this.spawnParticles(ev.x, GATE_TOP_Y + 14, ev.mult >= 2 ? '#e5a93c' : '#94a3b8', 12, 140, settings);
           if (ev.mult >= 2.5) this.triggerShake(4.5, 0.15, settings);
           break;
+        }
         default:
           break;
       }
@@ -4704,7 +5867,8 @@ class CanvasRenderer {
 
       ctx.fillStyle = g.bonusCash > 0 ? '#f6e05e' : '#b7afa2';
       ctx.font = '600 10px system-ui, sans-serif';
-      const subText = g.bonusCash > 0 ? `${g.label} +$${g.bonusCash}` : g.label;
+      const localizedGate = localizeGateLabel(settings.lang || 'en', g.label);
+      const subText = g.bonusCash > 0 ? `${localizedGate} +$${g.bonusCash}` : localizedGate;
       ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 48, gateWidth - 10);
       ctx.restore();
 
@@ -4931,7 +6095,8 @@ class CanvasRenderer {
 /**
  * DROPWORKS Interactive Application & UI Controller
  * Coordinates input (mouse, touch, keyboard), 60fps animation loop, Workshop shop,
- * spatial peg installation, Sandbox lab, Codex, audio, and local autosaving.
+ * spatial peg installation, Sandbox lab, Codex, Bilingual EN/VI i18n, Player Guide,
+ * 5-step interactive Tutorial Coach, audio, and local autosaving.
  */
 class AppController {
   constructor() {
@@ -4946,6 +6111,9 @@ class AppController {
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
 
+    this.tutorialActive = false;
+    this.tutorialStepIndex = 0;
+
     this.run = null;
     this.activeSim = null;
 
@@ -4957,8 +6125,10 @@ class AppController {
 
     this.bindElements();
     this.bindEvents();
+    this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
+    this.renderGuideModal();
     this.renderTitleScreen();
 
     // Load background attraction board while title modal is open
@@ -4972,11 +6142,66 @@ class AppController {
     requestAnimationFrame((ts) => this.loop(ts));
   }
 
+  getLang() {
+    return this.profile?.settings?.lang === 'vi' ? 'vi' : 'en';
+  }
+
+  tr(key, params = {}) {
+    return t(this.getLang(), key, params);
+  }
+
+  setLanguage(lang) {
+    const normalized = lang === 'vi' ? 'vi' : 'en';
+    this.profile.settings.lang = normalized;
+    saveProfile(this.profile);
+    this.applyStaticTranslations();
+    this.populateSandboxSelectors();
+    this.syncSettingsControls();
+    this.renderGuideModal();
+    this.renderTitleScreen(!this.el.btnCloseTitle.hidden);
+    if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
+    if (!this.el.modalCodex.hidden) this.renderCodexModal();
+    if (!this.el.modalEndgame.hidden && this.run) {
+      this.openEndgameModal(this.run.phase === 'victory');
+    }
+    this.syncAllUI();
+    this.syncTutorialCoachUI();
+  }
+
+  applyStaticTranslations() {
+    const lang = this.getLang();
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = this.tr(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      el.innerHTML = this.tr(el.dataset.i18nHtml);
+    });
+
+    if (this.el.seedInput) {
+      this.el.seedInput.placeholder = this.tr('seedPlaceholder');
+    }
+    if (this.el.btnLangToggle) {
+      this.el.btnLangToggle.textContent = this.tr('navLangBtn');
+    }
+    if (this.el.btnSpeed) {
+      this.el.btnSpeed.title = this.tr('speedTooltip');
+    }
+
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.setLang === lang);
+    });
+  }
+
   bindElements() {
     const $ = (id) => document.getElementById(id);
     this.el = {
       modeBadge: $('hud-mode-badge'),
       magCount: $('hud-mag-count'),
+      btnLangToggle: $('btn-lang-toggle'),
       muteToggle: $('btn-mute-toggle'),
       installBanner: $('install-banner'),
       installTitle: $('install-banner-title'),
@@ -4991,6 +6216,13 @@ class AppController {
       btnCycle: $('btn-cycle-orb'),
       cycleCount: $('hud-cycle-count'),
       btnSpeed: $('btn-speed-toggle'),
+      tutorialCoach: $('tutorial-coach'),
+      tutorialBadge: $('tutorial-step-badge'),
+      tutorialTitle: $('tutorial-step-title'),
+      tutorialBody: $('tutorial-step-body'),
+      btnTutorialPrev: $('btn-tutorial-prev'),
+      btnTutorialNext: $('btn-tutorial-next'),
+      btnTutorialSkip: $('btn-tutorial-skip'),
       sector: $('hud-sector'),
       drops: $('hud-drops'),
       cash: $('hud-cash'),
@@ -5032,12 +6264,15 @@ class AppController {
       stakesGrid: $('title-stakes-grid'),
       seedInput: $('input-custom-seed'),
       profileStatsBar: $('profile-stats-bar'),
+      modalGuide: $('modal-guide'),
+      guideGrid: $('guide-sections-grid'),
       modalMagazine: $('modal-magazine'),
       magazineGrid: $('magazine-cards-grid'),
       modalCodex: $('modal-codex'),
       codexTabs: $('codex-tabs'),
       codexGrid: $('codex-content-grid'),
       modalSettings: $('modal-settings'),
+      settingLang: $('setting-lang'),
       settingSfx: $('setting-sfx'),
       settingMusic: $('setting-music'),
       settingShake: $('setting-shake'),
@@ -5126,6 +6361,7 @@ class AppController {
         }
       } else if (e.code === 'Escape') {
         this.cancelPendingInstall();
+        this.el.modalGuide.hidden = true;
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
@@ -5151,6 +6387,41 @@ class AppController {
     });
     this.el.btnCancelInstall.addEventListener('click', () => this.cancelPendingInstall());
 
+    // Language switchers (Top bar, Title screen, Settings modal)
+    this.el.btnLangToggle.addEventListener('click', () => {
+      this.sound.playClick();
+      this.setLanguage(this.getLang() === 'vi' ? 'en' : 'vi');
+    });
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.sound.playClick();
+        this.setLanguage(btn.dataset.setLang);
+      });
+    });
+    this.el.settingLang.addEventListener('change', (e) => {
+      this.sound.playClick();
+      this.setLanguage(e.target.value);
+    });
+
+    // Tutorial Coach buttons
+    this.el.btnTutorialPrev.addEventListener('click', () => {
+      this.sound.playClick();
+      this.setTutorialStep(Math.max(0, this.tutorialStepIndex - 1));
+    });
+    this.el.btnTutorialNext.addEventListener('click', () => {
+      this.sound.playClick();
+      const total = this.getTutorialSteps().length;
+      if (this.tutorialStepIndex >= total - 1) {
+        this.finishTutorial(true);
+      } else {
+        this.setTutorialStep(this.tutorialStepIndex + 1);
+      }
+    });
+    this.el.btnTutorialSkip.addEventListener('click', () => {
+      this.sound.playClick();
+      this.finishTutorial(false);
+    });
+
     // Topbar modals
     document.getElementById('btn-open-title').addEventListener('click', () => {
       this.sound.playClick();
@@ -5160,6 +6431,21 @@ class AppController {
     this.el.btnCloseTitle.addEventListener('click', () => {
       this.sound.playClick();
       this.el.modalTitle.hidden = true;
+    });
+
+    const openGuide = () => {
+      this.sound.playClick();
+      this.renderGuideModal();
+      this.el.modalGuide.hidden = false;
+    };
+    document.getElementById('btn-open-guide').addEventListener('click', openGuide);
+    document.getElementById('btn-title-guide').addEventListener('click', openGuide);
+    document.getElementById('btn-close-guide').addEventListener('click', () => {
+      this.el.modalGuide.hidden = true;
+    });
+    document.getElementById('btn-guide-start-tutorial').addEventListener('click', () => {
+      this.el.modalGuide.hidden = true;
+      this.startTutorialRun();
     });
 
     const openMag = () => {
@@ -5196,6 +6482,10 @@ class AppController {
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       this.el.modalSettings.hidden = true;
     });
+    document.getElementById('btn-replay-tutorial').addEventListener('click', () => {
+      this.el.modalSettings.hidden = true;
+      this.startTutorialRun();
+    });
 
     this.el.muteToggle.addEventListener('click', () => {
       this.profile.settings.muted = !this.profile.settings.muted;
@@ -5231,13 +6521,16 @@ class AppController {
 
     // Title modal run starters
     document.getElementById('btn-start-standard').addEventListener('click', () => {
-      this.startRun('standard');
+      this.startRun('standard', false);
+    });
+    document.getElementById('btn-start-tutorial').addEventListener('click', () => {
+      this.startTutorialRun();
     });
     document.getElementById('btn-start-daily').addEventListener('click', () => {
-      this.startRun('daily');
+      this.startRun('daily', false);
     });
     document.getElementById('btn-start-sandbox').addEventListener('click', () => {
-      this.startRun('sandbox');
+      this.startRun('sandbox', false);
     });
     this.el.btnResumeSaved.addEventListener('click', () => {
       const saved = loadActiveRun();
@@ -5260,6 +6553,9 @@ class AppController {
     });
     this.el.btnNextRound.addEventListener('click', () => {
       this.cancelPendingInstall();
+      if (this.tutorialActive && this.tutorialStepIndex === 4) {
+        this.finishTutorial(true);
+      }
       if (advanceToNextRound(this.run)) {
         this.sound.playInstall();
         this.persistActiveRun();
@@ -5283,7 +6579,7 @@ class AppController {
         saveProfile(this.profile);
         this.syncAllUI();
       } else {
-        this.showToast('Relic already equipped or 5/5 slots full.');
+        this.showToast(this.tr('toastSandboxRelicFull'));
       }
     });
     document.getElementById('btn-sandbox-add-orb').addEventListener('click', () => {
@@ -5307,9 +6603,9 @@ class AppController {
       const text = this.el.endgameReceipt.textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          this.showToast('Run Receipt copied to clipboard!');
+          this.showToast(this.tr('toastReceiptCopied'));
         }).catch(() => {
-          this.showToast('Select the receipt box to copy.');
+          this.showToast(this.tr('toastReceiptFallback'));
         });
       }
     });
@@ -5329,9 +6625,95 @@ class AppController {
     });
   }
 
+  getTutorialSteps() {
+    return TUTORIAL_STEPS[this.getLang()] || TUTORIAL_STEPS.en;
+  }
+
+  clearTutorialHighlights() {
+    document.querySelectorAll('.tutorial-highlight').forEach((node) => {
+      node.classList.remove('tutorial-highlight');
+    });
+  }
+
+  startTutorialRun() {
+    this.selectedTableId = 'standard_mill';
+    this.selectedStakeId = 'apprentice';
+    this.startRun('standard', true);
+  }
+
+  setTutorialStep(idx) {
+    const steps = this.getTutorialSteps();
+    this.tutorialStepIndex = clamp(idx, 0, steps.length - 1);
+    this.syncTutorialCoachUI();
+  }
+
+  advanceTutorialOnEvent(eventName) {
+    if (!this.tutorialActive) return;
+    if (eventName === 'drop_started' && this.tutorialStepIndex === 0) {
+      this.setTutorialStep(1);
+    } else if (eventName === 'mag_pulse' && this.tutorialStepIndex === 1) {
+      this.setTutorialStep(2);
+    } else if (eventName === 'drop_finished' && this.tutorialStepIndex === 1) {
+      this.setTutorialStep(2);
+    } else if (eventName === 'round_cleared') {
+      this.setTutorialStep(4);
+    } else if (eventName === 'peg_installed' && this.tutorialStepIndex === 4) {
+      this.finishTutorial(true);
+    }
+  }
+
+  finishTutorial(showDoneToast = false) {
+    this.tutorialActive = false;
+    this.tutorialStepIndex = 0;
+    this.profile.tutorialCompleted = true;
+    saveProfile(this.profile);
+    this.clearTutorialHighlights();
+    if (this.el.tutorialCoach) {
+      this.el.tutorialCoach.hidden = true;
+    }
+    if (showDoneToast) {
+      this.showToast(this.tr('toastTutorialComplete'));
+    }
+  }
+
+  syncTutorialCoachUI() {
+    this.clearTutorialHighlights();
+    if (!this.tutorialActive || !this.el.tutorialCoach) {
+      if (this.el.tutorialCoach) this.el.tutorialCoach.hidden = true;
+      return;
+    }
+
+    const steps = this.getTutorialSteps();
+    const step = steps[this.tutorialStepIndex];
+    if (!step) return;
+
+    this.el.tutorialCoach.hidden = false;
+    this.el.tutorialBadge.textContent = this.tr('tutorialBadge', {
+      step: this.tutorialStepIndex + 1,
+      total: steps.length
+    });
+    this.el.tutorialTitle.textContent = step.title;
+    this.el.tutorialBody.innerHTML = step.body;
+    this.el.btnTutorialPrev.disabled = this.tutorialStepIndex === 0;
+    this.el.btnTutorialNext.textContent =
+      this.tutorialStepIndex >= steps.length - 1
+        ? this.tr('btnTutorialFinish')
+        : this.tr('btnTutorialNext');
+
+    if (step.targetSelector) {
+      const target = document.querySelector(step.targetSelector);
+      if (target && !target.hidden) target.classList.add('tutorial-highlight');
+    }
+    if (step.extraSelector) {
+      const extra = document.querySelector(step.extraSelector);
+      if (extra && !extra.hidden) extra.classList.add('tutorial-highlight');
+    }
+  }
+
   isAnyModalOpen() {
     return (
       !this.el.modalTitle.hidden ||
+      !this.el.modalGuide.hidden ||
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
       !this.el.modalSettings.hidden ||
@@ -5340,30 +6722,48 @@ class AppController {
   }
 
   populateSandboxSelectors() {
+    const lang = this.getLang();
+    const prevPeg = this.el.sandboxPegSelect.value || 'overclock_core';
+    const prevRelic = this.el.sandboxRelicSelect.value;
+    const prevOrb = this.el.sandboxOrbSelect.value || 'nova';
+
     this.el.sandboxPegSelect.innerHTML = Object.values(PEG_TYPES)
-      .map((p) => `<option value="${p.id}">${p.glyph} ${p.name} (${p.rarity})</option>`)
+      .map((raw) => {
+        const p = localizePeg(lang, raw);
+        return `<option value="${p.id}">${p.glyph} ${p.name} (${localizeRarity(lang, p.rarity)})</option>`;
+      })
       .join('');
-    this.el.sandboxPegSelect.value = 'overclock_core';
+    this.el.sandboxPegSelect.value = prevPeg;
 
     this.el.sandboxRelicSelect.innerHTML = RELICS
-      .map((r) => `<option value="${r.id}">${r.glyph} ${r.name}</option>`)
+      .map((raw) => {
+        const r = localizeRelic(lang, raw);
+        return `<option value="${r.id}">${r.glyph} ${r.name}</option>`;
+      })
       .join('');
+    if (prevRelic) this.el.sandboxRelicSelect.value = prevRelic;
 
     this.el.sandboxOrbSelect.innerHTML = Object.values(ORB_TYPES)
-      .map((o) => `<option value="${o.id}">${o.glyph} ${o.name}</option>`)
+      .map((raw) => {
+        const o = localizeOrb(lang, raw);
+        return `<option value="${o.id}">${o.glyph} ${o.name}</option>`;
+      })
       .join('');
-    this.el.sandboxOrbSelect.value = 'nova';
+    this.el.sandboxOrbSelect.value = prevOrb;
   }
 
   syncSettingsControls() {
     const s = this.profile.settings;
+    const lang = this.getLang();
+    if (this.el.settingLang) this.el.settingLang.value = lang;
     this.el.settingSfx.value = Math.round((s.sfxVolume ?? 0.75) * 100);
     this.el.settingMusic.value = Math.round((s.musicVolume ?? 0.45) * 100);
     this.el.settingShake.checked = s.screenShake !== false;
     this.el.settingReducedMotion.checked = Boolean(s.reducedMotion);
     this.el.settingHighContrast.checked = Boolean(s.highContrast);
-    this.el.muteToggle.textContent = s.muted ? '🔇 Muted' : '🔊 SFX';
+    this.el.muteToggle.textContent = s.muted ? this.tr('navMuted') : this.tr('navSfx');
     this.el.btnSpeed.textContent = `${(s.simSpeed || 1.0).toFixed(1)}×`;
+    this.el.btnLangToggle.textContent = this.tr('navLangBtn');
   }
 
   cycleSimSpeed() {
@@ -5376,7 +6776,7 @@ class AppController {
     this.sound.playClick();
   }
 
-  startRun(mode = 'standard') {
+  startRun(mode = 'standard', forceTutorial = false) {
     this.sound.unlock();
     this.sound.playInstall();
     this.activeSim = null;
@@ -5387,17 +6787,29 @@ class AppController {
       mode,
       tableId: this.selectedTableId,
       stakeId: this.selectedStakeId,
-      seed: mode === 'standard' && customSeed ? customSeed : null
+      seed: mode === 'standard' && customSeed && !forceTutorial ? customSeed : null
     });
 
     this.launchX = 300;
     this.aimX = 300;
     this.aimY = 300;
     this.el.modalTitle.hidden = true;
+    this.el.modalGuide.hidden = true;
     this.el.modalEndgame.hidden = true;
+
+    const autoStartTutorial =
+      mode === 'standard' && !this.profile.tutorialCompleted && this.profile.totalRuns === 0;
+    if (forceTutorial || autoStartTutorial) {
+      this.tutorialActive = true;
+      this.tutorialStepIndex = 0;
+    } else {
+      this.tutorialActive = false;
+      this.clearTutorialHighlights();
+    }
 
     this.persistActiveRun();
     this.syncAllUI();
+    this.syncTutorialCoachUI();
   }
 
   persistActiveRun() {
@@ -5452,23 +6864,19 @@ class AppController {
 
   findSmartPegSlot(pegTypeId) {
     if (!this.run || this.run.pegs.length === 0) return 0;
-    // Prefer unupgraded iron_pin slots near center & amplifiers
     let bestIdx = 0;
     let bestScore = -Infinity;
     for (let i = 0; i < this.run.pegs.length; i++) {
       const p = this.run.pegs[i];
       let score = p.type === 'iron_pin' ? 1000 : -200;
-      // Favor central high-traffic zone
       score -= Math.abs(p.x - 300) * 0.8;
       score -= Math.abs(p.y - 310) * 0.4;
       if (pegTypeId === 'amplifier_gear') {
-        // Count nearby gadget pegs to buff
         const gadgetsNearby = this.run.pegs.filter(
           (other, idx) => idx !== i && other.type !== 'iron_pin' && Math.hypot(other.x - p.x, other.y - p.y) <= 98
         ).length;
         score += gadgetsNearby * 90;
       } else {
-        // Favor slots already buffed by an amplifier_gear
         const ampsNearby = this.run.pegs.filter(
           (other, idx) => idx !== i && other.type === 'amplifier_gear' && Math.hypot(other.x - p.x, other.y - p.y) <= 98
         ).length;
@@ -5494,16 +6902,22 @@ class AppController {
     );
     if (ok) {
       const p = this.run.pegs[pegSlotIndex];
-      const def = PEG_TYPES[p.type] || PEG_TYPES.iron_pin;
+      const def = localizePeg(this.getLang(), PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
       this.sound.playInstall();
       this.renderer.spawnParticles(p.x, p.y, def.color, 14, 165, this.profile.settings);
-      this.renderer.spawnPopup(p.x, p.y - 14, `INSTALLED ${def.name.toUpperCase()}!`, 'cash');
+      this.renderer.spawnPopup(
+        p.x,
+        p.y - 14,
+        this.tr('popupInstalled', { name: def.name.toUpperCase() }),
+        'cash'
+      );
       if (pending.source !== 'sandbox') {
         this.sandboxPendingPegId = null;
       }
       saveProfile(this.profile);
       this.persistActiveRun();
       this.syncAllUI();
+      this.advanceTutorialOnEvent('peg_installed');
     }
   }
 
@@ -5517,23 +6931,24 @@ class AppController {
     const nearIdx = this.findNearestPegIndex(x, y, 24);
     this.renderer.hoveredPegIndex = nearIdx;
 
+    const lang = this.getLang();
     if (nearIdx >= 0 && this.run) {
       const p = this.run.pegs[nearIdx];
-      const def = PEG_TYPES[p.type] || PEG_TYPES.iron_pin;
-      const bonus = p.bonusSparks ? ` (+${p.bonusSparks} scaled)` : '';
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      const bonus = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
       this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} — ${def.summary}`;
-      this.el.inspectorCoords.textContent = `SLOT #${nearIdx + 1}`;
+      this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: nearIdx + 1 });
     } else {
       const pending = this.getPendingInstall();
       if (pending) {
-        const def = PEG_TYPES[pending.pegTypeId];
-        this.el.inspectorText.textContent = `Select any peg slot on the machine to install ${def.name}.`;
-        this.el.inspectorCoords.textContent = 'INSTALL';
+        const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId]);
+        this.el.inspectorText.textContent = this.tr('inspectorInstall', { name: def.name });
+        this.el.inspectorCoords.textContent = this.tr('inspectorInstallTag');
       } else if (this.activeSim) {
-        this.el.inspectorText.textContent = 'Drop in progress — trigger MAG-PULSE [SPACE / Right-Click] to kick orbs upward!';
-        this.el.inspectorCoords.textContent = 'LIVE';
+        this.el.inspectorText.textContent = this.tr('inspectorLive');
+        this.el.inspectorCoords.textContent = this.tr('inspectorLiveTag');
       } else {
-        this.el.inspectorText.textContent = 'Aim along the top rail & click or press SPACE to drop. Hover any peg to inspect.';
+        this.el.inspectorText.textContent = this.tr('inspectorDefault');
         this.el.inspectorCoords.textContent = `X:${Math.round(this.launchX)}`;
       }
     }
@@ -5546,6 +6961,7 @@ class AppController {
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
+    this.advanceTutorialOnEvent('drop_started');
   }
 
   handleMagPulse(tx, ty) {
@@ -5553,6 +6969,7 @@ class AppController {
     if (this.activeSim.triggerMagPulse(tx, ty)) {
       this.sound.playMagPulse();
       this.syncLiveOdometer();
+      this.advanceTutorialOnEvent('mag_pulse');
     }
   }
 
@@ -5635,36 +7052,52 @@ class AppController {
 
   onDropFinished(summary) {
     if (!this.run) return;
+    const lang = this.getLang();
     const { outcome, newlyUnlocked } = commitDropResult(this.run, summary, this.profile);
     saveProfile(this.profile);
     this.persistActiveRun();
 
     for (const achId of newlyUnlocked) {
-      const ach = ACHIEVEMENTS.find((a) => a.id === achId);
-      if (ach) this.showToast(`🏆 Milestone Unlocked: ${ach.name}`);
+      const rawAch = ACHIEVEMENTS.find((a) => a.id === achId);
+      if (rawAch) {
+        const ach = localizeAchievement(lang, rawAch);
+        this.showToast(this.tr('toastMilestone', { name: ach.name }));
+      }
     }
 
     if (outcome === 'round_cleared') {
       this.sound.playRoundClear();
-      this.showToast(`Quota Smashed! +$${this.run.lastRoundReward.totalPayout} Bullion`);
+      this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
+      this.advanceTutorialOnEvent('round_cleared');
     } else if (outcome === 'victory') {
       this.sound.playVictory();
+      this.finishTutorial(false);
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
       this.sound.playGameOver();
+      this.finishTutorial(false);
       this.openEndgameModal(false);
+    } else {
+      this.advanceTutorialOnEvent('drop_finished');
     }
 
     this.syncAllUI();
   }
 
   openEndgameModal(won) {
-    this.el.endgameHeading.textContent = won ? '🏆 GRAND FOUNDRY VICTORY!' : '⚙ QUOTA SHORTFALL';
+    this.el.endgameHeading.textContent = won
+      ? this.tr('endgameVictoryTitle')
+      : this.tr('endgameDefeatTitle');
     this.el.endgameHeading.className = won ? 'hero-title text-brass' : 'hero-title text-coral';
     this.el.endgameSubtitle.textContent = won
-      ? 'You conquered Sector 8-3 (The Grand Overseer)! Copy your Run Receipt or push your machine into Endless Overdrive.'
-      : `Your shift ended in Sector ${this.run.sector}-${this.run.roundInSector} (${formatNumber(this.run.roundOutput)} / ${formatNumber(this.run.targetQuota)}).`;
-    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run);
+      ? this.tr('endgameVictorySub')
+      : this.tr('endgameDefeatSub', {
+          sector: this.run.sector,
+          round: this.run.roundInSector,
+          output: formatNumber(this.run.roundOutput),
+          quota: formatNumber(this.run.targetQuota)
+        });
+    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run, this.getLang());
     this.el.btnEndless.hidden = !won;
     this.el.modalEndgame.hidden = false;
   }
@@ -5682,13 +7115,14 @@ class AppController {
   syncAllUI() {
     if (!this.run) return;
     const r = this.run;
+    const lang = this.getLang();
 
     const modeLabel =
       r.mode === 'daily'
-        ? `DAILY [${r.seedCode}]`
+        ? this.tr('modeDaily', { seed: r.seedCode })
         : r.mode === 'sandbox'
-          ? 'SANDBOX LAB'
-          : `SEED ${r.seedCode}`;
+          ? this.tr('modeSandbox')
+          : this.tr('modeSeed', { seed: r.seedCode });
     this.el.modeBadge.textContent = modeLabel;
     this.el.magCount.textContent = String(r.magazine.length);
 
@@ -5698,11 +7132,15 @@ class AppController {
 
     const roundType =
       r.roundInSector === 3
-        ? 'BOSS TRIBULATION QUOTA'
+        ? this.tr('roundBoss')
         : r.roundInSector === 2
-          ? 'REFINERY QUOTA'
-          : 'STANDARD QUOTA';
-    this.el.roundLabel.textContent = `SECTOR ${r.sector}-${r.roundInSector} • ${roundType}`;
+          ? this.tr('roundRefinery')
+          : this.tr('roundStandard');
+    this.el.roundLabel.textContent = this.tr('roundLabel', {
+      sector: r.sector,
+      round: r.roundInSector,
+      type: roundType
+    });
     this.el.roundOutput.textContent = formatNumber(r.roundOutput);
     this.el.targetQuota.textContent = formatNumber(r.targetQuota);
 
@@ -5710,15 +7148,21 @@ class AppController {
     this.el.quotaBar.style.width = `${pct.toFixed(1)}%`;
 
     // Boss forecast / active plate
-    const boss = getUpcomingBoss(r);
-    if (boss) {
+    const rawBoss = getUpcomingBoss(r);
+    if (rawBoss) {
+      const boss = localizeBoss(lang, rawBoss);
       const isBossNow = r.roundInSector === 3;
       this.el.bossPlate.classList.toggle('is-active', isBossNow);
       this.el.bossGlyph.textContent = boss.glyph;
       this.el.bossTitle.textContent = isBossNow
-        ? `ACTIVE TRIBULATION: ${boss.name}`
-        : `Round ${r.sector}-3 Boss Forecast: ${boss.name}`;
+        ? this.tr('bossActive', { name: boss.name })
+        : this.tr('bossForecast', { sector: r.sector, name: boss.name });
       this.el.bossDesc.textContent = boss.summary;
+    }
+
+    if (!this.getPendingInstall() && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
+      this.el.inspectorText.textContent = this.tr('inspectorDefault');
+      this.el.inspectorCoords.textContent = this.tr('inspectorReady');
     }
 
     this.syncLiveOdometer();
@@ -5735,6 +7179,7 @@ class AppController {
     if (isShop) {
       this.renderWorkshopPanel();
     }
+    this.syncTutorialCoachUI();
   }
 
   syncLiveOdometer() {
@@ -5745,7 +7190,7 @@ class AppController {
       this.el.odoHeat.textContent = `${snap.heat.toFixed(2)}×`;
       this.el.odoOutput.textContent = formatNumber(snap.projectedOutput);
       this.el.combo.textContent = `${snap.totalBounces}×`;
-      this.el.gateBadge.textContent = `GATE ×${snap.gateMultiplier.toFixed(2)}`;
+      this.el.gateBadge.textContent = this.tr('gateCurrent', { mult: snap.gateMultiplier.toFixed(2) });
       this.el.pulseCount.textContent = String(snap.pulseCharges);
       this.el.btnPulse.disabled = snap.pulseCharges <= 0;
       const previewCash = Math.max(0, this.run.cash + snap.cashEarnedThisDrop);
@@ -5756,14 +7201,14 @@ class AppController {
       this.el.odoHeat.textContent = `${s.finalHeat.toFixed(2)}×`;
       this.el.odoOutput.textContent = formatNumber(s.output);
       this.el.combo.textContent = `${s.totalBounces}×`;
-      this.el.gateBadge.textContent = `LAST GATE ×${s.gateMultiplier.toFixed(2)}`;
+      this.el.gateBadge.textContent = this.tr('gateLast', { mult: s.gateMultiplier.toFixed(2) });
     } else {
       const orb = ORB_TYPES[peekCurrentOrb(this.run)] || ORB_TYPES.steel;
       this.el.odoSparks.textContent = String(orb.baseSparks);
       this.el.odoHeat.textContent = `${orb.baseHeat.toFixed(2)}×`;
       this.el.odoOutput.textContent = String(Math.round(orb.baseSparks * orb.baseHeat));
       this.el.combo.textContent = '0×';
-      this.el.gateBadge.textContent = 'READY';
+      this.el.gateBadge.textContent = this.tr('gateReady');
     }
   }
 
@@ -5793,30 +7238,34 @@ class AppController {
       this.el.installBanner.hidden = true;
       return;
     }
-    const def = PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin;
+    const def = localizePeg(this.getLang(), PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
     this.el.installBanner.hidden = false;
-    this.el.installTitle.textContent = `INSTALLING: ${def.glyph} ${def.name.toUpperCase()}`;
-    this.el.installSub.textContent = `${def.summary} — Click any peg slot on the machine or click Smart-Place.`;
+    this.el.installTitle.textContent = this.tr('installTitle', {
+      glyph: def.glyph,
+      name: def.name.toUpperCase()
+    });
+    this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
   }
 
   renderRelicsRack() {
+    const lang = this.getLang();
     const slots = [];
     for (let i = 0; i < 5; i++) {
       const relicId = this.run.relics[i];
       if (!relicId) {
-        slots.push(`<div class="relic-card empty"><span>Slot ${i + 1}</span></div>`);
+        slots.push(`<div class="relic-card empty"><span>${this.tr('relicSlotEmpty', { num: i + 1 })}</span></div>`);
         continue;
       }
-      const def = RELIC_MAP[relicId];
+      const def = localizeRelic(lang, RELIC_MAP[relicId]);
       const refund = Math.max(2, Math.floor(def.cost / 2));
       slots.push(`
         <div class="relic-card" title="${def.name}: ${def.summary}">
           <span class="relic-icon">${def.glyph}</span>
           <span class="relic-name">${def.name}</span>
           <div class="relic-controls">
-            ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="Move Left">←</button>` : ''}
-            ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="Move Right">→</button>` : ''}
-            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="Sell for $${refund}">$${refund}</button>
+            ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="${this.tr('relicMoveLeft')}">←</button>` : ''}
+            ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="${this.tr('relicMoveRight')}">→</button>` : ''}
+            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="${this.tr('relicSellTitle', { refund })}">$${refund}</button>
           </div>
         </div>
       `);
@@ -5852,14 +7301,15 @@ class AppController {
   }
 
   renderOrbQueue() {
+    const lang = this.getLang();
     const queue = this.run.orbQueue.slice(0, 5);
     this.el.orbQueue.innerHTML = queue
       .map((orbId, idx) => {
-        const def = ORB_TYPES[orbId] || ORB_TYPES.steel;
+        const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
           <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" title="${def.summary}">
             <span class="orb-dot" style="background:${def.color}"></span>
-            <span>${idx === 0 ? 'NEXT: ' : ''}${def.name}</span>
+            <span>${idx === 0 ? this.tr('orbNextPrefix') : ''}${def.name}</span>
           </div>
         `;
       })
@@ -5869,30 +7319,33 @@ class AppController {
   renderWorkshopPanel() {
     const shop = this.run.shop;
     if (!shop) return;
+    const lang = this.getLang();
 
     const rw = this.run.lastRoundReward;
     if (rw) {
       const parts = [
-        `Base +$${rw.baseWage}`,
-        `Unused Drops +$${rw.unusedBonus}`,
-        `Interest +$${rw.interest}`
+        this.tr('payoutBase', { amount: rw.baseWage }),
+        this.tr('payoutUnused', { amount: rw.unusedBonus }),
+        this.tr('payoutInterest', { amount: rw.interest })
       ];
-      if (rw.bossBonus > 0) parts.push(`Auditor Clear +$${rw.bossBonus}`);
+      if (rw.bossBonus > 0) parts.push(this.tr('payoutBoss', { amount: rw.bossBonus }));
       this.el.payoutBox.innerHTML = `
-        <span><strong class="text-mint">✓ Sector ${rw.clearedSector}-${rw.clearedRound} Cleared!</strong> (${parts.join(' • ')})</span>
-        <strong class="text-brass">Total Payout: +$${rw.totalPayout}</strong>
+        <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
+        <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
     }
 
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
-    this.el.btnReroll.textContent = `↻ Reroll ($${rerollCost})`;
+    this.el.btnReroll.textContent = this.tr('btnReroll', { cost: rerollCost });
     this.el.btnReroll.disabled = this.run.cash < rerollCost;
 
     // Free blueprints
-    this.el.blueprintStatus.textContent = shop.blueprintClaimed ? '✓ CLAIMED' : '1 FREE PICK';
+    this.el.blueprintStatus.textContent = shop.blueprintClaimed
+      ? this.tr('blueprintClaimed')
+      : this.tr('blueprintFreePick');
     this.el.blueprintsGrid.innerHTML = shop.freeBlueprints
       .map((pegId, idx) => {
-        const def = PEG_TYPES[pegId];
+        const def = localizePeg(lang, PEG_TYPES[pegId]);
         const isSelected =
           shop.pendingPegInstall &&
           shop.pendingPegInstall.source === 'blueprint' &&
@@ -5902,7 +7355,7 @@ class AppController {
             <div>
               <div class="item-top">
                 <span class="item-name">${def.glyph} ${def.name}</span>
-                <span class="rarity-tag rarity-${def.rarity}">${def.rarity}</span>
+                <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
               </div>
               <div class="item-desc">${def.summary}</div>
             </div>
@@ -5912,7 +7365,7 @@ class AppController {
               data-bp-pick="${idx}"
               ${shop.blueprintClaimed ? 'disabled' : ''}
             >
-              ${shop.blueprintClaimed ? 'Claimed' : isSelected ? 'Smart-Place Now ▶' : 'Install FREE'}
+              ${shop.blueprintClaimed ? this.tr('btnClaimed') : isSelected ? this.tr('btnSmartPlaceNow') : this.tr('btnInstallFree')}
             </button>
           </div>
         `;
@@ -5941,7 +7394,7 @@ class AppController {
     // Paid Gadget Pegs
     this.el.pegsGrid.innerHTML = shop.pegOffers
       .map((offer, idx) => {
-        const def = PEG_TYPES[offer.id];
+        const def = localizePeg(lang, PEG_TYPES[offer.id]);
         const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
         const isSelected =
           shop.pendingPegInstall &&
@@ -5953,7 +7406,7 @@ class AppController {
             <div>
               <div class="item-top">
                 <span class="item-name">${def.glyph} ${def.name}</span>
-                <span class="rarity-tag rarity-${def.rarity}">${def.rarity}</span>
+                <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
               </div>
               <div class="item-desc">${def.summary}</div>
             </div>
@@ -5963,7 +7416,7 @@ class AppController {
               data-shop-peg="${idx}"
               ${offer.sold || !canAfford ? 'disabled' : ''}
             >
-              ${offer.sold ? 'Installed' : isSelected ? 'Smart-Place Now ▶' : `Buy & Install ($${cost})`}
+              ${offer.sold ? this.tr('btnInstalled') : isSelected ? this.tr('btnSmartPlaceNow') : this.tr('btnBuyInstall', { cost })}
             </button>
           </div>
         `;
@@ -5992,7 +7445,7 @@ class AppController {
     // Relics + Orb offer
     const cards = [];
     shop.relicOffers.forEach((offer, idx) => {
-      const def = RELIC_MAP[offer.id];
+      const def = localizeRelic(lang, RELIC_MAP[offer.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
       const canBuy = !offer.sold && this.run.cash >= cost && this.run.relics.length < 5;
       cards.push(`
@@ -6000,12 +7453,12 @@ class AppController {
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
-              <span class="rarity-tag rarity-${def.rarity}">RELIC • ${def.rarity}</span>
+              <span class="rarity-tag rarity-${def.rarity}">${this.tr('tagRelic', { rarity: localizeRarity(lang, def.rarity) })}</span>
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm btn-teal" data-shop-relic="${idx}" ${canBuy ? '' : 'disabled'}>
-            ${offer.sold ? 'Equipped' : this.run.relics.length >= 5 ? 'Slots Full (5/5)' : `Equip Relic ($${cost})`}
+            ${offer.sold ? this.tr('btnEquipped') : this.run.relics.length >= 5 ? this.tr('btnSlotsFull') : this.tr('btnEquipRelic', { cost })}
           </button>
         </div>
       `);
@@ -6013,7 +7466,7 @@ class AppController {
 
     if (shop.orbOffer) {
       const o = shop.orbOffer;
-      const def = ORB_TYPES[o.id];
+      const def = localizeOrb(lang, ORB_TYPES[o.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : o.cost;
       const canBuy = !o.sold && this.run.cash >= cost;
       cards.push(`
@@ -6021,12 +7474,12 @@ class AppController {
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
-              <span class="rarity-tag rarity-uncommon">HOPPER ORB</span>
+              <span class="rarity-tag rarity-uncommon">${this.tr('tagHopperOrb')}</span>
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm" id="btn-buy-shop-orb" ${canBuy ? '' : 'disabled'}>
-            ${o.sold ? 'Added to Hopper' : `Add Orb ($${cost})`}
+            ${o.sold ? this.tr('btnAddedHopper') : this.tr('btnAddOrb', { cost })}
           </button>
         </div>
       `);
@@ -6041,8 +7494,11 @@ class AppController {
         if (res.ok) {
           this.sound.playInstall();
           for (const achId of res.newlyUnlocked) {
-            const ach = ACHIEVEMENTS.find((a) => a.id === achId);
-            if (ach) this.showToast(`🏆 Milestone Unlocked: ${ach.name}`);
+            const rawAch = ACHIEVEMENTS.find((a) => a.id === achId);
+            if (rawAch) {
+              const ach = localizeAchievement(lang, rawAch);
+              this.showToast(this.tr('toastMilestone', { name: ach.name }));
+            }
           }
           saveProfile(this.profile);
           this.persistActiveRun();
@@ -6064,7 +7520,25 @@ class AppController {
     }
   }
 
+  renderGuideModal() {
+    if (!this.el.guideGrid) return;
+    const sections = GUIDE_SECTIONS[this.getLang()] || GUIDE_SECTIONS.en;
+    this.el.guideGrid.innerHTML = sections
+      .map(
+        (sec) => `
+          <div class="guide-card">
+            <h3 class="guide-card-title"><span>${sec.icon}</span><span>${sec.title}</span></h3>
+            <ul class="guide-list">
+              ${sec.bullets.map((b) => `<li>${b}</li>`).join('')}
+            </ul>
+          </div>
+        `
+      )
+      .join('');
+  }
+
   renderTitleScreen(allowClose = false) {
+    const lang = this.getLang();
     this.el.btnCloseTitle.hidden = !allowClose;
 
     const saved = loadActiveRun();
@@ -6074,20 +7548,29 @@ class AppController {
       saved.phase !== 'victory' &&
       (saved.sector > 1 || saved.roundInSector > 1 || (saved.stats && saved.stats.totalDropsFired > 0));
     if (hasProgress) {
-      const tbl = FOUNDRY_TABLES.find((t) => t.id === saved.tableId) || FOUNDRY_TABLES[0];
+      const rawTbl = FOUNDRY_TABLES.find((tbl) => tbl.id === saved.tableId) || FOUNDRY_TABLES[0];
+      const tbl = localizeTable(lang, rawTbl);
       this.el.resumeBanner.hidden = false;
-      this.el.resumeDesc.textContent = `${tbl.name} • Sector ${saved.sector}-${saved.roundInSector} • $${saved.cash} Bullion`;
+      this.el.resumeDesc.textContent = this.tr('resumeDesc', {
+        table: tbl.name,
+        sector: saved.sector,
+        round: saved.roundInSector,
+        cash: saved.cash
+      });
     } else {
       this.el.resumeBanner.hidden = true;
     }
 
-    this.el.tablesGrid.innerHTML = FOUNDRY_TABLES.map((t) => `
-      <button type="button" class="choice-tile ${this.selectedTableId === t.id ? 'active' : ''}" data-select-table="${t.id}">
-        <div class="choice-title">${t.name}</div>
-        <div class="choice-sub">${t.subtitle}</div>
-        <div class="choice-desc">${t.description}</div>
-      </button>
-    `).join('');
+    this.el.tablesGrid.innerHTML = FOUNDRY_TABLES.map((raw) => {
+      const tbl = localizeTable(lang, raw);
+      return `
+        <button type="button" class="choice-tile ${this.selectedTableId === tbl.id ? 'active' : ''}" data-select-table="${tbl.id}">
+          <div class="choice-title">${tbl.name}</div>
+          <div class="choice-sub">${tbl.subtitle}</div>
+          <div class="choice-desc">${tbl.description}</div>
+        </button>
+      `;
+    }).join('');
 
     this.el.tablesGrid.querySelectorAll('[data-select-table]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -6097,13 +7580,16 @@ class AppController {
       });
     });
 
-    this.el.stakesGrid.innerHTML = DIFFICULTY_STAKES.map((s) => `
-      <button type="button" class="choice-tile ${this.selectedStakeId === s.id ? 'active' : ''}" data-select-stake="${s.id}">
-        <div class="choice-title">${s.name}</div>
-        <div class="choice-sub">$${s.startingCash} Start • ${s.quotaScale}× Quota</div>
-        <div class="choice-desc">${s.summary}</div>
-      </button>
-    `).join('');
+    this.el.stakesGrid.innerHTML = DIFFICULTY_STAKES.map((raw) => {
+      const s = localizeStake(lang, raw);
+      return `
+        <button type="button" class="choice-tile ${this.selectedStakeId === s.id ? 'active' : ''}" data-select-stake="${s.id}">
+          <div class="choice-title">${s.name}</div>
+          <div class="choice-sub">${this.tr('stakeMeta', { cash: s.startingCash, scale: s.quotaScale })}</div>
+          <div class="choice-desc">${s.summary}</div>
+        </button>
+      `;
+    }).join('');
 
     this.el.stakesGrid.querySelectorAll('[data-select-stake]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -6116,19 +7602,20 @@ class AppController {
     const todaySeed = getTodayDailySeed();
     const dailyBest = this.profile.dailyRecords?.[todaySeed] || 0;
     this.el.profileStatsBar.innerHTML = `
-      <span>RUNS: ${this.profile.totalRuns} | WINS: ${this.profile.wins}</span>
-      <span>BEST DROP: ${formatNumber(this.profile.bestSingleDrop)}</span>
-      <span>TODAY (${todaySeed}): ${dailyBest > 0 ? formatNumber(dailyBest) : 'UNPLAYED'}</span>
+      <span>${this.tr('statsRunsWins', { runs: this.profile.totalRuns, wins: this.profile.wins })}</span>
+      <span>${this.tr('statsBestDrop', { best: formatNumber(this.profile.bestSingleDrop) })}</span>
+      <span>${this.tr('statsToday', { seed: todaySeed, val: dailyBest > 0 ? formatNumber(dailyBest) : this.tr('statsUnplayed') })}</span>
     `;
   }
 
   renderMagazineModal() {
     if (!this.run) return;
+    const lang = this.getLang();
     const canTrim = !this.activeSim && this.run.magazine.length > 3 && (this.run.cash >= 2 || this.run.mode === 'sandbox');
     const trimCost = this.run.mode === 'sandbox' ? 0 : 2;
     this.el.magazineGrid.innerHTML = this.run.magazine
       .map((orbId, idx) => {
-        const def = ORB_TYPES[orbId] || ORB_TYPES.steel;
+        const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
           <div class="shop-item">
             <div>
@@ -6139,7 +7626,7 @@ class AppController {
               <div class="item-desc">${def.summary}</div>
             </div>
             <button type="button" class="btn btn-sm" data-trim-orb="${idx}" ${canTrim ? '' : 'disabled'}>
-              ${this.run.magazine.length <= 3 ? 'Min 3 Orbs' : `Scrap Orb ($${trimCost})`}
+              ${this.run.magazine.length <= 3 ? this.tr('magMinOrbs') : this.tr('magScrapOrb', { cost: trimCost })}
             </button>
           </div>
         `;
@@ -6160,6 +7647,7 @@ class AppController {
   }
 
   renderCodexModal() {
+    const lang = this.getLang();
     this.el.codexTabs.querySelectorAll('[data-codex-tab]').forEach((btn) => {
       btn.classList.toggle('btn-primary', btn.dataset.codexTab === this.activeCodexTab);
     });
@@ -6167,13 +7655,14 @@ class AppController {
     let html = '';
     if (this.activeCodexTab === 'pegs') {
       html = Object.values(PEG_TYPES)
-        .map((p) => {
+        .map((raw) => {
+          const p = localizePeg(lang, raw);
           const seen = this.profile.discoveredPegs.includes(p.id);
           return `
             <div class="shop-item">
               <div class="item-top">
                 <span class="item-name" style="color:${p.accent}">${p.glyph} ${p.name}</span>
-                <span class="rarity-tag rarity-${p.rarity}">${seen ? p.rarity : 'NEW'}</span>
+                <span class="rarity-tag rarity-${p.rarity}">${seen ? localizeRarity(lang, p.rarity) : this.tr('codexNew')}</span>
               </div>
               <div class="item-desc">${p.summary}</div>
               <div style="font-size:0.7rem;color:var(--ink-muted)">${p.detail}</div>
@@ -6182,13 +7671,14 @@ class AppController {
         })
         .join('');
     } else if (this.activeCodexTab === 'relics') {
-      html = RELICS.map((r) => {
+      html = RELICS.map((raw) => {
+        const r = localizeRelic(lang, raw);
         const seen = this.profile.discoveredRelics.includes(r.id);
         return `
           <div class="shop-item">
             <div class="item-top">
               <span class="item-name">${r.glyph} ${r.name}</span>
-              <span class="rarity-tag rarity-${r.rarity}">${seen ? 'DISCOVERED' : r.rarity}</span>
+              <span class="rarity-tag rarity-${r.rarity}">${seen ? this.tr('codexDiscovered') : localizeRarity(lang, r.rarity)}</span>
             </div>
             <div class="item-desc">${r.summary}</div>
             <div style="font-size:0.7rem;color:var(--ink-muted)">${r.detail}</div>
@@ -6197,34 +7687,41 @@ class AppController {
       }).join('');
     } else if (this.activeCodexTab === 'orbs') {
       html = Object.values(ORB_TYPES)
-        .map((o) => `
-          <div class="shop-item">
-            <div class="item-top">
-              <span class="item-name"><span class="orb-dot" style="background:${o.color}"></span> ${o.name}</span>
-              <span class="rarity-tag">$${o.cost}</span>
+        .map((raw) => {
+          const o = localizeOrb(lang, raw);
+          return `
+            <div class="shop-item">
+              <div class="item-top">
+                <span class="item-name"><span class="orb-dot" style="background:${o.color}"></span> ${o.name}</span>
+                <span class="rarity-tag">$${o.cost}</span>
+              </div>
+              <div class="item-desc">${o.summary}</div>
             </div>
-            <div class="item-desc">${o.summary}</div>
-          </div>
-        `)
+          `;
+        })
         .join('');
     } else if (this.activeCodexTab === 'bosses') {
-      html = BOSS_TRIBULATIONS.map((b) => `
-        <div class="shop-item">
-          <div class="item-top">
-            <span class="item-name" style="color:${b.color}">${b.glyph} ${b.name}</span>
-            <span class="rarity-tag">Sector ${b.minSector}+</span>
+      html = BOSS_TRIBULATIONS.map((raw) => {
+        const b = localizeBoss(lang, raw);
+        return `
+          <div class="shop-item">
+            <div class="item-top">
+              <span class="item-name" style="color:${b.color}">${b.glyph} ${b.name}</span>
+              <span class="rarity-tag">${this.tr('codexSectorMin', { min: b.minSector })}</span>
+            </div>
+            <div class="item-desc">${b.summary}</div>
           </div>
-          <div class="item-desc">${b.summary}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     } else if (this.activeCodexTab === 'achievements') {
-      html = ACHIEVEMENTS.map((a) => {
+      html = ACHIEVEMENTS.map((raw) => {
+        const a = localizeAchievement(lang, raw);
         const unlocked = this.profile.achievements.includes(a.id);
         return `
           <div class="shop-item ${unlocked ? 'selected' : ''}">
             <div class="item-top">
               <span class="item-name">${unlocked ? '🏆' : '🔒'} ${a.name}</span>
-              <span class="rarity-tag ${unlocked ? 'text-mint' : ''}">${unlocked ? 'UNLOCKED' : 'LOCKED'}</span>
+              <span class="rarity-tag ${unlocked ? 'text-mint' : ''}">${unlocked ? this.tr('codexUnlocked') : this.tr('codexLocked')}</span>
             </div>
             <div class="item-desc">${a.desc}</div>
           </div>

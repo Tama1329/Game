@@ -250,7 +250,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding: 6px 12px;
   background: var(--bg-panel);
   border: 1px solid var(--border-iron);
@@ -259,11 +259,16 @@ select {
   color: var(--ink-secondary);
 }
 
+#inspector-coords {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .control-deck {
   width: 100%;
   max-width: 540px;
   display: grid;
-  grid-template-columns: 1.5fr 1.15fr 0.9fr auto;
+  grid-template-columns: 1.45fr 1.15fr 1.0fr auto;
   gap: 8px;
   padding: 10px;
   background: var(--bg-panel);
@@ -848,6 +853,130 @@ select {
   }
 }
 
+/* Language Switcher & Guide Cards */
+.lang-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+}
+
+.lang-switch-group .btn {
+  box-shadow: none;
+  border-color: transparent;
+  padding: 4px 9px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.guide-card {
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+}
+
+.guide-card-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bullion-bright);
+  margin: 0 0 8px;
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.guide-list code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #23201b;
+  border: 1px solid #38332c;
+  color: var(--ink-primary);
+}
+
+/* Interactive 5-Step Tutorial Coach */
+.tutorial-coach {
+  background: #272116;
+  border: 1px solid var(--bullion-brass);
+  box-shadow: 0 0 0 1px rgba(229, 169, 60, 0.2), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tutorial-coach[hidden] {
+  display: none !important;
+}
+
+.tutorial-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--bullion-bright);
+  background: rgba(229, 169, 60, 0.14);
+  border: 1px solid rgba(229, 169, 60, 0.4);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.tutorial-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.tutorial-body {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tutorial-highlight {
+  position: relative;
+  z-index: 20;
+  outline: 2px solid var(--bullion-bright);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bullion-bright), 0 0 18px rgba(229, 169, 60, 0.35);
+  animation: tutorialPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tutorialPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(247, 203, 107, 0.9), 0 0 12px rgba(229, 169, 60, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(247, 203, 107, 1), 0 0 22px rgba(229, 169, 60, 0.55);
+  }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 940px) {
   .cabinet-layout {
@@ -864,6 +993,12 @@ select {
   }
 
   .selector-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .guide-grid {
     grid-template-columns: 1fr;
   }
 }

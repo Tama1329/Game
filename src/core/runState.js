@@ -26,6 +26,7 @@ import {
 } from './catalog.js';
 import { createRng, generateRandomSeedCode, getTodayDailySeed } from './rng.js';
 import { createDropSimulation } from './physics.js';
+import { t, localizeTable, localizeStake } from './i18n.js';
 
 export const MAX_RELIC_SLOTS = 5;
 
@@ -712,23 +713,35 @@ export function recordRunToProfile(run, profile, won = false) {
 /**
  * Generates a compact shareable ASCII/Unicode Run Receipt for clipboard sharing.
  */
-export function buildShareableReceipt(run) {
-  const table = FOUNDRY_TABLES.find((t) => t.id === run.tableId) || FOUNDRY_TABLES[0];
+export function buildShareableReceipt(run, lang = 'en') {
+  const rawTable = FOUNDRY_TABLES.find((tbl) => tbl.id === run.tableId) || FOUNDRY_TABLES[0];
+  const table = localizeTable(lang, rawTable);
+  const rawStake = DIFFICULTY_STAKES.find((st) => st.id === run.stakeId);
+  const stakeLabel = rawStake
+    ? (lang === 'vi' ? localizeStake(lang, rawStake).name : run.stakeId.toUpperCase())
+    : run.stakeId.toUpperCase();
   const status =
     run.phase === 'victory' || (run.endlessActive && run.sector > 8)
-      ? '🏆 VICTORY'
-      : `⚙️ SECTOR ${run.sector}-${run.roundInSector}`;
+      ? t(lang, 'receiptVictory')
+      : t(lang, 'receiptSector', { sector: run.sector, round: run.roundInSector });
   const relicGlyphs =
     run.relics.length > 0
       ? run.relics.map((id) => RELIC_MAP[id]?.glyph || '◈').join(' ')
-      : 'None';
+      : t(lang, 'receiptNone');
   const gadgetCount = run.pegs.filter((p) => p.type !== 'iron_pin').length;
 
   return [
     `DROPWORKS [${run.seedCode}] — ${status}`,
-    `Table: ${table.name} (${run.stakeId.toUpperCase()})`,
-    `Best Drop: ${formatNumber(run.stats.bestSingleDrop)} | Total: ${formatNumber(run.stats.totalOutput)}`,
-    `Max Combo: ${run.stats.highestCombo}x | Gadgets: ${gadgetCount}/${run.pegs.length}`,
-    `Relics: ${relicGlyphs}`
+    t(lang, 'receiptLineTable', { table: table.name, stake: stakeLabel }),
+    t(lang, 'receiptLineScore', {
+      best: formatNumber(run.stats.bestSingleDrop),
+      total: formatNumber(run.stats.totalOutput)
+    }),
+    t(lang, 'receiptLineCombo', {
+      combo: run.stats.highestCombo,
+      gadgets: gadgetCount,
+      totalPegs: run.pegs.length
+    }),
+    t(lang, 'receiptLineRelics', { relics: relicGlyphs })
   ].join('\n');
 }

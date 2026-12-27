@@ -16,6 +16,7 @@ const MODULE_ORDER = [
   'src/core/rng.js',
   'src/core/storage.js',
   'src/core/catalog.js',
+  'src/core/i18n.js',
   'src/core/physics.js',
   'src/core/runState.js',
   'src/audio/soundEngine.js',
