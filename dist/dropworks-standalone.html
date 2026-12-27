@@ -1515,10 +1515,7 @@ const PEG_TYPES = {
   mint_stamp: {
     id: 'mint_stamp',
     name: 'Mint Stamp',
-    glyph: '
-</body>
-</html>
-,
+    glyph: '$',
     rarity: 'common',
     cost: 4,
     sparks: 18,
@@ -1980,10 +1977,7 @@ const ORB_TYPES = {
   midas: {
     id: 'midas',
     name: 'Midas Bullion Orb',
-    glyph: '
-</body>
-</html>
-,
+    glyph: '$',
     cost: 5,
     baseSparks: 20,
     baseHeat: 1.1,
@@ -2079,10 +2073,7 @@ const BOSS_TRIBULATIONS = [
     id: 'toll_collector',
     name: 'The Bullion Auditor',
     minSector: 3,
-    glyph: '
-</body>
-</html>
-,
+    glyph: '$',
     color: '#e5a93c',
     summary: 'Each drop taxes $1 (or -15% Sparks at $0), but clearing pays +$7 bonus!'
   },
@@ -3271,7 +3262,7 @@ function createDropSimulation({
           }
 
           if (gate.bonusCash > 0) {
-            awardMidDropCash(gate.bonusCash, orb.x, GATE_TOP_Y - 6, `${gate.label} +${gate.bonusCash}`);
+            awardMidDropCash(gate.bonusCash, orb.x, GATE_TOP_Y - 6, `${gate.label} +$${gate.bonusCash}`);
           }
 
           emit('gate_enter', {
@@ -4713,7 +4704,7 @@ class CanvasRenderer {
 
       ctx.fillStyle = g.bonusCash > 0 ? '#f6e05e' : '#b7afa2';
       ctx.font = '600 10px system-ui, sans-serif';
-      const subText = g.bonusCash > 0 ? `${g.label} +${g.bonusCash}` : g.label;
+      const subText = g.bonusCash > 0 ? `${g.label} +$${g.bonusCash}` : g.label;
       ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 48, gateWidth - 10);
       ctx.restore();
 
@@ -5655,7 +5646,7 @@ class AppController {
 
     if (outcome === 'round_cleared') {
       this.sound.playRoundClear();
-      this.showToast(`Quota Smashed! +${this.run.lastRoundReward.totalPayout} Bullion`);
+      this.showToast(`Quota Smashed! +$${this.run.lastRoundReward.totalPayout} Bullion`);
     } else if (outcome === 'victory') {
       this.sound.playVictory();
       this.openEndgameModal(true);
@@ -5703,7 +5694,7 @@ class AppController {
 
     this.el.sector.textContent = `${r.sector}-${r.roundInSector}`;
     this.el.drops.textContent = String(r.dropsRemaining);
-    this.el.cash.textContent = `${r.cash}`;
+    this.el.cash.textContent = `$${r.cash}`;
 
     const roundType =
       r.roundInSector === 3
@@ -5758,7 +5749,7 @@ class AppController {
       this.el.pulseCount.textContent = String(snap.pulseCharges);
       this.el.btnPulse.disabled = snap.pulseCharges <= 0;
       const previewCash = Math.max(0, this.run.cash + snap.cashEarnedThisDrop);
-      this.el.cash.textContent = `${previewCash}`;
+      this.el.cash.textContent = `$${previewCash}`;
     } else if (this.run.lastDropSummary && this.run.dropsUsedThisRound > 0) {
       const s = this.run.lastDropSummary;
       this.el.odoSparks.textContent = formatNumber(s.sparks);
@@ -5825,7 +5816,7 @@ class AppController {
           <div class="relic-controls">
             ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="Move Left">←</button>` : ''}
             ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="Move Right">→</button>` : ''}
-            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="Sell for ${refund}">${refund}</button>
+            <button type="button" class="mini-btn text-brass" data-relic-sell="${i}" title="Sell for $${refund}">$${refund}</button>
           </div>
         </div>
       `);
@@ -5882,19 +5873,19 @@ class AppController {
     const rw = this.run.lastRoundReward;
     if (rw) {
       const parts = [
-        `Base +${rw.baseWage}`,
-        `Unused Drops +${rw.unusedBonus}`,
-        `Interest +${rw.interest}`
+        `Base +$${rw.baseWage}`,
+        `Unused Drops +$${rw.unusedBonus}`,
+        `Interest +$${rw.interest}`
       ];
-      if (rw.bossBonus > 0) parts.push(`Auditor Clear +${rw.bossBonus}`);
+      if (rw.bossBonus > 0) parts.push(`Auditor Clear +$${rw.bossBonus}`);
       this.el.payoutBox.innerHTML = `
         <span><strong class="text-mint">✓ Sector ${rw.clearedSector}-${rw.clearedRound} Cleared!</strong> (${parts.join(' • ')})</span>
-        <strong class="text-brass">Total Payout: +${rw.totalPayout}</strong>
+        <strong class="text-brass">Total Payout: +$${rw.totalPayout}</strong>
       `;
     }
 
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
-    this.el.btnReroll.textContent = `↻ Reroll (${rerollCost})`;
+    this.el.btnReroll.textContent = `↻ Reroll ($${rerollCost})`;
     this.el.btnReroll.disabled = this.run.cash < rerollCost;
 
     // Free blueprints
@@ -5972,7 +5963,7 @@ class AppController {
               data-shop-peg="${idx}"
               ${offer.sold || !canAfford ? 'disabled' : ''}
             >
-              ${offer.sold ? 'Installed' : isSelected ? 'Smart-Place Now ▶' : `Buy & Install (${cost})`}
+              ${offer.sold ? 'Installed' : isSelected ? 'Smart-Place Now ▶' : `Buy & Install ($${cost})`}
             </button>
           </div>
         `;
@@ -6014,7 +6005,7 @@ class AppController {
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm btn-teal" data-shop-relic="${idx}" ${canBuy ? '' : 'disabled'}>
-            ${offer.sold ? 'Equipped' : this.run.relics.length >= 5 ? 'Slots Full (5/5)' : `Equip Relic (${cost})`}
+            ${offer.sold ? 'Equipped' : this.run.relics.length >= 5 ? 'Slots Full (5/5)' : `Equip Relic ($${cost})`}
           </button>
         </div>
       `);
@@ -6035,7 +6026,7 @@ class AppController {
             <div class="item-desc">${def.summary}</div>
           </div>
           <button type="button" class="btn btn-sm" id="btn-buy-shop-orb" ${canBuy ? '' : 'disabled'}>
-            ${o.sold ? 'Added to Hopper' : `Add Orb (${cost})`}
+            ${o.sold ? 'Added to Hopper' : `Add Orb ($${cost})`}
           </button>
         </div>
       `);
@@ -6085,7 +6076,7 @@ class AppController {
     if (hasProgress) {
       const tbl = FOUNDRY_TABLES.find((t) => t.id === saved.tableId) || FOUNDRY_TABLES[0];
       this.el.resumeBanner.hidden = false;
-      this.el.resumeDesc.textContent = `${tbl.name} • Sector ${saved.sector}-${saved.roundInSector} • ${saved.cash} Bullion`;
+      this.el.resumeDesc.textContent = `${tbl.name} • Sector ${saved.sector}-${saved.roundInSector} • $${saved.cash} Bullion`;
     } else {
       this.el.resumeBanner.hidden = true;
     }
@@ -6109,7 +6100,7 @@ class AppController {
     this.el.stakesGrid.innerHTML = DIFFICULTY_STAKES.map((s) => `
       <button type="button" class="choice-tile ${this.selectedStakeId === s.id ? 'active' : ''}" data-select-stake="${s.id}">
         <div class="choice-title">${s.name}</div>
-        <div class="choice-sub">${s.startingCash} Start • ${s.quotaScale}× Quota</div>
+        <div class="choice-sub">$${s.startingCash} Start • ${s.quotaScale}× Quota</div>
         <div class="choice-desc">${s.summary}</div>
       </button>
     `).join('');
@@ -6148,7 +6139,7 @@ class AppController {
               <div class="item-desc">${def.summary}</div>
             </div>
             <button type="button" class="btn btn-sm" data-trim-orb="${idx}" ${canTrim ? '' : 'disabled'}>
-              ${this.run.magazine.length <= 3 ? 'Min 3 Orbs' : `Scrap Orb (${trimCost})`}
+              ${this.run.magazine.length <= 3 ? 'Min 3 Orbs' : `Scrap Orb ($${trimCost})`}
             </button>
           </div>
         `;
@@ -6210,7 +6201,7 @@ class AppController {
           <div class="shop-item">
             <div class="item-top">
               <span class="item-name"><span class="orb-dot" style="background:${o.color}"></span> ${o.name}</span>
-              <span class="rarity-tag">${o.cost}</span>
+              <span class="rarity-tag">$${o.cost}</span>
             </div>
             <div class="item-desc">${o.summary}</div>
           </div>
@@ -6251,9 +6242,16 @@ class AppController {
  * DROPWORKS Entry Bootstrap
  */
 
-window.addEventListener('DOMContentLoaded', () => {
+function bootDropworks() {
+  if (window.__DROPWORKS_APP__) return;
   window.__DROPWORKS_APP__ = new AppController();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootDropworks);
+} else {
+  bootDropworks();
+}
 
 
 })();

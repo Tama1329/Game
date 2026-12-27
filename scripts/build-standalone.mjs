@@ -6,6 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -48,15 +49,29 @@ for (const modPath of MODULE_ORDER) {
 }
 bundledJs += `\n})();\n`;
 
-let standaloneHtml = indexHtml
+if (/<\/script/i.test(bundledJs)) {
+  throw new Error('Bundled JavaScript unexpectedly contains a closing </script tag.');
+}
+
+// Use callback replacements so special `$` tokens (`$'`, `$$`, `$&`, `` $` ``)
+// inside game strings (e.g., `glyph: '$'`) are preserved verbatim.
+const standaloneHtml = indexHtml
   .replace(
     /<link\s+rel="stylesheet"\s+href="\.\/styles\/main\.css"\s*\/?>/,
-    `<style>\n${cssContent}\n  </style>`
+    () => `<style>\n${cssContent}\n  </style>`
   )
   .replace(
     /<script\s+type="module"\s+src="\.\/src\/main\.js"><\/script>/,
-    `<script>\n${bundledJs}\n  </script>`
+    () => `<script>\n${bundledJs}\n  </script>`
   );
+
+const scriptStart = standaloneHtml.indexOf('<script>');
+const scriptEnd = standaloneHtml.lastIndexOf('</script>');
+if (scriptStart === -1 || scriptEnd <= scriptStart) {
+  throw new Error('Failed to locate inline <script> block in standalone HTML.');
+}
+const extractedJs = standaloneHtml.slice(scriptStart + '<script>'.length, scriptEnd);
+new vm.Script(extractedJs, { filename: 'dropworks-standalone.js' });
 
 const distDir = path.join(ROOT, 'dist');
 fs.mkdirSync(distDir, { recursive: true });
