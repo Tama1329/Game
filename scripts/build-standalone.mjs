@@ -57,6 +57,7 @@ if (/<\/script/i.test(bundledJs)) {
 // Use callback replacements so special `$` tokens (`$'`, `$$`, `$&`, `` $` ``)
 // inside game strings (e.g., `glyph: '$'`) are preserved verbatim.
 const standaloneHtml = indexHtml
+  .replace(/<link[^>]*data-external-font="true"[^>]*>\s*/gi, '')
   .replace(
     /<link\s+rel="stylesheet"\s+href="\.\/styles\/main\.css"\s*\/?>/,
     () => `<style>\n${cssContent}\n  </style>`

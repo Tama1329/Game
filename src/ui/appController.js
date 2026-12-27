@@ -1,13 +1,12 @@
 /**
  * DROPWORKS Interactive Application & UI Controller
  * Coordinates input (mouse, touch, keyboard), 60fps animation loop, Workshop shop,
- * spatial peg installation, Sandbox lab, Codex, Bilingual EN/VI i18n, Player Guide,
- * 5-step interactive Tutorial Coach, audio, and local autosaving.
+ * Active Loadout & Board Manager, direct peg relocation/swap/salvage, Relic quick-swap,
+ * Bilingual EN/VI i18n, Player Guide, 5-step Tutorial Coach, audio, and local autosaving.
  */
 
 import {
   PEG_TYPES,
-  DRAFTABLE_PEG_IDS,
   RELICS,
   RELIC_MAP,
   ORB_TYPES,
@@ -35,6 +34,7 @@ import {
   BOARD_HEIGHT,
   WALL_LEFT,
   WALL_RIGHT,
+  computePegAdjacencyLinks,
   clamp
 } from '../core/physics.js';
 import {
@@ -48,9 +48,15 @@ import {
   rerollWorkshopShop,
   installPegOnBoard,
   buyRelicFromShop,
+  replaceRelicFromShop,
   grantSandboxRelic,
   sellRelic,
   moveRelicSlot,
+  getPegSalvageValue,
+  canModifyBoardLayout,
+  swapBoardPegs,
+  salvageBoardPeg,
+  computeCurrentInterest,
   buyOrbFromShop,
   addSandboxOrb,
   removeOrbFromMagazine,
@@ -80,9 +86,15 @@ export class AppController {
     this.selectedTableId = 'standard_mill';
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
+    this.activeLoadoutTab = 'pegs';
 
     this.tutorialActive = false;
     this.tutorialStepIndex = 0;
+
+    this.relocatingPegIndex = -1;
+    this.pendingRelicSwapOfferIndex = -1;
+    this.inspectedRelicSlot = -1;
+    this.skipBlueprintConfirm = false;
 
     this.run = null;
     this.activeSim = null;
@@ -95,6 +107,7 @@ export class AppController {
 
     this.bindElements();
     this.bindEvents();
+    this.applyFontScale();
     this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
@@ -120,6 +133,14 @@ export class AppController {
     return t(this.getLang(), key, params);
   }
 
+  applyFontScale() {
+    const scale = Number(this.profile?.settings?.fontScale) || 1.0;
+    const clamped = clamp(scale, 0.92, 1.25);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.fontSize = `${(16.5 * clamped).toFixed(2)}px`;
+    }
+  }
+
   setLanguage(lang) {
     const normalized = lang === 'vi' ? 'vi' : 'en';
     this.profile.settings.lang = normalized;
@@ -131,6 +152,7 @@ export class AppController {
     this.renderTitleScreen(!this.el.btnCloseTitle.hidden);
     if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
+    if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -177,6 +199,7 @@ export class AppController {
       installTitle: $('install-banner-title'),
       installSub: $('install-banner-sub'),
       btnSmartInstall: $('btn-smart-install'),
+      btnSalvageSelected: $('btn-salvage-selected'),
       btnCancelInstall: $('btn-cancel-install'),
       inspectorText: $('inspector-text'),
       inspectorCoords: $('inspector-coords'),
@@ -196,8 +219,10 @@ export class AppController {
       sector: $('hud-sector'),
       drops: $('hud-drops'),
       cash: $('hud-cash'),
+      interestSub: $('hud-interest-sub'),
       combo: $('hud-combo'),
       roundLabel: $('hud-round-label'),
+      quotaNeed: $('hud-quota-need'),
       roundOutput: $('hud-round-output'),
       targetQuota: $('hud-target-quota'),
       quotaBar: $('hud-quota-bar'),
@@ -211,10 +236,14 @@ export class AppController {
       odoOutput: $('odo-output'),
       relicCount: $('hud-relic-count'),
       relicSlots: $('relic-slots-container'),
+      relicDetailBar: $('relic-detail-bar'),
       panelHopper: $('panel-hopper'),
       orbQueue: $('orb-queue-container'),
       panelWorkshop: $('panel-workshop'),
       payoutBox: $('workshop-payout-box'),
+      swapBox: $('workshop-swap-box'),
+      swapTitle: $('workshop-swap-title'),
+      swapGrid: $('workshop-swap-grid'),
       blueprintStatus: $('blueprint-status-tag'),
       blueprintsGrid: $('workshop-blueprints-grid'),
       pegsGrid: $('workshop-pegs-grid'),
@@ -234,6 +263,10 @@ export class AppController {
       stakesGrid: $('title-stakes-grid'),
       seedInput: $('input-custom-seed'),
       profileStatsBar: $('profile-stats-bar'),
+      modalLoadout: $('modal-loadout'),
+      loadoutTabs: $('loadout-tabs'),
+      loadoutSummary: $('loadout-summary-bar'),
+      loadoutGrid: $('loadout-content-grid'),
       modalGuide: $('modal-guide'),
       guideGrid: $('guide-sections-grid'),
       modalMagazine: $('modal-magazine'),
@@ -243,6 +276,7 @@ export class AppController {
       codexGrid: $('codex-content-grid'),
       modalSettings: $('modal-settings'),
       settingLang: $('setting-lang'),
+      settingFontScale: $('setting-font-scale'),
       settingSfx: $('setting-sfx'),
       settingMusic: $('setting-music'),
       settingShake: $('setting-shake'),
@@ -260,7 +294,7 @@ export class AppController {
   bindEvents() {
     window.addEventListener('resize', () => this.renderer.resize());
 
-    // Canvas pointer aiming, hovering, firing, and Workshop peg installation
+    // Canvas pointer aiming, hovering, firing, Workshop peg installation, and direct relocation/swapping
     const toBoardCoords = (clientX, clientY) => {
       const rect = this.canvas.getBoundingClientRect();
       const x = ((clientX - rect.left) / rect.width) * BOARD_WIDTH;
@@ -284,7 +318,7 @@ export class AppController {
         return;
       }
 
-      // Check pending peg installation first!
+      // 1. Check pending peg installation from Workshop or Sandbox brush
       const pending = this.getPendingInstall();
       if (pending) {
         const idx = this.findNearestPegIndex(pt.x, pt.y, 34);
@@ -294,7 +328,32 @@ export class AppController {
         return;
       }
 
-      // Otherwise fire orb if in playing phase & not mid-drop, or fire MAG-PULSE if mid-drop on touch!
+      // 2. Check active board relocation / swap
+      if (this.relocatingPegIndex >= 0) {
+        const idx = this.findNearestPegIndex(pt.x, pt.y, 34);
+        if (idx >= 0 && idx !== this.relocatingPegIndex) {
+          this.completePegSwap(this.relocatingPegIndex, idx);
+        } else if (idx === this.relocatingPegIndex) {
+          this.cancelPendingInstall();
+        }
+        return;
+      }
+
+      // 3. Direct click-to-relocate Gadget Peg when board layout is editable
+      if (this.run && !this.activeSim && canModifyBoardLayout(this.run)) {
+        const idx = this.findNearestPegIndex(pt.x, pt.y, 26);
+        if (idx >= 0 && this.run.pegs[idx].type !== 'iron_pin' && this.run.phase === 'shop') {
+          this.startRelocatingPeg(idx);
+          return;
+        }
+        // Before drop 1 of a round, clicking a peg while holding Shift selects it for swapping
+        if (idx >= 0 && this.run.pegs[idx].type !== 'iron_pin' && e.shiftKey) {
+          this.startRelocatingPeg(idx);
+          return;
+        }
+      }
+
+      // 4. Otherwise fire orb if in playing phase, or fire MAG-PULSE if mid-drop on touch
       if (this.activeSim) {
         if (e.pointerType === 'touch') {
           this.handleMagPulse(pt.x, pt.y);
@@ -306,7 +365,7 @@ export class AppController {
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    // Keyboard controls
+    // Keyboard controls & QoL shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
       this.keysDown.add(e.code);
@@ -329,12 +388,51 @@ export class AppController {
         if (!this.activeSim && !this.isAnyModalOpen()) {
           this.handleCycleOrb();
         }
+      } else if (e.code === 'KeyM') {
+        if (this.el.modalTitle.hidden) {
+          this.sound.playClick();
+          if (!this.el.modalLoadout.hidden) {
+            this.el.modalLoadout.hidden = true;
+          } else {
+            this.openLoadoutModal('pegs');
+          }
+        }
+      } else if (e.code === 'KeyG') {
+        if (this.el.modalTitle.hidden) {
+          this.sound.playClick();
+          if (!this.el.modalGuide.hidden) {
+            this.el.modalGuide.hidden = true;
+          } else {
+            this.renderGuideModal();
+            this.el.modalGuide.hidden = false;
+          }
+        }
+      } else if (
+        this.run &&
+        this.run.phase === 'shop' &&
+        this.run.shop &&
+        !this.run.shop.blueprintClaimed &&
+        !this.isAnyModalOpen() &&
+        (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3')
+      ) {
+        const bpIdx = Number(e.code.replace('Digit', '')) - 1;
+        const pegId = this.run.shop.freeBlueprints[bpIdx];
+        if (pegId) {
+          this.relocatingPegIndex = -1;
+          this.run.shop.pendingPegInstall = { source: 'blueprint', offerIndex: bpIdx, pegTypeId: pegId };
+          this.sound.playClick();
+          this.syncInstallBanner();
+          this.renderWorkshopPanel();
+        }
       } else if (e.code === 'Escape') {
         this.cancelPendingInstall();
+        this.pendingRelicSwapOfferIndex = -1;
+        this.el.modalLoadout.hidden = true;
         this.el.modalGuide.hidden = true;
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
     });
 
@@ -348,12 +446,16 @@ export class AppController {
     this.el.btnCycle.addEventListener('click', () => this.handleCycleOrb());
     this.el.btnSpeed.addEventListener('click', () => this.cycleSimSpeed());
 
-    // Install banner actions
+    // Install & relocate banner actions
     this.el.btnSmartInstall.addEventListener('click', () => {
       const pending = this.getPendingInstall();
       if (!pending) return;
       const bestSlot = this.findSmartPegSlot(pending.pegTypeId);
       this.completePegInstall(bestSlot);
+    });
+    this.el.btnSalvageSelected.addEventListener('click', () => {
+      if (this.relocatingPegIndex < 0) return;
+      this.handleSalvagePeg(this.relocatingPegIndex);
     });
     this.el.btnCancelInstall.addEventListener('click', () => this.cancelPendingInstall());
 
@@ -371,6 +473,12 @@ export class AppController {
     this.el.settingLang.addEventListener('change', (e) => {
       this.sound.playClick();
       this.setLanguage(e.target.value);
+    });
+    this.el.settingFontScale.addEventListener('change', (e) => {
+      this.profile.settings.fontScale = Number(e.target.value) || 1.0;
+      this.applyFontScale();
+      saveProfile(this.profile);
+      this.sound.playClick();
     });
 
     // Tutorial Coach buttons
@@ -390,6 +498,37 @@ export class AppController {
     this.el.btnTutorialSkip.addEventListener('click', () => {
       this.sound.playClick();
       this.finishTutorial(false);
+    });
+
+    // Loadout Manager buttons & tabs
+    document.getElementById('btn-open-loadout').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('pegs');
+    });
+    document.getElementById('btn-relics-manage').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('relics');
+    });
+    document.getElementById('btn-workshop-manage').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('pegs');
+    });
+    document.getElementById('btn-close-loadout').addEventListener('click', () => {
+      this.el.modalLoadout.hidden = true;
+    });
+    this.el.loadoutTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-loadout-tab]');
+      if (!btn) return;
+      this.sound.playClick();
+      this.activeLoadoutTab = btn.dataset.loadoutTab;
+      this.renderLoadoutModal();
+    });
+
+    // Relic Quick-Swap cancel button
+    document.getElementById('btn-cancel-relic-swap').addEventListener('click', () => {
+      this.pendingRelicSwapOfferIndex = -1;
+      this.sound.playClick();
+      this.renderWorkshopPanel();
     });
 
     // Topbar modals
@@ -508,6 +647,9 @@ export class AppController {
         this.sound.playClick();
         this.activeSim = null;
         this.run = saved;
+        this.relocatingPegIndex = -1;
+        this.pendingRelicSwapOfferIndex = -1;
+        this.skipBlueprintConfirm = false;
         this.el.modalTitle.hidden = true;
         this.syncAllUI();
       }
@@ -516,13 +658,37 @@ export class AppController {
     // Workshop buttons
     this.el.btnReroll.addEventListener('click', () => {
       if (rerollWorkshopShop(this.run)) {
+        this.pendingRelicSwapOfferIndex = -1;
+        this.skipBlueprintConfirm = false;
         this.sound.playClick();
         this.persistActiveRun();
         this.syncAllUI();
       }
     });
     this.el.btnNextRound.addEventListener('click', () => {
+      // Unclaimed Free Blueprint guard so players never accidentally lose a free upgrade
+      if (
+        this.run &&
+        this.run.phase === 'shop' &&
+        this.run.shop &&
+        !this.run.shop.blueprintClaimed &&
+        !this.skipBlueprintConfirm
+      ) {
+        this.skipBlueprintConfirm = true;
+        this.sound.playClick();
+        this.showToast(this.tr('toastBlueprintReminder'));
+        const bpSection = document.getElementById('workshop-blueprint-section');
+        if (bpSection) {
+          bpSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          bpSection.classList.add('tutorial-highlight');
+          setTimeout(() => bpSection.classList.remove('tutorial-highlight'), 1800);
+        }
+        return;
+      }
+
       this.cancelPendingInstall();
+      this.pendingRelicSwapOfferIndex = -1;
+      this.skipBlueprintConfirm = false;
       if (this.tutorialActive && this.tutorialStepIndex === 4) {
         this.finishTutorial(true);
       }
@@ -536,8 +702,8 @@ export class AppController {
     // Sandbox controls
     document.getElementById('btn-sandbox-arm-peg').addEventListener('click', () => {
       if (!this.run || this.run.mode !== 'sandbox') return;
-      const pegId = this.el.sandboxPegSelect.value;
-      this.sandboxPendingPegId = pegId;
+      this.relocatingPegIndex = -1;
+      this.sandboxPendingPegId = this.el.sandboxPegSelect.value;
       this.sound.playClick();
       this.syncInstallBanner();
     });
@@ -564,6 +730,7 @@ export class AppController {
     document.getElementById('btn-sandbox-clear-board').addEventListener('click', () => {
       if (!this.run || this.run.mode !== 'sandbox') return;
       this.run.pegs = buildTablePegLayout(this.run.tableId);
+      this.relocatingPegIndex = -1;
       this.sound.playClick();
       this.syncAllUI();
     });
@@ -593,6 +760,58 @@ export class AppController {
       this.renderTitleScreen(false);
       this.el.modalTitle.hidden = false;
     });
+  }
+
+  openLoadoutModal(tab = 'pegs') {
+    this.activeLoadoutTab = tab;
+    this.renderLoadoutModal();
+    this.el.modalLoadout.hidden = false;
+  }
+
+  startRelocatingPeg(pegSlotIndex) {
+    if (!this.run || !canModifyBoardLayout(this.run)) return;
+    if (pegSlotIndex < 0 || pegSlotIndex >= this.run.pegs.length) return;
+    if (this.run.shop) this.run.shop.pendingPegInstall = null;
+    this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = pegSlotIndex;
+    this.sound.playClick();
+    this.syncInstallBanner();
+  }
+
+  completePegSwap(idxA, idxB) {
+    if (!this.run) return;
+    if (swapBoardPegs(this.run, idxA, idxB)) {
+      const pA = this.run.pegs[idxA];
+      const pB = this.run.pegs[idxB];
+      this.sound.playInstall();
+      this.renderer.spawnParticles(pA.x, pA.y, '#62e8cd', 10, 140, this.profile.settings);
+      this.renderer.spawnParticles(pB.x, pB.y, '#62e8cd', 10, 140, this.profile.settings);
+      this.renderer.spawnPopup(pB.x, pB.y - 12, this.tr('popupSwapped'), 'sparks');
+      this.showToast(this.tr('toastPegSwapped', { a: idxA + 1, b: idxB + 1 }));
+      this.relocatingPegIndex = -1;
+      this.persistActiveRun();
+      this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    }
+  }
+
+  handleSalvagePeg(pegSlotIndex) {
+    if (!this.run || this.activeSim) return;
+    const oldType = this.run.pegs[pegSlotIndex]?.type;
+    const res = salvageBoardPeg(this.run, pegSlotIndex);
+    if (res.ok) {
+      const def = localizePeg(this.getLang(), PEG_TYPES[oldType] || PEG_TYPES.iron_pin);
+      const p = this.run.pegs[pegSlotIndex];
+      this.sound.playCoin();
+      this.renderer.spawnParticles(p.x, p.y, '#fbd274', 12, 145, this.profile.settings);
+      this.showToast(this.tr('toastPegSalvaged', { name: def.name, refund: res.refund }));
+      if (this.relocatingPegIndex === pegSlotIndex) {
+        this.relocatingPegIndex = -1;
+      }
+      this.persistActiveRun();
+      this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    }
   }
 
   getTutorialSteps() {
@@ -683,6 +902,7 @@ export class AppController {
   isAnyModalOpen() {
     return (
       !this.el.modalTitle.hidden ||
+      !this.el.modalLoadout.hidden ||
       !this.el.modalGuide.hidden ||
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
@@ -726,6 +946,7 @@ export class AppController {
     const s = this.profile.settings;
     const lang = this.getLang();
     if (this.el.settingLang) this.el.settingLang.value = lang;
+    if (this.el.settingFontScale) this.el.settingFontScale.value = String(s.fontScale || 1);
     this.el.settingSfx.value = Math.round((s.sfxVolume ?? 0.75) * 100);
     this.el.settingMusic.value = Math.round((s.musicVolume ?? 0.45) * 100);
     this.el.settingShake.checked = s.screenShake !== false;
@@ -737,7 +958,7 @@ export class AppController {
   }
 
   cycleSimSpeed() {
-    const speeds = [1.0, 1.5, 2.0];
+    const speeds = [1.0, 1.5, 2.0, 3.0];
     const curr = this.profile.settings.simSpeed || 1.0;
     const next = speeds[(speeds.indexOf(curr) + 1) % speeds.length] || 1.0;
     this.profile.settings.simSpeed = next;
@@ -751,6 +972,10 @@ export class AppController {
     this.sound.playInstall();
     this.activeSim = null;
     this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = -1;
+    this.pendingRelicSwapOfferIndex = -1;
+    this.inspectedRelicSlot = -1;
+    this.skipBlueprintConfirm = false;
 
     const customSeed = this.el.seedInput.value.trim();
     this.run = createNewRun({
@@ -765,6 +990,7 @@ export class AppController {
     this.aimY = 300;
     this.el.modalTitle.hidden = true;
     this.el.modalGuide.hidden = true;
+    this.el.modalLoadout.hidden = true;
     this.el.modalEndgame.hidden = true;
 
     const autoStartTutorial =
@@ -808,6 +1034,7 @@ export class AppController {
 
   cancelPendingInstall() {
     this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = -1;
     if (this.run && this.run.shop) {
       this.run.shop.pendingPegInstall = null;
     }
@@ -871,6 +1098,9 @@ export class AppController {
       this.profile
     );
     if (ok) {
+      if (pending.source === 'blueprint') {
+        this.skipBlueprintConfirm = false;
+      }
       const p = this.run.pegs[pegSlotIndex];
       const def = localizePeg(this.getLang(), PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
       this.sound.playInstall();
@@ -887,6 +1117,7 @@ export class AppController {
       saveProfile(this.profile);
       this.persistActiveRun();
       this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
       this.advanceTutorialOnEvent('peg_installed');
     }
   }
@@ -908,6 +1139,11 @@ export class AppController {
       const bonus = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
       this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} — ${def.summary}`;
       this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: nearIdx + 1 });
+    } else if (this.relocatingPegIndex >= 0 && this.run) {
+      const p = this.run.pegs[this.relocatingPegIndex];
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      this.el.inspectorText.textContent = this.tr('inspectorRelocate', { name: def.name });
+      this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: this.relocatingPegIndex + 1 });
     } else {
       const pending = this.getPendingInstall();
       if (pending) {
@@ -928,9 +1164,11 @@ export class AppController {
     if (!this.run || this.activeSim || this.run.phase !== 'playing' || this.run.dropsRemaining <= 0) {
       return;
     }
+    this.relocatingPegIndex = -1;
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
+    this.syncInstallBanner();
     this.advanceTutorialOnEvent('drop_started');
   }
 
@@ -968,10 +1206,10 @@ export class AppController {
       }
     }
 
-    // Step physics simulation
+    // Step physics simulation (supports Turbo 3.0×)
     if (this.activeSim) {
       const simSpeed = this.profile.settings.simSpeed || 1.0;
-      const steps = simSpeed >= 1.9 ? 2 : 1;
+      const steps = simSpeed >= 2.9 ? 3 : simSpeed >= 1.9 ? 2 : 1;
       const scaledDt = simSpeed === 1.5 ? rawDt * 1.45 : rawDt;
 
       for (let s = 0; s < steps; s++) {
@@ -1003,6 +1241,7 @@ export class AppController {
       currentOrbId: this.run ? peekCurrentOrb(this.run) : 'steel',
       activeBossId: activeBoss ? activeBoss.id : null,
       installPendingPegId: pending ? pending.pegTypeId : null,
+      relocatingPegIndex: this.relocatingPegIndex,
       settings: this.profile.settings
     });
 
@@ -1036,6 +1275,8 @@ export class AppController {
     }
 
     if (outcome === 'round_cleared') {
+      this.skipBlueprintConfirm = false;
+      this.pendingRelicSwapOfferIndex = -1;
       this.sound.playRoundClear();
       this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
       this.advanceTutorialOnEvent('round_cleared');
@@ -1100,6 +1341,13 @@ export class AppController {
     this.el.drops.textContent = String(r.dropsRemaining);
     this.el.cash.textContent = `$${r.cash}`;
 
+    const interestCap = r.relics.includes('compound_ledger') ? 10 : 5;
+    const nextInterest = computeCurrentInterest(r);
+    this.el.interestSub.textContent = this.tr('interestSub', {
+      amount: nextInterest,
+      cap: interestCap
+    });
+
     const roundType =
       r.roundInSector === 3
         ? this.tr('roundBoss')
@@ -1113,6 +1361,13 @@ export class AppController {
     });
     this.el.roundOutput.textContent = formatNumber(r.roundOutput);
     this.el.targetQuota.textContent = formatNumber(r.targetQuota);
+
+    const remaining = Math.max(0, r.targetQuota - r.roundOutput);
+    const isMet = remaining <= 0;
+    this.el.quotaNeed.textContent = isMet
+      ? this.tr('quotaMet')
+      : this.tr('quotaRemaining', { amount: formatNumber(remaining) });
+    this.el.quotaNeed.classList.toggle('is-met', isMet);
 
     const pct = Math.min(100, (r.roundOutput / Math.max(1, r.targetQuota)) * 100);
     this.el.quotaBar.style.width = `${pct.toFixed(1)}%`;
@@ -1130,7 +1385,7 @@ export class AppController {
       this.el.bossDesc.textContent = boss.summary;
     }
 
-    if (!this.getPendingInstall() && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
+    if (!this.getPendingInstall() && this.relocatingPegIndex < 0 && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
       this.el.inspectorText.textContent = this.tr('inspectorDefault');
       this.el.inspectorCoords.textContent = this.tr('inspectorReady');
     }
@@ -1165,6 +1420,12 @@ export class AppController {
       this.el.btnPulse.disabled = snap.pulseCharges <= 0;
       const previewCash = Math.max(0, this.run.cash + snap.cashEarnedThisDrop);
       this.el.cash.textContent = `$${previewCash}`;
+      const interestCap = this.run.relics.includes('compound_ledger') ? 10 : 5;
+      const previewInterest = Math.min(interestCap, Math.floor(previewCash / 5));
+      this.el.interestSub.textContent = this.tr('interestSub', {
+        amount: previewInterest,
+        cap: interestCap
+      });
     } else if (this.run.lastDropSummary && this.run.dropsUsedThisRound > 0) {
       const s = this.run.lastDropSummary;
       this.el.odoSparks.textContent = formatNumber(s.sparks);
@@ -1204,21 +1465,59 @@ export class AppController {
 
   syncInstallBanner() {
     const pending = this.getPendingInstall();
-    if (!pending) {
-      this.el.installBanner.hidden = true;
+    const lang = this.getLang();
+
+    if (pending) {
+      const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
+      this.el.installBanner.hidden = false;
+      this.el.installBanner.classList.remove('is-relocating');
+      this.el.installTitle.textContent = this.tr('installTitle', {
+        glyph: def.glyph,
+        name: def.name.toUpperCase()
+      });
+      this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
+      this.el.btnSmartInstall.hidden = false;
+      this.el.btnSalvageSelected.hidden = true;
       return;
     }
-    const def = localizePeg(this.getLang(), PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
-    this.el.installBanner.hidden = false;
-    this.el.installTitle.textContent = this.tr('installTitle', {
-      glyph: def.glyph,
-      name: def.name.toUpperCase()
-    });
-    this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
+
+    if (this.relocatingPegIndex >= 0 && this.run && this.run.pegs[this.relocatingPegIndex]) {
+      const p = this.run.pegs[this.relocatingPegIndex];
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      const refund = getPegSalvageValue(p.type);
+      this.el.installBanner.hidden = false;
+      this.el.installBanner.classList.add('is-relocating');
+      this.el.installTitle.textContent = this.tr('relocateBannerTitle', {
+        glyph: def.glyph,
+        name: def.name.toUpperCase(),
+        slot: this.relocatingPegIndex + 1
+      });
+      this.el.installSub.textContent = this.tr('relocateBannerSub');
+      this.el.btnSmartInstall.hidden = true;
+      this.el.btnSalvageSelected.hidden = p.type === 'iron_pin' || Boolean(this.activeSim);
+      this.el.btnSalvageSelected.textContent = this.tr('btnSalvagePeg', { refund });
+      return;
+    }
+
+    this.el.installBanner.hidden = true;
+    this.el.installBanner.classList.remove('is-relocating');
+  }
+
+  renderRelicDetailBar() {
+    if (!this.el.relicDetailBar) return;
+    if (this.inspectedRelicSlot >= 0 && this.run.relics[this.inspectedRelicSlot]) {
+      const def = localizeRelic(this.getLang(), RELIC_MAP[this.run.relics[this.inspectedRelicSlot]]);
+      this.el.relicDetailBar.innerHTML = `<strong class="text-brass">${def.glyph} ${def.name}:</strong> ${def.summary}`;
+    } else {
+      this.el.relicDetailBar.textContent = this.tr('relicDetailDefault');
+    }
   }
 
   renderRelicsRack() {
     const lang = this.getLang();
+    if (this.inspectedRelicSlot >= this.run.relics.length) {
+      this.inspectedRelicSlot = -1;
+    }
     const slots = [];
     for (let i = 0; i < 5; i++) {
       const relicId = this.run.relics[i];
@@ -1228,8 +1527,9 @@ export class AppController {
       }
       const def = localizeRelic(lang, RELIC_MAP[relicId]);
       const refund = Math.max(2, Math.floor(def.cost / 2));
+      const isActive = this.inspectedRelicSlot === i;
       slots.push(`
-        <div class="relic-card" title="${def.name}: ${def.summary}">
+        <div class="relic-card ${isActive ? 'is-inspected' : ''}" data-relic-inspect="${i}" title="${def.name}: ${def.summary}">
           <span class="relic-icon">${def.glyph}</span>
           <span class="relic-name">${def.name}</span>
           <div class="relic-controls">
@@ -1242,6 +1542,22 @@ export class AppController {
     }
     this.el.relicCount.textContent = String(this.run.relics.length);
     this.el.relicSlots.innerHTML = slots.join('');
+    this.renderRelicDetailBar();
+
+    this.el.relicSlots.querySelectorAll('[data-relic-inspect]').forEach((card) => {
+      const idx = Number(card.dataset.relicInspect);
+      const showDetail = () => {
+        this.inspectedRelicSlot = idx;
+        this.el.relicSlots.querySelectorAll('.relic-card').forEach((c) => c.classList.remove('is-inspected'));
+        card.classList.add('is-inspected');
+        this.renderRelicDetailBar();
+      };
+      card.addEventListener('pointerenter', showDetail);
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        showDetail();
+      });
+    });
 
     this.el.relicSlots.querySelectorAll('[data-relic-move]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1250,6 +1566,7 @@ export class AppController {
         const idx = Number(idxStr);
         const dir = Number(dirStr);
         if (moveRelicSlot(this.run, idx, idx + dir)) {
+          this.inspectedRelicSlot = idx + dir;
           this.sound.playClick();
           this.persistActiveRun();
           this.syncAllUI();
@@ -1262,6 +1579,7 @@ export class AppController {
         if (this.activeSim) return;
         const idx = Number(btn.dataset.relicSell);
         if (sellRelic(this.run, idx)) {
+          this.inspectedRelicSlot = -1;
           this.sound.playCoin();
           this.persistActiveRun();
           this.syncAllUI();
@@ -1277,13 +1595,23 @@ export class AppController {
       .map((orbId, idx) => {
         const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
-          <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" title="${def.summary}">
+          <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" data-orb-inspect="${orbId}" title="${def.summary}">
             <span class="orb-dot" style="background:${def.color}"></span>
             <span>${idx === 0 ? this.tr('orbNextPrefix') : ''}${def.name}</span>
           </div>
         `;
       })
       .join('');
+
+    this.el.orbQueue.querySelectorAll('[data-orb-inspect]').forEach((pill) => {
+      const def = localizeOrb(lang, ORB_TYPES[pill.dataset.orbInspect] || ORB_TYPES.steel);
+      const inspect = () => {
+        this.el.inspectorText.innerHTML = `<strong style="color:${def.color}">${def.glyph} ${def.name}</strong> — ${def.summary}`;
+        this.el.inspectorCoords.textContent = `$${def.cost}`;
+      };
+      pill.addEventListener('pointerenter', inspect);
+      pill.addEventListener('click', inspect);
+    });
   }
 
   renderWorkshopPanel() {
@@ -1308,6 +1636,72 @@ export class AppController {
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
     this.el.btnReroll.textContent = this.tr('btnReroll', { cost: rerollCost });
     this.el.btnReroll.disabled = this.run.cash < rerollCost;
+
+    // Inline Quick-Swap box when 5/5 Relic slots are full
+    if (
+      this.pendingRelicSwapOfferIndex >= 0 &&
+      shop.relicOffers[this.pendingRelicSwapOfferIndex] &&
+      !shop.relicOffers[this.pendingRelicSwapOfferIndex].sold &&
+      this.run.relics.length >= 5
+    ) {
+      const offer = shop.relicOffers[this.pendingRelicSwapOfferIndex];
+      const newDef = localizeRelic(lang, RELIC_MAP[offer.id]);
+      const newCost = this.run.mode === 'sandbox' ? 0 : offer.cost;
+      this.el.swapBox.hidden = false;
+      this.el.swapTitle.textContent = this.tr('swapBoxTitle', {
+        name: newDef.name,
+        cost: newCost
+      });
+      this.el.swapGrid.innerHTML = this.run.relics
+        .map((oldId, slotIdx) => {
+          const oldDef = localizeRelic(lang, RELIC_MAP[oldId]);
+          const refund = Math.max(2, Math.floor(oldDef.cost / 2));
+          const net = newCost - refund;
+          const canAfford = this.run.cash >= net;
+          const netLabel =
+            net > 0
+              ? this.tr('swapNetPay', { amount: net })
+              : this.tr('swapNetGain', { amount: Math.abs(net) });
+          return `
+            <div class="shop-item">
+              <div class="item-top">
+                <span class="item-name">${oldDef.glyph} ${oldDef.name}</span>
+                <span class="rarity-tag">+$${refund}</span>
+              </div>
+              <div class="item-desc">${oldDef.summary}</div>
+              <button type="button" class="btn btn-sm btn-primary" data-confirm-relic-swap="${slotIdx}" ${canAfford ? '' : 'disabled'}>
+                ⇄ ${netLabel}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.swapGrid.querySelectorAll('[data-confirm-relic-swap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slotIdx = Number(btn.dataset.confirmRelicSwap);
+          const oldName = localizeRelic(lang, RELIC_MAP[this.run.relics[slotIdx]]).name;
+          const res = replaceRelicFromShop(
+            this.run,
+            this.pendingRelicSwapOfferIndex,
+            slotIdx,
+            this.profile
+          );
+          if (res.ok) {
+            this.pendingRelicSwapOfferIndex = -1;
+            this.sound.playInstall();
+            this.showToast(
+              this.tr('toastRelicSwapped', { oldName, newName: newDef.name })
+            );
+            saveProfile(this.profile);
+            this.persistActiveRun();
+            this.syncAllUI();
+          }
+        });
+      });
+    } else {
+      this.el.swapBox.hidden = true;
+    }
 
     // Free blueprints
     this.el.blueprintStatus.textContent = shop.blueprintClaimed
@@ -1354,6 +1748,7 @@ export class AppController {
           this.completePegInstall(this.findSmartPegSlot(pegId));
           return;
         }
+        this.relocatingPegIndex = -1;
         shop.pendingPegInstall = { source: 'blueprint', offerIndex: idx, pegTypeId: pegId };
         this.sound.playClick();
         this.syncInstallBanner();
@@ -1405,6 +1800,7 @@ export class AppController {
           this.completePegInstall(this.findSmartPegSlot(offer.id));
           return;
         }
+        this.relocatingPegIndex = -1;
         shop.pendingPegInstall = { source: 'shop', offerIndex: idx, pegTypeId: offer.id };
         this.sound.playClick();
         this.syncInstallBanner();
@@ -1412,14 +1808,21 @@ export class AppController {
       });
     });
 
-    // Relics + Orb offer
+    // Relics + Orb offer (with 5/5 Quick-Swap support!)
+    const maxRefund = this.run.relics.reduce(
+      (max, id) => Math.max(max, Math.max(2, Math.floor((RELIC_MAP[id]?.cost || 4) / 2))),
+      0
+    );
     const cards = [];
     shop.relicOffers.forEach((offer, idx) => {
       const def = localizeRelic(lang, RELIC_MAP[offer.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
-      const canBuy = !offer.sold && this.run.cash >= cost && this.run.relics.length < 5;
+      const isFull = this.run.relics.length >= 5;
+      const canBuyDirect = !offer.sold && !isFull && this.run.cash >= cost;
+      const canSwap = !offer.sold && isFull && this.run.cash + maxRefund >= cost;
+      const isSwapSelected = this.pendingRelicSwapOfferIndex === idx;
       cards.push(`
-        <div class="shop-item ${offer.sold ? 'sold' : ''}">
+        <div class="shop-item ${offer.sold ? 'sold' : ''} ${isSwapSelected ? 'selected' : ''}">
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
@@ -1427,8 +1830,20 @@ export class AppController {
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
-          <button type="button" class="btn btn-sm btn-teal" data-shop-relic="${idx}" ${canBuy ? '' : 'disabled'}>
-            ${offer.sold ? this.tr('btnEquipped') : this.run.relics.length >= 5 ? this.tr('btnSlotsFull') : this.tr('btnEquipRelic', { cost })}
+          <button
+            type="button"
+            class="btn btn-sm ${isFull ? 'btn-primary' : 'btn-teal'}"
+            data-shop-relic="${idx}"
+            data-is-swap="${isFull ? '1' : '0'}"
+            ${canBuyDirect || canSwap ? '' : 'disabled'}
+          >
+            ${
+              offer.sold
+                ? this.tr('btnEquipped')
+                : isFull
+                  ? this.tr('btnSwapRelic', { cost })
+                  : this.tr('btnEquipRelic', { cost })
+            }
           </button>
         </div>
       `);
@@ -1460,6 +1875,13 @@ export class AppController {
     this.el.relicsOrbsGrid.querySelectorAll('[data-shop-relic]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.shopRelic);
+        if (btn.dataset.isSwap === '1') {
+          this.pendingRelicSwapOfferIndex = idx;
+          this.sound.playClick();
+          this.renderWorkshopPanel();
+          this.el.swapBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
         const res = buyRelicFromShop(this.run, idx, this.profile);
         if (res.ok) {
           this.sound.playInstall();
@@ -1486,6 +1908,189 @@ export class AppController {
           this.persistActiveRun();
           this.syncAllUI();
         }
+      });
+    }
+  }
+
+  renderLoadoutModal() {
+    if (!this.run || !this.el.modalLoadout) return;
+    const lang = this.getLang();
+    const r = this.run;
+    const gadgets = r.pegs.filter((p) => p.type !== 'iron_pin');
+    const canRearrange = !this.activeSim && canModifyBoardLayout(r);
+    const canSalvage = !this.activeSim && (r.phase === 'shop' || r.phase === 'playing');
+    const pendingInstall = this.getPendingInstall();
+
+    // Update tab labels with live counts
+    this.el.loadoutTabs.querySelectorAll('[data-loadout-tab]').forEach((btn) => {
+      const tab = btn.dataset.loadoutTab;
+      btn.classList.toggle('btn-primary', tab === this.activeLoadoutTab);
+      if (tab === 'pegs') btn.textContent = this.tr('loadoutTabPegs', { count: gadgets.length });
+      if (tab === 'relics') btn.textContent = this.tr('loadoutTabRelics', { count: r.relics.length });
+      if (tab === 'orbs') btn.textContent = this.tr('loadoutTabOrbs', { count: r.magazine.length });
+    });
+
+    if (this.activeLoadoutTab === 'pegs') {
+      const { ampCounts } = computePegAdjacencyLinks(r.pegs);
+      const ampedTotal = r.pegs.filter((p, i) => p.type !== 'iron_pin' && ampCounts[i] > 0).length;
+      const ironCount = r.pegs.length - gadgets.length;
+
+      this.el.loadoutSummary.innerHTML = `
+        <span>${this.tr('loadoutSummaryPegs', { gadgets: gadgets.length, iron: ironCount, amped: ampedTotal })}</span>
+        ${!canRearrange ? `<span class="text-brass">${this.tr('loadoutBoardLocked')}</span>` : ''}
+      `;
+
+      if (gadgets.length === 0) {
+        this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoGadgets')}</div>`;
+        return;
+      }
+
+      this.el.loadoutGrid.innerHTML = r.pegs
+        .map((p, idx) => ({ p, idx, amp: ampCounts[idx] || 0 }))
+        .filter((item) => item.p.type !== 'iron_pin')
+        .map(({ p, idx, amp }) => {
+          const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+          const refund = getPegSalvageValue(p.type);
+          const lane = p.x < 215 ? this.tr('laneLeft') : p.x > 385 ? this.tr('laneRight') : this.tr('laneCenter');
+          const ampTag = amp > 0 ? `<span class="amp-badge">${this.tr('tagAmped', { pct: amp * 50 })}</span>` : '';
+          const scaledTag = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name" style="color:${def.accent}">${def.glyph} ${def.name}${scaledTag}</span>
+                  <span class="rarity-tag">#${idx + 1} • ${lane}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${ampTag}${def.summary}</div>
+              </div>
+              <div class="loadout-actions">
+                ${
+                  pendingInstall
+                    ? `<button type="button" class="btn btn-sm btn-primary" data-loadout-replace="${idx}">${this.tr('btnReplaceHere')}</button>`
+                    : ''
+                }
+                <button type="button" class="btn btn-sm btn-teal" data-loadout-move="${idx}" ${canRearrange ? '' : 'disabled'}>
+                  ${this.tr('btnMoveSwap')}
+                </button>
+                <button type="button" class="btn btn-sm" data-loadout-salvage="${idx}" ${canSalvage ? '' : 'disabled'}>
+                  ${this.tr('btnSalvagePeg', { refund })}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-replace]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.loadoutReplace);
+          this.el.modalLoadout.hidden = true;
+          this.completePegInstall(idx);
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.loadoutMove);
+          this.el.modalLoadout.hidden = true;
+          this.startRelocatingPeg(idx);
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-salvage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.handleSalvagePeg(Number(btn.dataset.loadoutSalvage));
+        });
+      });
+    } else if (this.activeLoadoutTab === 'relics') {
+      this.el.loadoutSummary.innerHTML = `
+        <span>${this.tr('loadoutSummaryRelics', { count: r.relics.length, interest: computeCurrentInterest(r) })}</span>
+      `;
+      if (r.relics.length === 0) {
+        this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoRelics')}</div>`;
+        return;
+      }
+      this.el.loadoutGrid.innerHTML = r.relics
+        .map((relicId, i) => {
+          const def = localizeRelic(lang, RELIC_MAP[relicId]);
+          const refund = Math.max(2, Math.floor(def.cost / 2));
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name">${def.glyph} ${def.name}</span>
+                  <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${def.summary}</div>
+                <div class="item-detail" style="margin-top:3px;">${def.detail}</div>
+              </div>
+              <div class="loadout-actions">
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:-1" ${i === 0 || this.activeSim ? 'disabled' : ''}>←</button>
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:1" ${i === r.relics.length - 1 || this.activeSim ? 'disabled' : ''}>→</button>
+                <button type="button" class="btn btn-sm btn-coral" data-lr-sell="${i}" ${this.activeSim ? 'disabled' : ''}>
+                  ${this.tr('btnSellRelicFull', { refund })}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-lr-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [idxStr, dirStr] = btn.dataset.lrMove.split(':');
+          if (moveRelicSlot(r, Number(idxStr), Number(idxStr) + Number(dirStr))) {
+            this.sound.playClick();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-lr-sell]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (sellRelic(r, Number(btn.dataset.lrSell))) {
+            this.sound.playCoin();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
+      });
+    } else if (this.activeLoadoutTab === 'orbs') {
+      const totalOrbs = r.magazine.length;
+      const pct = totalOrbs > 0 ? Math.round(100 / totalOrbs) : 0;
+      const trimCost = r.mode === 'sandbox' ? 0 : 2;
+      const canTrim = !this.activeSim && totalOrbs > 3 && (r.cash >= 2 || r.mode === 'sandbox');
+      this.el.loadoutSummary.innerHTML = `<span>${this.tr('loadoutSummaryOrbs', { count: totalOrbs })}</span>`;
+
+      this.el.loadoutGrid.innerHTML = r.magazine
+        .map((orbId, idx) => {
+          const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name"><span class="orb-dot" style="background:${def.color}"></span> ${def.name}</span>
+                  <span class="rarity-tag">${this.tr('orbChanceLabel', { pct })}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${def.summary}</div>
+              </div>
+              <button type="button" class="btn btn-sm" data-lo-trim="${idx}" ${canTrim ? '' : 'disabled'}>
+                ${totalOrbs <= 3 ? this.tr('magMinOrbs') : this.tr('magScrapOrb', { cost: trimCost })}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-lo-trim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (removeOrbFromMagazine(r, Number(btn.dataset.loTrim), 2)) {
+            this.sound.playClick();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
       });
     }
   }
@@ -1635,7 +2240,7 @@ export class AppController {
                 <span class="rarity-tag rarity-${p.rarity}">${seen ? localizeRarity(lang, p.rarity) : this.tr('codexNew')}</span>
               </div>
               <div class="item-desc">${p.summary}</div>
-              <div style="font-size:0.7rem;color:var(--ink-muted)">${p.detail}</div>
+              <div class="item-detail">${p.detail}</div>
             </div>
           `;
         })
@@ -1651,7 +2256,7 @@ export class AppController {
               <span class="rarity-tag rarity-${r.rarity}">${seen ? this.tr('codexDiscovered') : localizeRarity(lang, r.rarity)}</span>
             </div>
             <div class="item-desc">${r.summary}</div>
-            <div style="font-size:0.7rem;color:var(--ink-muted)">${r.detail}</div>
+            <div class="item-detail">${r.detail}</div>
           </div>
         `;
       }).join('');

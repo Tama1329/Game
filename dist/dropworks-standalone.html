@@ -16,37 +16,38 @@
 /*
  * DROPWORKS — Tactile Analog Industrial Arcade Design System
  * Curated warm obsidian, brushed cast-iron, burnished brass, oxidized teal, and forge coral.
+ * Tuned for effortless readability in both Vietnamese (full diacritics) and English.
  */
 
 :root {
   --bg-obsidian: #11100e;
   --bg-chassis: #191714;
   --bg-panel: #221f1b;
-  --bg-panel-elevated: #2b2722;
+  --bg-panel-elevated: #2d2823;
   --bg-recessed: #13110f;
 
-  --border-iron: #38332c;
-  --border-highlight: rgba(245, 236, 220, 0.09);
+  --border-iron: #3d372f;
+  --border-highlight: rgba(245, 236, 220, 0.11);
   --shadow-key: #0b0a08;
 
-  --ink-primary: #f3ede2;
-  --ink-secondary: #bdb5a7;
-  --ink-muted: #847c6f;
+  --ink-primary: #f6f1e8;
+  --ink-secondary: #d4cdc2;
+  --ink-muted: #a39a8c;
 
   --sparks-teal: #2fb599;
-  --sparks-bright: #5ce1c6;
+  --sparks-bright: #62e8cd;
   --heat-coral: #e0533c;
-  --heat-bright: #f57962;
+  --heat-bright: #ff826b;
   --bullion-brass: #e5a93c;
-  --bullion-bright: #f7cb6b;
-  --ok-mint: #68d391;
+  --bullion-bright: #fbd274;
+  --ok-mint: #74dfa0;
 
-  --font-sans: "Space Grotesk", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
 }
 
 *,
@@ -55,15 +56,20 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16.5px;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   min-height: 100%;
   background-color: var(--bg-obsidian);
-  background-image: radial-gradient(circle at 50% 15%, #211d18 0%, #11100e 72%);
+  background-image: radial-gradient(circle at 50% 15%, #221e19 0%, #11100e 72%);
   color: var(--ink-primary);
   font-family: var(--font-sans);
+  line-height: 1.48;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -75,16 +81,21 @@ select {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Top Foundry Header Bar */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
+  gap: 10px;
+  padding: 8px 16px;
   background: var(--bg-chassis);
   border-bottom: 1px solid var(--border-iron);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+  flex-wrap: wrap;
 }
 
 .brand-group {
@@ -97,7 +108,7 @@ select {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: var(--ink-primary);
 }
 
@@ -107,15 +118,15 @@ select {
 
 .brand-sub {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--ink-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 
@@ -130,9 +141,9 @@ select {
   border: 1px solid var(--border-iron);
   background: var(--bg-panel-elevated);
   color: var(--ink-primary);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: inset 0 1px 0 var(--border-highlight), 0 3px 0 var(--shadow-key);
@@ -140,7 +151,7 @@ select {
 }
 
 .btn:hover:not(:disabled) {
-  background: #35302a;
+  background: #38322c;
   filter: brightness(1.06);
 }
 
@@ -188,47 +199,65 @@ select {
 }
 
 .btn-sm {
-  padding: 5px 9px;
-  font-size: 0.76rem;
+  padding: 6px 10px;
+  font-size: 0.79rem;
 }
 
 .btn-lg {
-  padding: 12px 16px;
+  padding: 11px 16px;
   font-size: 0.94rem;
+}
+
+.key-hint {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  opacity: 0.85;
 }
 
 /* Main Arcade Workspace Grid */
 .cabinet-layout {
-  max-width: 1280px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 14px 16px 24px;
+  padding: 12px 18px 24px;
   display: grid;
-  grid-template-columns: minmax(340px, 560px) minmax(330px, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(360px, 560px) minmax(400px, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
 /* Left Machine Column */
 .machine-column {
   position: sticky;
-  top: 12px;
+  top: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .install-banner {
   width: 100%;
+  max-width: 560px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
-  background: #2d2518;
+  padding: 10px 13px;
+  background: #2e2518;
   border: 1px solid var(--bullion-brass);
   border-radius: var(--radius-md);
-  font-size: 0.83rem;
+  font-size: 0.86rem;
+}
+
+.install-banner.is-relocating {
+  background: #172b28;
+  border-color: var(--sparks-bright);
+}
+
+.install-banner-sub {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
 }
 
 .install-banner[hidden] {
@@ -238,7 +267,7 @@ select {
 .canvas-frame {
   position: relative;
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   background: var(--bg-recessed);
   border: 2px solid var(--border-iron);
   border-radius: var(--radius-lg);
@@ -251,7 +280,7 @@ select {
   width: 100%;
   height: auto;
   aspect-ratio: 600 / 680;
-  max-height: calc(100vh - 210px);
+  max-height: calc(100vh - 232px);
   margin: 0 auto;
   border-radius: 10px;
   cursor: crosshair;
@@ -260,30 +289,36 @@ select {
 
 .peg-inspector {
   width: 100%;
-  max-width: 540px;
-  min-height: 34px;
+  max-width: 560px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 12px;
+  gap: 12px;
+  padding: 8px 13px;
   background: var(--bg-panel);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
+  line-height: 1.42;
   color: var(--ink-secondary);
 }
 
+.inspector-badge,
 #inspector-coords {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .control-deck {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   display: grid;
-  grid-template-columns: 1.45fr 1.15fr 1.0fr auto;
+  grid-template-columns: 1.45fr 1.15fr 0.95fr auto;
   gap: 8px;
   padding: 10px;
   background: var(--bg-panel);
@@ -296,14 +331,14 @@ select {
 .rack-column {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
 }
 
 .panel {
   background: var(--bg-panel);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-md);
-  padding: 13px 14px;
+  padding: 14px 16px;
   box-shadow: inset 0 1px 0 var(--border-highlight), 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
@@ -311,47 +346,66 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
 .panel-title {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   color: var(--ink-secondary);
+}
+
+.panel-mono-tag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 /* Status Telemetry Strip */
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 10px;
+  grid-template-columns: 0.88fr 0.88fr 1.44fr 0.8fr;
+  gap: 9px;
+  margin-bottom: 11px;
 }
 
 .stat-cell {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  padding: 7px 9px;
+  padding: 8px 10px;
 }
 
 .stat-label {
   display: block;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
 }
 
 .stat-value {
+  display: block;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: 1.22rem;
   font-weight: 800;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
+}
+
+.stat-sub {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ok-mint);
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
 .text-brass {
@@ -372,7 +426,7 @@ select {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  padding: 9px 11px;
+  padding: 10px 12px;
   margin-bottom: 10px;
 }
 
@@ -380,19 +434,31 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quota-need {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sparks-bright);
+}
+
+.quota-need.is-met {
+  color: var(--ok-mint);
 }
 
 .quota-numbers {
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: 1.18rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .progress-track {
   width: 100%;
-  height: 11px;
+  height: 12px;
   background: #0b0a09;
   border-radius: 99px;
   overflow: hidden;
@@ -410,27 +476,39 @@ select {
 .boss-plate {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 11px;
+  padding: 9px 11px;
   border-radius: var(--radius-sm);
-  background: #231b17;
-  border: 1px solid #59352b;
-  font-size: 0.8rem;
+  background: #241b17;
+  border: 1px solid #5c372d;
 }
 
 .boss-plate.is-active {
-  background: #2f1b17;
+  background: #331b16;
   border-color: var(--heat-coral);
 }
 
+.boss-title {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+}
+
+.boss-desc {
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 .boss-glyph {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: rgba(224, 83, 60, 0.2);
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: rgba(224, 83, 60, 0.22);
   color: var(--heat-bright);
   display: grid;
   place-items: center;
+  font-size: 1.05rem;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -440,47 +518,49 @@ select {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1.25fr;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 11px;
   text-align: center;
 }
 
 .odo-box {
-  padding: 6px 8px;
+  padding: 7px 9px;
   border-radius: var(--radius-sm);
   background: #1a1815;
   border: 1px solid #2f2b25;
 }
 
 .odo-box.sparks {
-  border-bottom: 2px solid var(--sparks-teal);
+  border-bottom: 3px solid var(--sparks-teal);
 }
 .odo-box.heat {
-  border-bottom: 2px solid var(--heat-coral);
+  border-bottom: 3px solid var(--heat-coral);
 }
 .odo-box.output {
-  border-bottom: 2px solid var(--bullion-brass);
+  border-bottom: 3px solid var(--bullion-brass);
 }
 
 .odo-title {
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
 }
 
 .odo-num {
   font-family: var(--font-mono);
-  font-size: 1.18rem;
+  font-size: 1.32rem;
   font-weight: 800;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 
 .odo-op {
   font-family: var(--font-mono);
+  font-size: 1rem;
   font-weight: 800;
   color: var(--ink-muted);
 }
@@ -489,57 +569,78 @@ select {
 .relic-slots {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
+  gap: 8px;
 }
 
 .relic-card {
   position: relative;
-  min-height: 76px;
+  min-height: 88px;
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  padding: 7px 6px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.79rem;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.relic-card:hover:not(.empty),
+.relic-card.is-inspected {
+  border-color: var(--bullion-brass);
+  background: #231e16;
 }
 
 .relic-card.empty {
   border-style: dashed;
   color: var(--ink-muted);
   justify-content: center;
+  cursor: default;
 }
 
 .relic-icon {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
 }
 
 .relic-name {
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.22;
   color: var(--ink-primary);
 }
 
 .relic-controls {
   display: flex;
   gap: 3px;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 .mini-btn {
-  padding: 2px 5px;
-  font-size: 0.66rem;
+  padding: 3px 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
   background: var(--bg-panel-elevated);
   border: 1px solid var(--border-iron);
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
 }
 
 .mini-btn:hover {
-  background: #3b352e;
+  background: #3d362e;
+}
+
+.relic-detail-bar {
+  margin-top: 9px;
+  padding: 8px 11px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.44;
+  color: var(--ink-secondary);
 }
 
 /* Orb Hopper Queue */
@@ -553,68 +654,85 @@ select {
 .orb-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 7px;
+  padding: 6px 11px;
   border-radius: 99px;
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
-  font-size: 0.78rem;
+  font-size: 0.83rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.orb-pill:hover {
+  border-color: var(--sparks-teal);
 }
 
 .orb-pill.active-next {
   border-color: var(--bullion-brass);
-  background: #292216;
+  background: #2b2316;
 }
 
 .orb-dot {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 /* Workshop / Shop View */
 .payout-summary {
-  background: #1b221c;
-  border: 1px solid #35543c;
+  background: #1b241d;
+  border: 1px solid #3c6044;
   border-radius: var(--radius-sm);
-  padding: 9px 11px;
+  padding: 10px 12px;
   margin-bottom: 12px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.44;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
 }
 
+.swap-relic-banner {
+  background: #2c2216;
+  border: 1px solid var(--bullion-bright);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
 .shop-section-label {
-  font-size: 0.73rem;
+  font-size: 0.82rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.03em;
   color: var(--bullion-bright);
-  margin: 10px 0 6px;
+  margin: 12px 0 7px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .shop-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 9px;
 }
 
 .shop-item {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  padding: 9px 10px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .shop-item.selected {
@@ -628,28 +746,32 @@ select {
 
 .item-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
 }
 
 .item-name {
   font-weight: 800;
-  font-size: 0.83rem;
+  font-size: 0.9rem;
+  line-height: 1.3;
 }
 
 .rarity-tag {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
-  padding: 2px 5px;
-  border-radius: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: #27231e;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rarity-common {
-  color: #cbd5e0;
+  color: #dbe3ed;
 }
 .rarity-uncommon {
   color: var(--sparks-bright);
@@ -662,16 +784,56 @@ select {
 }
 
 .item-desc {
-  font-size: 0.74rem;
-  line-height: 1.32;
+  font-size: 0.82rem;
+  line-height: 1.44;
   color: var(--ink-secondary);
 }
 
-/* Overlays & Modals (Title Screen, Codex, Settings, End Screen) */
+.item-detail {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* Loadout Summary & Action Row */
+.loadout-summary-bar {
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loadout-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.amp-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ok-mint);
+  background: rgba(116, 223, 160, 0.14);
+  border: 1px solid rgba(116, 223, 160, 0.45);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-right: 4px;
+}
+
+/* Overlays & Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(10, 9, 8, 0.84);
+  background: rgba(10, 9, 8, 0.86);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -687,14 +849,18 @@ select {
 
 .modal-card {
   width: 100%;
-  max-width: 780px;
-  max-height: 90vh;
+  max-width: 820px;
+  max-height: 92vh;
   overflow-y: auto;
   background: var(--bg-panel);
   border: 2px solid var(--border-iron);
   border-radius: var(--radius-lg);
   padding: 22px 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 var(--border-highlight);
+}
+
+.modal-card-wide {
+  max-width: 920px;
 }
 
 .hero-header {
@@ -705,16 +871,16 @@ select {
 
 .hero-title {
   margin: 0 0 6px;
-  font-size: 2rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .hero-lead {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: 0.94rem;
-  line-height: 1.45;
+  font-size: 0.96rem;
+  line-height: 1.5;
 }
 
 .selector-grid {
@@ -729,7 +895,7 @@ select {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-md);
-  padding: 11px 12px;
+  padding: 12px 13px;
   cursor: pointer;
   transition: border-color 0.12s ease, background-color 0.12s ease;
 }
@@ -745,21 +911,21 @@ select {
 
 .choice-title {
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   margin-bottom: 3px;
 }
 
 .choice-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: var(--bullion-brass);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .choice-desc {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
-  line-height: 1.35;
+  line-height: 1.44;
 }
 
 .mode-row {
@@ -772,31 +938,44 @@ select {
   border-top: 1px solid var(--border-iron);
 }
 
+.profile-stats-bar {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-iron);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
 .seed-input {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
   padding: 7px 10px;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  width: 145px;
+  font-size: 0.85rem;
+  width: 155px;
   text-transform: uppercase;
 }
 
-/* Codex Tabs & Grid */
+/* Codex & Loadout Tabs & Grid */
 .tab-strip {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
   margin-bottom: 12px;
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--border-iron);
 }
 
 .codex-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
 }
 
 /* Receipt Box */
@@ -804,10 +983,10 @@ select {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  padding: 12px;
+  padding: 13px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.86rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   color: var(--bullion-bright);
   user-select: all;
@@ -817,7 +996,7 @@ select {
 .settings-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .setting-row {
@@ -825,24 +1004,24 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 10px;
+  padding: 9px 12px;
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-sm);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
 }
 
 /* Achievement Toast Stack */
 .toast-container {
   position: fixed;
-  top: 58px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  z-index: 90;
+  z-index: 95;
   pointer-events: none;
 }
 
@@ -850,9 +1029,10 @@ select {
   background: #272117;
   border: 1px solid var(--bullion-brass);
   border-radius: var(--radius-md);
-  padding: 9px 16px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
-  font-size: 0.82rem;
+  padding: 10px 18px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+  font-size: 0.88rem;
+  font-weight: 600;
   white-space: nowrap;
   animation: toastIn 0.22s ease-out;
 }
@@ -882,13 +1062,13 @@ select {
 .lang-switch-group .btn {
   box-shadow: none;
   border-color: transparent;
-  padding: 4px 9px;
+  padding: 4px 10px;
 }
 
 .guide-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px;
   margin-top: 8px;
 }
 
@@ -896,14 +1076,14 @@ select {
   background: var(--bg-recessed);
   border: 1px solid var(--border-iron);
   border-radius: var(--radius-md);
-  padding: 12px 13px;
+  padding: 13px 15px;
 }
 
 .guide-card-title {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.88rem;
+  font-size: 0.94rem;
   font-weight: 800;
   color: var(--bullion-bright);
   margin: 0 0 8px;
@@ -911,18 +1091,18 @@ select {
 
 .guide-list {
   margin: 0;
-  padding-left: 17px;
+  padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.8rem;
-  line-height: 1.42;
+  gap: 7px;
+  font-size: 0.85rem;
+  line-height: 1.48;
   color: var(--ink-secondary);
 }
 
 .guide-list code {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   padding: 1px 5px;
   border-radius: 4px;
   background: #23201b;
@@ -943,27 +1123,27 @@ select {
 
 .tutorial-badge {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--bullion-bright);
   background: rgba(229, 169, 60, 0.14);
   border: 1px solid rgba(229, 169, 60, 0.4);
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 99px;
 }
 
 .tutorial-title {
-  font-size: 0.94rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: var(--ink-primary);
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
 .tutorial-body {
   margin: 0 0 10px;
-  font-size: 0.8rem;
-  line-height: 1.42;
+  font-size: 0.86rem;
+  line-height: 1.48;
   color: var(--ink-secondary);
 }
 
@@ -993,10 +1173,10 @@ select {
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 940px) {
+@media (max-width: 980px) {
   .cabinet-layout {
     grid-template-columns: 1fr;
-    max-width: 580px;
+    max-width: 620px;
   }
 
   .machine-column {
@@ -1018,7 +1198,7 @@ select {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .topbar {
     padding: 8px 12px;
   }
@@ -1046,7 +1226,8 @@ select {
     </div>
     <nav class="topbar-actions" aria-label="Game controls">
       <button type="button" class="btn btn-sm" id="btn-open-title" data-i18n="navNewModes">New / Modes</button>
-      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide">? Guide</button>
+      <button type="button" class="btn btn-sm" id="btn-open-loadout" data-i18n="navLoadout" title="[M]">🛠 Loadout</button>
+      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide" title="[G]">? Guide</button>
       <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
       <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
       <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
@@ -1061,12 +1242,13 @@ select {
       <div class="install-banner" id="install-banner" hidden>
         <div>
           <strong class="text-brass" id="install-banner-title">INSTALLING GADGET</strong>
-          <div id="install-banner-sub" style="font-size: 0.75rem; color: var(--ink-secondary);">
+          <div id="install-banner-sub" class="install-banner-sub">
             Click any peg on the board to install, or use Smart-Place.
           </div>
         </div>
-        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+        <div style="display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap;">
           <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install" data-i18n="btnSmartPlace">Smart-Place</button>
+          <button type="button" class="btn btn-sm btn-coral" id="btn-salvage-selected" hidden>♻ Salvage</button>
           <button type="button" class="btn btn-sm" id="btn-cancel-install" data-i18n="btnCancel">Cancel</button>
         </div>
       </div>
@@ -1077,12 +1259,12 @@ select {
 
       <div class="peg-inspector" id="peg-inspector">
         <span id="inspector-text">Aim across the top rail &amp; click or press SPACE to drop. Hover any peg to inspect.</span>
-        <span id="inspector-coords" style="font-family: var(--font-mono); color: var(--ink-muted);">READY</span>
+        <span id="inspector-coords" class="inspector-badge">READY</span>
       </div>
 
       <div class="control-deck">
         <button type="button" class="btn btn-primary btn-lg" id="btn-drop-orb">
-          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span style="font-family: var(--font-mono); font-size: 0.72rem;">[SPACE]</span></span>
+          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span class="key-hint">[SPACE]</span></span>
         </button>
         <button type="button" class="btn btn-teal" id="btn-mag-pulse" disabled>
           <span><span data-i18n="btnPulse">⚡ PULSE</span> (<span id="hud-pulse-count">2</span>)</span>
@@ -1124,6 +1306,7 @@ select {
           <div class="stat-cell">
             <span class="stat-label" data-i18n="statBullion">Bullion</span>
             <span class="stat-value text-brass" id="hud-cash">$6</span>
+            <span class="stat-sub" id="hud-interest-sub">Interest +$1</span>
           </div>
           <div class="stat-cell">
             <span class="stat-label" data-i18n="statCombo">Combo</span>
@@ -1134,6 +1317,9 @@ select {
         <div class="quota-box">
           <div class="quota-row">
             <span class="stat-label" id="hud-round-label">ROUND QUOTA</span>
+            <span class="quota-need" id="hud-quota-need">Need 850</span>
+          </div>
+          <div class="quota-row" style="margin-bottom: 6px;">
             <span class="quota-numbers">
               <span id="hud-round-output" class="text-brass">0</span>
               <span style="color: var(--ink-muted);"> / </span>
@@ -1148,8 +1334,8 @@ select {
         <div class="boss-plate" id="hud-boss-plate">
           <div class="boss-glyph" id="hud-boss-glyph">⊘</div>
           <div>
-            <div style="font-weight: 800;" id="hud-boss-title">Sector 1 Boss Forecast: The Rust Dampener</div>
-            <div style="color: var(--ink-secondary); font-size: 0.74rem;" id="hud-boss-desc">
+            <div class="boss-title" id="hud-boss-title">Sector 1 Boss Forecast: The Rust Dampener</div>
+            <div class="boss-desc" id="hud-boss-desc">
               Prepare your board before Round 3!
             </div>
           </div>
@@ -1160,9 +1346,7 @@ select {
       <section class="panel" id="panel-odometer">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="odometerTitle">Kinetic Output Computer</h2>
-          <span id="hud-gate-badge" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted);">
-            READY
-          </span>
+          <span id="hud-gate-badge" class="panel-mono-tag">READY</span>
         </div>
         <div class="odometer">
           <div class="odo-box sparks">
@@ -1186,9 +1370,12 @@ select {
       <section class="panel" id="panel-relics">
         <div class="panel-header">
           <h2 class="panel-title"><span data-i18n="relicsTitle">Relic Modules</span> (<span id="hud-relic-count">0</span>/5)</h2>
-          <span style="font-size: 0.72rem; color: var(--ink-muted);" data-i18n="relicsHint">Hover for details • ←/→ reorder</span>
+          <button type="button" class="btn btn-sm" id="btn-relics-manage" data-i18n="btnManageShort">🛠 Manage</button>
         </div>
         <div class="relic-slots" id="relic-slots-container"></div>
+        <div class="relic-detail-bar" id="relic-detail-bar" data-i18n="relicDetailDefault">
+          Tap or hover any equipped Relic to read its full effect.
+        </div>
       </section>
 
       <!-- Upcoming Orb Hopper Strip (shown during Playing phase) -->
@@ -1202,15 +1389,25 @@ select {
 
       <!-- Foundry Workshop Shop (shown when Round Cleared!) -->
       <section class="panel" id="panel-workshop" hidden>
-        <div class="panel-header">
+        <div class="panel-header" style="flex-wrap: wrap;">
           <h2 class="panel-title text-brass" data-i18n="workshopTitle">⚙ Foundry Workshop</h2>
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" id="btn-workshop-manage" data-i18n="btnManageShort">🛠 Manage</button>
             <button type="button" class="btn btn-sm" id="btn-reroll-shop">↻ Reroll ($2)</button>
             <button type="button" class="btn btn-sm btn-primary" id="btn-next-round" data-i18n="btnNextRound">NEXT ROUND ▶</button>
           </div>
         </div>
 
         <div class="payout-summary" id="workshop-payout-box"></div>
+
+        <!-- Inline Quick-Swap Relic Box when 5/5 Relic slots are full -->
+        <div class="swap-relic-banner" id="workshop-swap-box" hidden>
+          <div class="panel-header" style="margin-bottom: 8px;">
+            <strong class="text-brass" id="workshop-swap-title"></strong>
+            <button type="button" class="btn btn-sm" id="btn-cancel-relic-swap" data-i18n="btnCancel">Cancel</button>
+          </div>
+          <div class="shop-cards-grid" id="workshop-swap-grid"></div>
+        </div>
 
         <div id="workshop-blueprint-section">
           <div class="shop-section-label">
@@ -1290,7 +1487,7 @@ select {
 
       <div class="mode-row">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
+          <label for="input-custom-seed" style="font-size: 0.85rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
           <input
             id="input-custom-seed"
             class="seed-input"
@@ -1309,8 +1506,25 @@ select {
 
       <div
         id="profile-stats-bar"
-        style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-iron); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--ink-muted); font-family: var(--font-mono);"
+        class="profile-stats-bar"
       ></div>
+    </div>
+  </div>
+
+  <!-- Active Loadout & Board Manager Modal -->
+  <div class="modal-backdrop" id="modal-loadout" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="loadout-heading">
+      <div class="panel-header">
+        <h2 class="panel-title" id="loadout-heading" style="font-size: 1.05rem;" data-i18n="loadoutTitle">🛠 Active Loadout &amp; Board Manager</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-loadout" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="tab-strip" id="loadout-tabs">
+        <button type="button" class="btn btn-sm btn-primary" data-loadout-tab="pegs">Board Pegs</button>
+        <button type="button" class="btn btn-sm" data-loadout-tab="relics">Equipped Relics</button>
+        <button type="button" class="btn btn-sm" data-loadout-tab="orbs">Orb Hopper</button>
+      </div>
+      <div class="loadout-summary-bar" id="loadout-summary-bar"></div>
+      <div class="codex-grid" id="loadout-content-grid"></div>
     </div>
   </div>
 
@@ -1319,8 +1533,8 @@ select {
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" id="guide-heading" style="font-size: 1rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
-          <p style="margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-secondary);" data-i18n="guideLead">
+          <h2 class="panel-title" id="guide-heading" style="font-size: 1.05rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
+          <p style="margin: 4px 0 0; font-size: 0.86rem; color: var(--ink-secondary);" data-i18n="guideLead">
             Learn the core loop, scoring math, active skills, and synergy tricks in 60 seconds.
           </p>
         </div>
@@ -1337,10 +1551,10 @@ select {
   <div class="modal-backdrop" id="modal-magazine" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mag-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
+        <h2 class="panel-title" id="mag-heading" style="font-size: 1.05rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
         <button type="button" class="btn btn-sm" id="btn-close-magazine" data-i18n="btnClose">Close ✕</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
+      <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
         Orbs are drawn in shuffled cycles from your Hopper. You can scrap unwanted orbs for <strong>$2 Bullion</strong> (minimum 3 orbs).
       </p>
       <div class="codex-grid" id="magazine-cards-grid"></div>
@@ -1349,9 +1563,9 @@ select {
 
   <!-- Codex & Achievements Modal -->
   <div class="modal-backdrop" id="modal-codex" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
+        <h2 class="panel-title" id="codex-heading" style="font-size: 1.05rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
         <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
@@ -1367,9 +1581,9 @@ select {
 
   <!-- Settings & Accessibility Modal -->
   <div class="modal-backdrop" id="modal-settings" hidden>
-    <div class="modal-card" style="max-width: 480px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+    <div class="modal-card" style="max-width: 520px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
+        <h2 class="panel-title" id="settings-heading" style="font-size: 1.05rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
         <button type="button" class="btn btn-sm" id="btn-close-settings" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="settings-list">
@@ -1378,6 +1592,14 @@ select {
           <select id="setting-lang" class="seed-input" style="width: auto; text-transform: none;">
             <option value="en">English</option>
             <option value="vi">Tiếng Việt</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="settingFontScale">UI Font Size</span>
+          <select id="setting-font-scale" class="seed-input" style="width: auto; text-transform: none;">
+            <option value="1" data-i18n="fontScaleNormal">Standard (100%)</option>
+            <option value="1.08" data-i18n="fontScaleLarge">Large (108%)</option>
+            <option value="1.16" data-i18n="fontScaleXL">Extra Large (116%)</option>
           </select>
         </label>
         <label class="setting-row">
@@ -1409,7 +1631,7 @@ select {
 
   <!-- Victory / Game Over Receipt Modal -->
   <div class="modal-backdrop" id="modal-endgame" hidden>
-    <div class="modal-card" style="max-width: 540px;" role="dialog" aria-modal="true" aria-labelledby="endgame-heading">
+    <div class="modal-card" style="max-width: 560px;" role="dialog" aria-modal="true" aria-labelledby="endgame-heading">
       <div class="hero-header">
         <h2 class="hero-title" id="endgame-heading">SHIFT COMPLETE</h2>
         <p class="hero-lead" id="endgame-subtitle"></p>
@@ -1562,6 +1784,7 @@ function createDefaultProfile() {
     tutorialCompleted: false,
     settings: {
       lang: defaultLang,
+      fontScale: 1.0,
       sfxVolume: 0.75,
       musicVolume: 0.45,
       muted: false,
@@ -2712,7 +2935,53 @@ const UI_STRINGS = {
     rarityCommon: 'common',
     rarityUncommon: 'uncommon',
     rarityRare: 'rare',
-    rarityLegendary: 'legendary'
+    rarityLegendary: 'legendary',
+
+    navLoadout: '🛠 Loadout',
+    btnManageShort: '🛠 Manage',
+    settingFontScale: 'UI Font Size',
+    fontScaleNormal: 'Standard (100%)',
+    fontScaleLarge: 'Large (108%)',
+    fontScaleXL: 'Extra Large (116%)',
+
+    interestSub: 'Interest +${amount} (max ${cap})',
+    quotaRemaining: 'Need {amount}',
+    quotaMet: '✓ QUOTA MET!',
+
+    relicDetailDefault: 'Tap or hover any equipped Relic to read its full effect.',
+    loadoutTitle: '🛠 Active Loadout & Board Manager',
+    loadoutTabPegs: 'Board Pegs ({count})',
+    loadoutTabRelics: 'Equipped Relics ({count}/5)',
+    loadoutTabOrbs: 'Orb Hopper ({count})',
+    loadoutSummaryPegs: 'Gadgets: {gadgets} • Iron Pins: {iron} • Boosted by Amp: {amped}',
+    loadoutSummaryRelics: 'Relics Equipped: {count}/5 • Next Interest: +${interest}',
+    loadoutSummaryOrbs: 'Hopper Size: {count} orbs • Equal chance per cycle',
+    loadoutNoGadgets: 'No upgraded Gadget Pegs yet. Clear a round to draft free Blueprints!',
+    loadoutNoRelics: 'No Relics equipped yet. Buy Relic Modules in the Foundry Workshop.',
+    loadoutBoardLocked: 'Board rearranging is unlocked in the Workshop, Sandbox, or before your 1st Drop of a round.',
+    laneLeft: 'Left',
+    laneCenter: 'Center',
+    laneRight: 'Right',
+    tagAmped: '+{pct}% AMP',
+    btnMoveSwap: '⇄ Move / Swap',
+    btnSalvagePeg: '♻ Salvage +${refund}',
+    btnReplaceHere: '⚡ Replace Here',
+    btnSellRelicFull: '💰 Sell +${refund}',
+    orbChanceLabel: '{pct}% chance',
+
+    relocateBannerTitle: 'MOVING: {glyph} {name} (SLOT #{slot})',
+    relocateBannerSub: 'Click any other peg on the board to swap positions, or salvage it for Bullion.',
+    inspectorRelocate: 'Moving {name} — click another peg slot to swap positions!',
+    popupSwapped: 'SWAPPED!',
+    toastPegSwapped: '⇄ Swapped peg slots #{a} ↔ #{b}',
+    toastPegSalvaged: '♻ Salvaged {name} (+${refund} Bullion)',
+    toastBlueprintReminder: '★ You still have 1 FREE Blueprint! Click NEXT ROUND again to skip it.',
+
+    btnSwapRelic: '⇄ Swap Relic (${cost})',
+    swapBoxTitle: '⇄ Replace an Equipped Relic with {name} (${cost}):',
+    swapNetPay: 'Pay ${amount}',
+    swapNetGain: 'Get +${amount}',
+    toastRelicSwapped: '⇄ Replaced {oldName} with {newName}!'
   },
 
   vi: {
@@ -2901,7 +3170,53 @@ const UI_STRINGS = {
     rarityCommon: 'thường',
     rarityUncommon: 'khá',
     rarityRare: 'hiếm',
-    rarityLegendary: 'huyền thoại'
+    rarityLegendary: 'huyền thoại',
+
+    navLoadout: '🛠 Trang bị',
+    btnManageShort: '🛠 Quản lý',
+    settingFontScale: 'Cỡ chữ giao diện',
+    fontScaleNormal: 'Chuẩn (100%)',
+    fontScaleLarge: 'Lớn (108%)',
+    fontScaleXL: 'Rất lớn (116%)',
+
+    interestSub: 'Lãi +${amount} (tối đa ${cap})',
+    quotaRemaining: 'Còn thiếu {amount}',
+    quotaMet: '✓ ĐỦ ĐỊNH MỨC!',
+
+    relicDetailDefault: 'Chạm hoặc rê chuột vào Cổ vật bất kỳ để đọc đầy đủ hiệu ứng.',
+    loadoutTitle: '🛠 Quản lý Chốt, Cổ vật & Băng đạn',
+    loadoutTabPegs: 'Chốt trên bàn ({count})',
+    loadoutTabRelics: 'Cổ vật đang dùng ({count}/5)',
+    loadoutTabOrbs: 'Băng đạn bóng ({count})',
+    loadoutSummaryPegs: 'Chốt công nghệ: {gadgets} • Chốt sắt: {iron} • Đang được khuếch đại: {amped}',
+    loadoutSummaryRelics: 'Cổ vật đang gắn: {count}/5 • Lãi dự kiến: +${interest}',
+    loadoutSummaryOrbs: 'Số bóng trong băng đạn: {count} • Xác suất rút đều mỗi vòng',
+    loadoutNoGadgets: 'Chưa có Chốt Công nghệ nào. Hãy vượt vòng để nhận Bản thiết kế miễn phí!',
+    loadoutNoRelics: 'Chưa gắn Cổ vật nào. Hãy mua thêm tại Xưởng Lò Đúc.',
+    loadoutBoardLocked: 'Chỉ đổi vị trí chốt được khi ở Xưởng, Sandbox hoặc trước lượt thả đầu tiên của vòng.',
+    laneLeft: 'Cánh trái',
+    laneCenter: 'Giữa bàn',
+    laneRight: 'Cánh phải',
+    tagAmped: '+{pct}% KĐ',
+    btnMoveSwap: '⇄ Đổi chỗ',
+    btnSalvagePeg: '♻ Tháo +${refund}',
+    btnReplaceHere: '⚡ Thay vào ô này',
+    btnSellRelicFull: '💰 Bán +${refund}',
+    orbChanceLabel: 'Tỷ lệ {pct}%',
+
+    relocateBannerTitle: 'ĐANG DI CHUYỂN: {glyph} {name} (Ô #{slot})',
+    relocateBannerSub: 'Nhấn vào bất kỳ chốt nào khác trên bàn để hoán đổi vị trí, hoặc tháo lấy Vàng thỏi.',
+    inspectorRelocate: 'Đang di chuyển {name} — hãy nhấn vào một chốt khác để hoán đổi vị trí!',
+    popupSwapped: 'ĐÃ ĐỔI CHỖ!',
+    toastPegSwapped: '⇄ Đã đổi chỗ ô #{a} ↔ #{b}',
+    toastPegSalvaged: '♻ Đã tháo {name} (+${refund} Vàng thỏi)',
+    toastBlueprintReminder: '★ Bạn vẫn còn 1 Bản thiết kế MIỄN PHÍ! Bấm VÒNG TIẾP lần nữa để bỏ qua.',
+
+    btnSwapRelic: '⇄ Thay Cổ vật (${cost})',
+    swapBoxTitle: '⇄ Chọn Cổ vật cần thay thế bằng {name} (${cost}):',
+    swapNetPay: 'Bù thêm ${amount}',
+    swapNetGain: 'Nhận lại +${amount}',
+    toastRelicSwapped: '⇄ Đã thay {oldName} bằng {newName}!'
   }
 };
 const VI_CATALOG_TRANSLATIONS = {
@@ -5064,6 +5379,95 @@ function moveRelicSlot(run, fromIndex, toIndex) {
   run.relics.splice(toIndex, 0, item);
   return true;
 }
+function getPegSalvageValue(pegTypeId) {
+  if (!pegTypeId || pegTypeId === 'iron_pin') return 0;
+  const def = PEG_TYPES[pegTypeId];
+  return Math.max(1, Math.floor((def?.cost || 4) / 2));
+}
+function canModifyBoardLayout(run) {
+  return Boolean(
+    run &&
+      (run.mode === 'sandbox' ||
+        run.phase === 'shop' ||
+        (run.phase === 'playing' && run.dropsUsedThisRound === 0))
+  );
+}
+function swapBoardPegs(run, idxA, idxB) {
+  if (!canModifyBoardLayout(run)) return false;
+  if (
+    idxA < 0 ||
+    idxA >= run.pegs.length ||
+    idxB < 0 ||
+    idxB >= run.pegs.length ||
+    idxA === idxB
+  ) {
+    return false;
+  }
+  const pegA = run.pegs[idxA];
+  const pegB = run.pegs[idxB];
+  const tmpType = pegA.type;
+  const tmpBonus = pegA.bonusSparks || 0;
+  pegA.type = pegB.type;
+  pegA.bonusSparks = pegB.bonusSparks || 0;
+  pegB.type = tmpType;
+  pegB.bonusSparks = tmpBonus;
+  return true;
+}
+function salvageBoardPeg(run, pegSlotIndex) {
+  if (!run || (run.phase !== 'shop' && run.phase !== 'playing')) {
+    return { ok: false, reason: 'Invalid phase' };
+  }
+  if (pegSlotIndex < 0 || pegSlotIndex >= run.pegs.length) {
+    return { ok: false, reason: 'Invalid slot' };
+  }
+  const peg = run.pegs[pegSlotIndex];
+  if (!peg || peg.type === 'iron_pin') {
+    return { ok: false, reason: 'Cannot salvage Iron Pin' };
+  }
+  const removedType = peg.type;
+  const refund = getPegSalvageValue(removedType);
+  peg.type = 'iron_pin';
+  peg.bonusSparks = 0;
+  run.cash += refund;
+  if (run.mode === 'sandbox') {
+    run.cash = Math.max(run.cash, 999);
+  }
+  return { ok: true, refund, removedType };
+}
+function replaceRelicFromShop(run, offerIndex, replaceSlotIndex, profile = null) {
+  if (run.phase !== 'shop' || !run.shop) return { ok: false, reason: 'Not in shop' };
+  const offer = run.shop.relicOffers[offerIndex];
+  if (!offer || offer.sold) return { ok: false, reason: 'Unavailable' };
+  if (replaceSlotIndex < 0 || replaceSlotIndex >= run.relics.length) {
+    return { ok: false, reason: 'Invalid slot' };
+  }
+  if (run.relics.includes(offer.id)) return { ok: false, reason: 'Already equipped' };
+
+  const oldId = run.relics[replaceSlotIndex];
+  const oldDef = RELIC_MAP[oldId];
+  const refund = oldDef ? Math.max(2, Math.floor(oldDef.cost / 2)) : 2;
+  const cost = run.mode === 'sandbox' ? 0 : offer.cost;
+  const netCost = cost - refund;
+
+  if (run.cash < netCost) return { ok: false, reason: 'Insufficient Bullion' };
+
+  run.cash -= netCost;
+  if (run.mode === 'sandbox') {
+    run.cash = Math.max(run.cash, 999);
+  }
+  offer.sold = true;
+  run.relics[replaceSlotIndex] = offer.id;
+
+  if (profile && !profile.discoveredRelics.includes(offer.id)) {
+    profile.discoveredRelics.push(offer.id);
+  }
+  return { ok: true, refund, netCost, replacedId: oldId };
+}
+function computeCurrentInterest(run) {
+  if (!run) return 0;
+  const cap = run.relics.includes('compound_ledger') ? 10 : 5;
+  return Math.min(cap, Math.floor(run.cash / 5));
+}
 function buyOrbFromShop(run, profile = null) {
   if (run.phase !== 'shop' || !run.shop || !run.shop.orbOffer) return false;
   const offer = run.shop.orbOffer;
@@ -5703,6 +6107,7 @@ class CanvasRenderer {
     currentOrbId,
     activeBossId,
     installPendingPegId = null,
+    relocatingPegIndex = -1,
     settings = {}
   }) {
     const ctx = this.ctx;
@@ -5861,15 +6266,15 @@ class CanvasRenderer {
       ctx.strokeRect(gx + 2, GATE_TOP_Y + 4, gateWidth - 4, 62);
 
       ctx.fillStyle = '#f3ede2';
-      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '800 14.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`×${g.mult}`, gx + gateWidth / 2, GATE_TOP_Y + 29, gateWidth - 10);
+      ctx.fillText(`×${g.mult}`, gx + gateWidth / 2, GATE_TOP_Y + 29, gateWidth - 8);
 
-      ctx.fillStyle = g.bonusCash > 0 ? '#f6e05e' : '#b7afa2';
-      ctx.font = '600 10px system-ui, sans-serif';
+      ctx.fillStyle = g.bonusCash > 0 ? '#fbd274' : '#d4cdc2';
+      ctx.font = '700 11px "Be Vietnam Pro", system-ui, sans-serif';
       const localizedGate = localizeGateLabel(settings.lang || 'en', g.label);
       const subText = g.bonusCash > 0 ? `${localizedGate} +$${g.bonusCash}` : localizedGate;
-      ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 48, gateWidth - 10);
+      ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 49, gateWidth - 8);
       ctx.restore();
 
       if (gi > 0) {
@@ -5914,20 +6319,31 @@ class CanvasRenderer {
 
       ctx.save();
 
-      // Install mode reticle highlight
-      if (installPendingPegId) {
+      // Install or relocate mode reticle highlight
+      if (relocatingPegIndex === i) {
+        ctx.save();
+        ctx.strokeStyle = '#62e8cd';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (installPendingPegId || relocatingPegIndex >= 0) {
         const isHovered = this.hoveredPegIndex === i;
         ctx.strokeStyle = isHovered
-          ? '#f6e05e'
-          : p.type === 'iron_pin'
-            ? `rgba(229, 169, 60, ${0.42 + pulseAnim * 0.45})`
-            : 'rgba(243, 237, 226, 0.25)';
+          ? '#fbd274'
+          : relocatingPegIndex >= 0
+            ? `rgba(98, 232, 205, ${0.32 + pulseAnim * 0.4})`
+            : p.type === 'iron_pin'
+              ? `rgba(229, 169, 60, ${0.42 + pulseAnim * 0.45})`
+              : 'rgba(243, 237, 226, 0.3)';
         ctx.lineWidth = isHovered ? 2.8 : 1.6;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + (isHovered ? 7 : 5), 0, Math.PI * 2);
         ctx.stroke();
       } else if (predictedHitPeg === i) {
-        ctx.strokeStyle = '#f6e05e';
+        ctx.strokeStyle = '#fbd274';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
@@ -5936,10 +6352,10 @@ class CanvasRenderer {
 
       // Amplifier buff halo
       if (isAmped) {
-        ctx.strokeStyle = 'rgba(104, 211, 145, 0.65)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(116, 223, 160, 0.72)';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r + 2.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r + 3, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -5957,7 +6373,7 @@ class CanvasRenderer {
 
       // Crisp metallic rim
       ctx.strokeStyle = settings.highContrast ? '#ffffff' : def.accent;
-      ctx.lineWidth = p.type === 'iron_pin' ? 1.2 : 2.0;
+      ctx.lineWidth = p.type === 'iron_pin' ? 1.2 : 2.1;
       ctx.stroke();
 
       // Frozen cryo ice shell
@@ -5974,7 +6390,7 @@ class CanvasRenderer {
       // Center glyph on Gadget Pegs (or high-contrast mode)
       if (p.type !== 'iron_pin' || settings.highContrast) {
         ctx.fillStyle = '#12110f';
-        ctx.font = `800 ${p.type === 'iron_pin' ? 10 : 12}px system-ui, sans-serif`;
+        ctx.font = `800 ${p.type === 'iron_pin' ? 11 : 13.5}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(def.glyph, p.x, p.y + 0.5);
@@ -5983,9 +6399,12 @@ class CanvasRenderer {
       // Forge Anvil scaling badge
       if (p.type === 'forge_anvil' && p.bonusSparks > 0) {
         ctx.fillStyle = '#fefcbf';
-        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 10);
+        ctx.strokeStyle = 'rgba(12, 11, 9, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 11);
+        ctx.fillText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 11);
       }
 
       ctx.restore();
@@ -6053,11 +6472,12 @@ class CanvasRenderer {
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, pop.life * 1.3));
       ctx.font = pop.big
-        ? '800 13px "JetBrains Mono", ui-monospace, monospace'
-        : '700 11px "JetBrains Mono", ui-monospace, monospace';
+        ? '800 15px "JetBrains Mono", ui-monospace, monospace'
+        : '800 12.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(12, 11, 9, 0.82)';
-      ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+      ctx.strokeStyle = 'rgba(12, 11, 9, 0.92)';
+      ctx.lineWidth = 3.2;
+      ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();
@@ -6095,8 +6515,8 @@ class CanvasRenderer {
 /**
  * DROPWORKS Interactive Application & UI Controller
  * Coordinates input (mouse, touch, keyboard), 60fps animation loop, Workshop shop,
- * spatial peg installation, Sandbox lab, Codex, Bilingual EN/VI i18n, Player Guide,
- * 5-step interactive Tutorial Coach, audio, and local autosaving.
+ * Active Loadout & Board Manager, direct peg relocation/swap/salvage, Relic quick-swap,
+ * Bilingual EN/VI i18n, Player Guide, 5-step Tutorial Coach, audio, and local autosaving.
  */
 class AppController {
   constructor() {
@@ -6110,9 +6530,15 @@ class AppController {
     this.selectedTableId = 'standard_mill';
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
+    this.activeLoadoutTab = 'pegs';
 
     this.tutorialActive = false;
     this.tutorialStepIndex = 0;
+
+    this.relocatingPegIndex = -1;
+    this.pendingRelicSwapOfferIndex = -1;
+    this.inspectedRelicSlot = -1;
+    this.skipBlueprintConfirm = false;
 
     this.run = null;
     this.activeSim = null;
@@ -6125,6 +6551,7 @@ class AppController {
 
     this.bindElements();
     this.bindEvents();
+    this.applyFontScale();
     this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
@@ -6150,6 +6577,14 @@ class AppController {
     return t(this.getLang(), key, params);
   }
 
+  applyFontScale() {
+    const scale = Number(this.profile?.settings?.fontScale) || 1.0;
+    const clamped = clamp(scale, 0.92, 1.25);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.fontSize = `${(16.5 * clamped).toFixed(2)}px`;
+    }
+  }
+
   setLanguage(lang) {
     const normalized = lang === 'vi' ? 'vi' : 'en';
     this.profile.settings.lang = normalized;
@@ -6161,6 +6596,7 @@ class AppController {
     this.renderTitleScreen(!this.el.btnCloseTitle.hidden);
     if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
+    if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -6207,6 +6643,7 @@ class AppController {
       installTitle: $('install-banner-title'),
       installSub: $('install-banner-sub'),
       btnSmartInstall: $('btn-smart-install'),
+      btnSalvageSelected: $('btn-salvage-selected'),
       btnCancelInstall: $('btn-cancel-install'),
       inspectorText: $('inspector-text'),
       inspectorCoords: $('inspector-coords'),
@@ -6226,8 +6663,10 @@ class AppController {
       sector: $('hud-sector'),
       drops: $('hud-drops'),
       cash: $('hud-cash'),
+      interestSub: $('hud-interest-sub'),
       combo: $('hud-combo'),
       roundLabel: $('hud-round-label'),
+      quotaNeed: $('hud-quota-need'),
       roundOutput: $('hud-round-output'),
       targetQuota: $('hud-target-quota'),
       quotaBar: $('hud-quota-bar'),
@@ -6241,10 +6680,14 @@ class AppController {
       odoOutput: $('odo-output'),
       relicCount: $('hud-relic-count'),
       relicSlots: $('relic-slots-container'),
+      relicDetailBar: $('relic-detail-bar'),
       panelHopper: $('panel-hopper'),
       orbQueue: $('orb-queue-container'),
       panelWorkshop: $('panel-workshop'),
       payoutBox: $('workshop-payout-box'),
+      swapBox: $('workshop-swap-box'),
+      swapTitle: $('workshop-swap-title'),
+      swapGrid: $('workshop-swap-grid'),
       blueprintStatus: $('blueprint-status-tag'),
       blueprintsGrid: $('workshop-blueprints-grid'),
       pegsGrid: $('workshop-pegs-grid'),
@@ -6264,6 +6707,10 @@ class AppController {
       stakesGrid: $('title-stakes-grid'),
       seedInput: $('input-custom-seed'),
       profileStatsBar: $('profile-stats-bar'),
+      modalLoadout: $('modal-loadout'),
+      loadoutTabs: $('loadout-tabs'),
+      loadoutSummary: $('loadout-summary-bar'),
+      loadoutGrid: $('loadout-content-grid'),
       modalGuide: $('modal-guide'),
       guideGrid: $('guide-sections-grid'),
       modalMagazine: $('modal-magazine'),
@@ -6273,6 +6720,7 @@ class AppController {
       codexGrid: $('codex-content-grid'),
       modalSettings: $('modal-settings'),
       settingLang: $('setting-lang'),
+      settingFontScale: $('setting-font-scale'),
       settingSfx: $('setting-sfx'),
       settingMusic: $('setting-music'),
       settingShake: $('setting-shake'),
@@ -6290,7 +6738,7 @@ class AppController {
   bindEvents() {
     window.addEventListener('resize', () => this.renderer.resize());
 
-    // Canvas pointer aiming, hovering, firing, and Workshop peg installation
+    // Canvas pointer aiming, hovering, firing, Workshop peg installation, and direct relocation/swapping
     const toBoardCoords = (clientX, clientY) => {
       const rect = this.canvas.getBoundingClientRect();
       const x = ((clientX - rect.left) / rect.width) * BOARD_WIDTH;
@@ -6314,7 +6762,7 @@ class AppController {
         return;
       }
 
-      // Check pending peg installation first!
+      // 1. Check pending peg installation from Workshop or Sandbox brush
       const pending = this.getPendingInstall();
       if (pending) {
         const idx = this.findNearestPegIndex(pt.x, pt.y, 34);
@@ -6324,7 +6772,32 @@ class AppController {
         return;
       }
 
-      // Otherwise fire orb if in playing phase & not mid-drop, or fire MAG-PULSE if mid-drop on touch!
+      // 2. Check active board relocation / swap
+      if (this.relocatingPegIndex >= 0) {
+        const idx = this.findNearestPegIndex(pt.x, pt.y, 34);
+        if (idx >= 0 && idx !== this.relocatingPegIndex) {
+          this.completePegSwap(this.relocatingPegIndex, idx);
+        } else if (idx === this.relocatingPegIndex) {
+          this.cancelPendingInstall();
+        }
+        return;
+      }
+
+      // 3. Direct click-to-relocate Gadget Peg when board layout is editable
+      if (this.run && !this.activeSim && canModifyBoardLayout(this.run)) {
+        const idx = this.findNearestPegIndex(pt.x, pt.y, 26);
+        if (idx >= 0 && this.run.pegs[idx].type !== 'iron_pin' && this.run.phase === 'shop') {
+          this.startRelocatingPeg(idx);
+          return;
+        }
+        // Before drop 1 of a round, clicking a peg while holding Shift selects it for swapping
+        if (idx >= 0 && this.run.pegs[idx].type !== 'iron_pin' && e.shiftKey) {
+          this.startRelocatingPeg(idx);
+          return;
+        }
+      }
+
+      // 4. Otherwise fire orb if in playing phase, or fire MAG-PULSE if mid-drop on touch
       if (this.activeSim) {
         if (e.pointerType === 'touch') {
           this.handleMagPulse(pt.x, pt.y);
@@ -6336,7 +6809,7 @@ class AppController {
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    // Keyboard controls
+    // Keyboard controls & QoL shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
       this.keysDown.add(e.code);
@@ -6359,12 +6832,51 @@ class AppController {
         if (!this.activeSim && !this.isAnyModalOpen()) {
           this.handleCycleOrb();
         }
+      } else if (e.code === 'KeyM') {
+        if (this.el.modalTitle.hidden) {
+          this.sound.playClick();
+          if (!this.el.modalLoadout.hidden) {
+            this.el.modalLoadout.hidden = true;
+          } else {
+            this.openLoadoutModal('pegs');
+          }
+        }
+      } else if (e.code === 'KeyG') {
+        if (this.el.modalTitle.hidden) {
+          this.sound.playClick();
+          if (!this.el.modalGuide.hidden) {
+            this.el.modalGuide.hidden = true;
+          } else {
+            this.renderGuideModal();
+            this.el.modalGuide.hidden = false;
+          }
+        }
+      } else if (
+        this.run &&
+        this.run.phase === 'shop' &&
+        this.run.shop &&
+        !this.run.shop.blueprintClaimed &&
+        !this.isAnyModalOpen() &&
+        (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3')
+      ) {
+        const bpIdx = Number(e.code.replace('Digit', '')) - 1;
+        const pegId = this.run.shop.freeBlueprints[bpIdx];
+        if (pegId) {
+          this.relocatingPegIndex = -1;
+          this.run.shop.pendingPegInstall = { source: 'blueprint', offerIndex: bpIdx, pegTypeId: pegId };
+          this.sound.playClick();
+          this.syncInstallBanner();
+          this.renderWorkshopPanel();
+        }
       } else if (e.code === 'Escape') {
         this.cancelPendingInstall();
+        this.pendingRelicSwapOfferIndex = -1;
+        this.el.modalLoadout.hidden = true;
         this.el.modalGuide.hidden = true;
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
     });
 
@@ -6378,12 +6890,16 @@ class AppController {
     this.el.btnCycle.addEventListener('click', () => this.handleCycleOrb());
     this.el.btnSpeed.addEventListener('click', () => this.cycleSimSpeed());
 
-    // Install banner actions
+    // Install & relocate banner actions
     this.el.btnSmartInstall.addEventListener('click', () => {
       const pending = this.getPendingInstall();
       if (!pending) return;
       const bestSlot = this.findSmartPegSlot(pending.pegTypeId);
       this.completePegInstall(bestSlot);
+    });
+    this.el.btnSalvageSelected.addEventListener('click', () => {
+      if (this.relocatingPegIndex < 0) return;
+      this.handleSalvagePeg(this.relocatingPegIndex);
     });
     this.el.btnCancelInstall.addEventListener('click', () => this.cancelPendingInstall());
 
@@ -6401,6 +6917,12 @@ class AppController {
     this.el.settingLang.addEventListener('change', (e) => {
       this.sound.playClick();
       this.setLanguage(e.target.value);
+    });
+    this.el.settingFontScale.addEventListener('change', (e) => {
+      this.profile.settings.fontScale = Number(e.target.value) || 1.0;
+      this.applyFontScale();
+      saveProfile(this.profile);
+      this.sound.playClick();
     });
 
     // Tutorial Coach buttons
@@ -6420,6 +6942,37 @@ class AppController {
     this.el.btnTutorialSkip.addEventListener('click', () => {
       this.sound.playClick();
       this.finishTutorial(false);
+    });
+
+    // Loadout Manager buttons & tabs
+    document.getElementById('btn-open-loadout').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('pegs');
+    });
+    document.getElementById('btn-relics-manage').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('relics');
+    });
+    document.getElementById('btn-workshop-manage').addEventListener('click', () => {
+      this.sound.playClick();
+      this.openLoadoutModal('pegs');
+    });
+    document.getElementById('btn-close-loadout').addEventListener('click', () => {
+      this.el.modalLoadout.hidden = true;
+    });
+    this.el.loadoutTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-loadout-tab]');
+      if (!btn) return;
+      this.sound.playClick();
+      this.activeLoadoutTab = btn.dataset.loadoutTab;
+      this.renderLoadoutModal();
+    });
+
+    // Relic Quick-Swap cancel button
+    document.getElementById('btn-cancel-relic-swap').addEventListener('click', () => {
+      this.pendingRelicSwapOfferIndex = -1;
+      this.sound.playClick();
+      this.renderWorkshopPanel();
     });
 
     // Topbar modals
@@ -6538,6 +7091,9 @@ class AppController {
         this.sound.playClick();
         this.activeSim = null;
         this.run = saved;
+        this.relocatingPegIndex = -1;
+        this.pendingRelicSwapOfferIndex = -1;
+        this.skipBlueprintConfirm = false;
         this.el.modalTitle.hidden = true;
         this.syncAllUI();
       }
@@ -6546,13 +7102,37 @@ class AppController {
     // Workshop buttons
     this.el.btnReroll.addEventListener('click', () => {
       if (rerollWorkshopShop(this.run)) {
+        this.pendingRelicSwapOfferIndex = -1;
+        this.skipBlueprintConfirm = false;
         this.sound.playClick();
         this.persistActiveRun();
         this.syncAllUI();
       }
     });
     this.el.btnNextRound.addEventListener('click', () => {
+      // Unclaimed Free Blueprint guard so players never accidentally lose a free upgrade
+      if (
+        this.run &&
+        this.run.phase === 'shop' &&
+        this.run.shop &&
+        !this.run.shop.blueprintClaimed &&
+        !this.skipBlueprintConfirm
+      ) {
+        this.skipBlueprintConfirm = true;
+        this.sound.playClick();
+        this.showToast(this.tr('toastBlueprintReminder'));
+        const bpSection = document.getElementById('workshop-blueprint-section');
+        if (bpSection) {
+          bpSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          bpSection.classList.add('tutorial-highlight');
+          setTimeout(() => bpSection.classList.remove('tutorial-highlight'), 1800);
+        }
+        return;
+      }
+
       this.cancelPendingInstall();
+      this.pendingRelicSwapOfferIndex = -1;
+      this.skipBlueprintConfirm = false;
       if (this.tutorialActive && this.tutorialStepIndex === 4) {
         this.finishTutorial(true);
       }
@@ -6566,8 +7146,8 @@ class AppController {
     // Sandbox controls
     document.getElementById('btn-sandbox-arm-peg').addEventListener('click', () => {
       if (!this.run || this.run.mode !== 'sandbox') return;
-      const pegId = this.el.sandboxPegSelect.value;
-      this.sandboxPendingPegId = pegId;
+      this.relocatingPegIndex = -1;
+      this.sandboxPendingPegId = this.el.sandboxPegSelect.value;
       this.sound.playClick();
       this.syncInstallBanner();
     });
@@ -6594,6 +7174,7 @@ class AppController {
     document.getElementById('btn-sandbox-clear-board').addEventListener('click', () => {
       if (!this.run || this.run.mode !== 'sandbox') return;
       this.run.pegs = buildTablePegLayout(this.run.tableId);
+      this.relocatingPegIndex = -1;
       this.sound.playClick();
       this.syncAllUI();
     });
@@ -6623,6 +7204,58 @@ class AppController {
       this.renderTitleScreen(false);
       this.el.modalTitle.hidden = false;
     });
+  }
+
+  openLoadoutModal(tab = 'pegs') {
+    this.activeLoadoutTab = tab;
+    this.renderLoadoutModal();
+    this.el.modalLoadout.hidden = false;
+  }
+
+  startRelocatingPeg(pegSlotIndex) {
+    if (!this.run || !canModifyBoardLayout(this.run)) return;
+    if (pegSlotIndex < 0 || pegSlotIndex >= this.run.pegs.length) return;
+    if (this.run.shop) this.run.shop.pendingPegInstall = null;
+    this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = pegSlotIndex;
+    this.sound.playClick();
+    this.syncInstallBanner();
+  }
+
+  completePegSwap(idxA, idxB) {
+    if (!this.run) return;
+    if (swapBoardPegs(this.run, idxA, idxB)) {
+      const pA = this.run.pegs[idxA];
+      const pB = this.run.pegs[idxB];
+      this.sound.playInstall();
+      this.renderer.spawnParticles(pA.x, pA.y, '#62e8cd', 10, 140, this.profile.settings);
+      this.renderer.spawnParticles(pB.x, pB.y, '#62e8cd', 10, 140, this.profile.settings);
+      this.renderer.spawnPopup(pB.x, pB.y - 12, this.tr('popupSwapped'), 'sparks');
+      this.showToast(this.tr('toastPegSwapped', { a: idxA + 1, b: idxB + 1 }));
+      this.relocatingPegIndex = -1;
+      this.persistActiveRun();
+      this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    }
+  }
+
+  handleSalvagePeg(pegSlotIndex) {
+    if (!this.run || this.activeSim) return;
+    const oldType = this.run.pegs[pegSlotIndex]?.type;
+    const res = salvageBoardPeg(this.run, pegSlotIndex);
+    if (res.ok) {
+      const def = localizePeg(this.getLang(), PEG_TYPES[oldType] || PEG_TYPES.iron_pin);
+      const p = this.run.pegs[pegSlotIndex];
+      this.sound.playCoin();
+      this.renderer.spawnParticles(p.x, p.y, '#fbd274', 12, 145, this.profile.settings);
+      this.showToast(this.tr('toastPegSalvaged', { name: def.name, refund: res.refund }));
+      if (this.relocatingPegIndex === pegSlotIndex) {
+        this.relocatingPegIndex = -1;
+      }
+      this.persistActiveRun();
+      this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    }
   }
 
   getTutorialSteps() {
@@ -6713,6 +7346,7 @@ class AppController {
   isAnyModalOpen() {
     return (
       !this.el.modalTitle.hidden ||
+      !this.el.modalLoadout.hidden ||
       !this.el.modalGuide.hidden ||
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
@@ -6756,6 +7390,7 @@ class AppController {
     const s = this.profile.settings;
     const lang = this.getLang();
     if (this.el.settingLang) this.el.settingLang.value = lang;
+    if (this.el.settingFontScale) this.el.settingFontScale.value = String(s.fontScale || 1);
     this.el.settingSfx.value = Math.round((s.sfxVolume ?? 0.75) * 100);
     this.el.settingMusic.value = Math.round((s.musicVolume ?? 0.45) * 100);
     this.el.settingShake.checked = s.screenShake !== false;
@@ -6767,7 +7402,7 @@ class AppController {
   }
 
   cycleSimSpeed() {
-    const speeds = [1.0, 1.5, 2.0];
+    const speeds = [1.0, 1.5, 2.0, 3.0];
     const curr = this.profile.settings.simSpeed || 1.0;
     const next = speeds[(speeds.indexOf(curr) + 1) % speeds.length] || 1.0;
     this.profile.settings.simSpeed = next;
@@ -6781,6 +7416,10 @@ class AppController {
     this.sound.playInstall();
     this.activeSim = null;
     this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = -1;
+    this.pendingRelicSwapOfferIndex = -1;
+    this.inspectedRelicSlot = -1;
+    this.skipBlueprintConfirm = false;
 
     const customSeed = this.el.seedInput.value.trim();
     this.run = createNewRun({
@@ -6795,6 +7434,7 @@ class AppController {
     this.aimY = 300;
     this.el.modalTitle.hidden = true;
     this.el.modalGuide.hidden = true;
+    this.el.modalLoadout.hidden = true;
     this.el.modalEndgame.hidden = true;
 
     const autoStartTutorial =
@@ -6838,6 +7478,7 @@ class AppController {
 
   cancelPendingInstall() {
     this.sandboxPendingPegId = null;
+    this.relocatingPegIndex = -1;
     if (this.run && this.run.shop) {
       this.run.shop.pendingPegInstall = null;
     }
@@ -6901,6 +7542,9 @@ class AppController {
       this.profile
     );
     if (ok) {
+      if (pending.source === 'blueprint') {
+        this.skipBlueprintConfirm = false;
+      }
       const p = this.run.pegs[pegSlotIndex];
       const def = localizePeg(this.getLang(), PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
       this.sound.playInstall();
@@ -6917,6 +7561,7 @@ class AppController {
       saveProfile(this.profile);
       this.persistActiveRun();
       this.syncAllUI();
+      if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
       this.advanceTutorialOnEvent('peg_installed');
     }
   }
@@ -6938,6 +7583,11 @@ class AppController {
       const bonus = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
       this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} — ${def.summary}`;
       this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: nearIdx + 1 });
+    } else if (this.relocatingPegIndex >= 0 && this.run) {
+      const p = this.run.pegs[this.relocatingPegIndex];
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      this.el.inspectorText.textContent = this.tr('inspectorRelocate', { name: def.name });
+      this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: this.relocatingPegIndex + 1 });
     } else {
       const pending = this.getPendingInstall();
       if (pending) {
@@ -6958,9 +7608,11 @@ class AppController {
     if (!this.run || this.activeSim || this.run.phase !== 'playing' || this.run.dropsRemaining <= 0) {
       return;
     }
+    this.relocatingPegIndex = -1;
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
+    this.syncInstallBanner();
     this.advanceTutorialOnEvent('drop_started');
   }
 
@@ -6998,10 +7650,10 @@ class AppController {
       }
     }
 
-    // Step physics simulation
+    // Step physics simulation (supports Turbo 3.0×)
     if (this.activeSim) {
       const simSpeed = this.profile.settings.simSpeed || 1.0;
-      const steps = simSpeed >= 1.9 ? 2 : 1;
+      const steps = simSpeed >= 2.9 ? 3 : simSpeed >= 1.9 ? 2 : 1;
       const scaledDt = simSpeed === 1.5 ? rawDt * 1.45 : rawDt;
 
       for (let s = 0; s < steps; s++) {
@@ -7033,6 +7685,7 @@ class AppController {
       currentOrbId: this.run ? peekCurrentOrb(this.run) : 'steel',
       activeBossId: activeBoss ? activeBoss.id : null,
       installPendingPegId: pending ? pending.pegTypeId : null,
+      relocatingPegIndex: this.relocatingPegIndex,
       settings: this.profile.settings
     });
 
@@ -7066,6 +7719,8 @@ class AppController {
     }
 
     if (outcome === 'round_cleared') {
+      this.skipBlueprintConfirm = false;
+      this.pendingRelicSwapOfferIndex = -1;
       this.sound.playRoundClear();
       this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
       this.advanceTutorialOnEvent('round_cleared');
@@ -7130,6 +7785,13 @@ class AppController {
     this.el.drops.textContent = String(r.dropsRemaining);
     this.el.cash.textContent = `$${r.cash}`;
 
+    const interestCap = r.relics.includes('compound_ledger') ? 10 : 5;
+    const nextInterest = computeCurrentInterest(r);
+    this.el.interestSub.textContent = this.tr('interestSub', {
+      amount: nextInterest,
+      cap: interestCap
+    });
+
     const roundType =
       r.roundInSector === 3
         ? this.tr('roundBoss')
@@ -7143,6 +7805,13 @@ class AppController {
     });
     this.el.roundOutput.textContent = formatNumber(r.roundOutput);
     this.el.targetQuota.textContent = formatNumber(r.targetQuota);
+
+    const remaining = Math.max(0, r.targetQuota - r.roundOutput);
+    const isMet = remaining <= 0;
+    this.el.quotaNeed.textContent = isMet
+      ? this.tr('quotaMet')
+      : this.tr('quotaRemaining', { amount: formatNumber(remaining) });
+    this.el.quotaNeed.classList.toggle('is-met', isMet);
 
     const pct = Math.min(100, (r.roundOutput / Math.max(1, r.targetQuota)) * 100);
     this.el.quotaBar.style.width = `${pct.toFixed(1)}%`;
@@ -7160,7 +7829,7 @@ class AppController {
       this.el.bossDesc.textContent = boss.summary;
     }
 
-    if (!this.getPendingInstall() && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
+    if (!this.getPendingInstall() && this.relocatingPegIndex < 0 && !this.activeSim && this.renderer.hoveredPegIndex < 0) {
       this.el.inspectorText.textContent = this.tr('inspectorDefault');
       this.el.inspectorCoords.textContent = this.tr('inspectorReady');
     }
@@ -7195,6 +7864,12 @@ class AppController {
       this.el.btnPulse.disabled = snap.pulseCharges <= 0;
       const previewCash = Math.max(0, this.run.cash + snap.cashEarnedThisDrop);
       this.el.cash.textContent = `$${previewCash}`;
+      const interestCap = this.run.relics.includes('compound_ledger') ? 10 : 5;
+      const previewInterest = Math.min(interestCap, Math.floor(previewCash / 5));
+      this.el.interestSub.textContent = this.tr('interestSub', {
+        amount: previewInterest,
+        cap: interestCap
+      });
     } else if (this.run.lastDropSummary && this.run.dropsUsedThisRound > 0) {
       const s = this.run.lastDropSummary;
       this.el.odoSparks.textContent = formatNumber(s.sparks);
@@ -7234,21 +7909,59 @@ class AppController {
 
   syncInstallBanner() {
     const pending = this.getPendingInstall();
-    if (!pending) {
-      this.el.installBanner.hidden = true;
+    const lang = this.getLang();
+
+    if (pending) {
+      const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
+      this.el.installBanner.hidden = false;
+      this.el.installBanner.classList.remove('is-relocating');
+      this.el.installTitle.textContent = this.tr('installTitle', {
+        glyph: def.glyph,
+        name: def.name.toUpperCase()
+      });
+      this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
+      this.el.btnSmartInstall.hidden = false;
+      this.el.btnSalvageSelected.hidden = true;
       return;
     }
-    const def = localizePeg(this.getLang(), PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
-    this.el.installBanner.hidden = false;
-    this.el.installTitle.textContent = this.tr('installTitle', {
-      glyph: def.glyph,
-      name: def.name.toUpperCase()
-    });
-    this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
+
+    if (this.relocatingPegIndex >= 0 && this.run && this.run.pegs[this.relocatingPegIndex]) {
+      const p = this.run.pegs[this.relocatingPegIndex];
+      const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+      const refund = getPegSalvageValue(p.type);
+      this.el.installBanner.hidden = false;
+      this.el.installBanner.classList.add('is-relocating');
+      this.el.installTitle.textContent = this.tr('relocateBannerTitle', {
+        glyph: def.glyph,
+        name: def.name.toUpperCase(),
+        slot: this.relocatingPegIndex + 1
+      });
+      this.el.installSub.textContent = this.tr('relocateBannerSub');
+      this.el.btnSmartInstall.hidden = true;
+      this.el.btnSalvageSelected.hidden = p.type === 'iron_pin' || Boolean(this.activeSim);
+      this.el.btnSalvageSelected.textContent = this.tr('btnSalvagePeg', { refund });
+      return;
+    }
+
+    this.el.installBanner.hidden = true;
+    this.el.installBanner.classList.remove('is-relocating');
+  }
+
+  renderRelicDetailBar() {
+    if (!this.el.relicDetailBar) return;
+    if (this.inspectedRelicSlot >= 0 && this.run.relics[this.inspectedRelicSlot]) {
+      const def = localizeRelic(this.getLang(), RELIC_MAP[this.run.relics[this.inspectedRelicSlot]]);
+      this.el.relicDetailBar.innerHTML = `<strong class="text-brass">${def.glyph} ${def.name}:</strong> ${def.summary}`;
+    } else {
+      this.el.relicDetailBar.textContent = this.tr('relicDetailDefault');
+    }
   }
 
   renderRelicsRack() {
     const lang = this.getLang();
+    if (this.inspectedRelicSlot >= this.run.relics.length) {
+      this.inspectedRelicSlot = -1;
+    }
     const slots = [];
     for (let i = 0; i < 5; i++) {
       const relicId = this.run.relics[i];
@@ -7258,8 +7971,9 @@ class AppController {
       }
       const def = localizeRelic(lang, RELIC_MAP[relicId]);
       const refund = Math.max(2, Math.floor(def.cost / 2));
+      const isActive = this.inspectedRelicSlot === i;
       slots.push(`
-        <div class="relic-card" title="${def.name}: ${def.summary}">
+        <div class="relic-card ${isActive ? 'is-inspected' : ''}" data-relic-inspect="${i}" title="${def.name}: ${def.summary}">
           <span class="relic-icon">${def.glyph}</span>
           <span class="relic-name">${def.name}</span>
           <div class="relic-controls">
@@ -7272,6 +7986,22 @@ class AppController {
     }
     this.el.relicCount.textContent = String(this.run.relics.length);
     this.el.relicSlots.innerHTML = slots.join('');
+    this.renderRelicDetailBar();
+
+    this.el.relicSlots.querySelectorAll('[data-relic-inspect]').forEach((card) => {
+      const idx = Number(card.dataset.relicInspect);
+      const showDetail = () => {
+        this.inspectedRelicSlot = idx;
+        this.el.relicSlots.querySelectorAll('.relic-card').forEach((c) => c.classList.remove('is-inspected'));
+        card.classList.add('is-inspected');
+        this.renderRelicDetailBar();
+      };
+      card.addEventListener('pointerenter', showDetail);
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        showDetail();
+      });
+    });
 
     this.el.relicSlots.querySelectorAll('[data-relic-move]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -7280,6 +8010,7 @@ class AppController {
         const idx = Number(idxStr);
         const dir = Number(dirStr);
         if (moveRelicSlot(this.run, idx, idx + dir)) {
+          this.inspectedRelicSlot = idx + dir;
           this.sound.playClick();
           this.persistActiveRun();
           this.syncAllUI();
@@ -7292,6 +8023,7 @@ class AppController {
         if (this.activeSim) return;
         const idx = Number(btn.dataset.relicSell);
         if (sellRelic(this.run, idx)) {
+          this.inspectedRelicSlot = -1;
           this.sound.playCoin();
           this.persistActiveRun();
           this.syncAllUI();
@@ -7307,13 +8039,23 @@ class AppController {
       .map((orbId, idx) => {
         const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
         return `
-          <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" title="${def.summary}">
+          <div class="orb-pill ${idx === 0 ? 'active-next' : ''}" data-orb-inspect="${orbId}" title="${def.summary}">
             <span class="orb-dot" style="background:${def.color}"></span>
             <span>${idx === 0 ? this.tr('orbNextPrefix') : ''}${def.name}</span>
           </div>
         `;
       })
       .join('');
+
+    this.el.orbQueue.querySelectorAll('[data-orb-inspect]').forEach((pill) => {
+      const def = localizeOrb(lang, ORB_TYPES[pill.dataset.orbInspect] || ORB_TYPES.steel);
+      const inspect = () => {
+        this.el.inspectorText.innerHTML = `<strong style="color:${def.color}">${def.glyph} ${def.name}</strong> — ${def.summary}`;
+        this.el.inspectorCoords.textContent = `$${def.cost}`;
+      };
+      pill.addEventListener('pointerenter', inspect);
+      pill.addEventListener('click', inspect);
+    });
   }
 
   renderWorkshopPanel() {
@@ -7338,6 +8080,72 @@ class AppController {
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
     this.el.btnReroll.textContent = this.tr('btnReroll', { cost: rerollCost });
     this.el.btnReroll.disabled = this.run.cash < rerollCost;
+
+    // Inline Quick-Swap box when 5/5 Relic slots are full
+    if (
+      this.pendingRelicSwapOfferIndex >= 0 &&
+      shop.relicOffers[this.pendingRelicSwapOfferIndex] &&
+      !shop.relicOffers[this.pendingRelicSwapOfferIndex].sold &&
+      this.run.relics.length >= 5
+    ) {
+      const offer = shop.relicOffers[this.pendingRelicSwapOfferIndex];
+      const newDef = localizeRelic(lang, RELIC_MAP[offer.id]);
+      const newCost = this.run.mode === 'sandbox' ? 0 : offer.cost;
+      this.el.swapBox.hidden = false;
+      this.el.swapTitle.textContent = this.tr('swapBoxTitle', {
+        name: newDef.name,
+        cost: newCost
+      });
+      this.el.swapGrid.innerHTML = this.run.relics
+        .map((oldId, slotIdx) => {
+          const oldDef = localizeRelic(lang, RELIC_MAP[oldId]);
+          const refund = Math.max(2, Math.floor(oldDef.cost / 2));
+          const net = newCost - refund;
+          const canAfford = this.run.cash >= net;
+          const netLabel =
+            net > 0
+              ? this.tr('swapNetPay', { amount: net })
+              : this.tr('swapNetGain', { amount: Math.abs(net) });
+          return `
+            <div class="shop-item">
+              <div class="item-top">
+                <span class="item-name">${oldDef.glyph} ${oldDef.name}</span>
+                <span class="rarity-tag">+$${refund}</span>
+              </div>
+              <div class="item-desc">${oldDef.summary}</div>
+              <button type="button" class="btn btn-sm btn-primary" data-confirm-relic-swap="${slotIdx}" ${canAfford ? '' : 'disabled'}>
+                ⇄ ${netLabel}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.swapGrid.querySelectorAll('[data-confirm-relic-swap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slotIdx = Number(btn.dataset.confirmRelicSwap);
+          const oldName = localizeRelic(lang, RELIC_MAP[this.run.relics[slotIdx]]).name;
+          const res = replaceRelicFromShop(
+            this.run,
+            this.pendingRelicSwapOfferIndex,
+            slotIdx,
+            this.profile
+          );
+          if (res.ok) {
+            this.pendingRelicSwapOfferIndex = -1;
+            this.sound.playInstall();
+            this.showToast(
+              this.tr('toastRelicSwapped', { oldName, newName: newDef.name })
+            );
+            saveProfile(this.profile);
+            this.persistActiveRun();
+            this.syncAllUI();
+          }
+        });
+      });
+    } else {
+      this.el.swapBox.hidden = true;
+    }
 
     // Free blueprints
     this.el.blueprintStatus.textContent = shop.blueprintClaimed
@@ -7384,6 +8192,7 @@ class AppController {
           this.completePegInstall(this.findSmartPegSlot(pegId));
           return;
         }
+        this.relocatingPegIndex = -1;
         shop.pendingPegInstall = { source: 'blueprint', offerIndex: idx, pegTypeId: pegId };
         this.sound.playClick();
         this.syncInstallBanner();
@@ -7435,6 +8244,7 @@ class AppController {
           this.completePegInstall(this.findSmartPegSlot(offer.id));
           return;
         }
+        this.relocatingPegIndex = -1;
         shop.pendingPegInstall = { source: 'shop', offerIndex: idx, pegTypeId: offer.id };
         this.sound.playClick();
         this.syncInstallBanner();
@@ -7442,14 +8252,21 @@ class AppController {
       });
     });
 
-    // Relics + Orb offer
+    // Relics + Orb offer (with 5/5 Quick-Swap support!)
+    const maxRefund = this.run.relics.reduce(
+      (max, id) => Math.max(max, Math.max(2, Math.floor((RELIC_MAP[id]?.cost || 4) / 2))),
+      0
+    );
     const cards = [];
     shop.relicOffers.forEach((offer, idx) => {
       const def = localizeRelic(lang, RELIC_MAP[offer.id]);
       const cost = this.run.mode === 'sandbox' ? 0 : offer.cost;
-      const canBuy = !offer.sold && this.run.cash >= cost && this.run.relics.length < 5;
+      const isFull = this.run.relics.length >= 5;
+      const canBuyDirect = !offer.sold && !isFull && this.run.cash >= cost;
+      const canSwap = !offer.sold && isFull && this.run.cash + maxRefund >= cost;
+      const isSwapSelected = this.pendingRelicSwapOfferIndex === idx;
       cards.push(`
-        <div class="shop-item ${offer.sold ? 'sold' : ''}">
+        <div class="shop-item ${offer.sold ? 'sold' : ''} ${isSwapSelected ? 'selected' : ''}">
           <div>
             <div class="item-top">
               <span class="item-name">${def.glyph} ${def.name}</span>
@@ -7457,8 +8274,20 @@ class AppController {
             </div>
             <div class="item-desc">${def.summary}</div>
           </div>
-          <button type="button" class="btn btn-sm btn-teal" data-shop-relic="${idx}" ${canBuy ? '' : 'disabled'}>
-            ${offer.sold ? this.tr('btnEquipped') : this.run.relics.length >= 5 ? this.tr('btnSlotsFull') : this.tr('btnEquipRelic', { cost })}
+          <button
+            type="button"
+            class="btn btn-sm ${isFull ? 'btn-primary' : 'btn-teal'}"
+            data-shop-relic="${idx}"
+            data-is-swap="${isFull ? '1' : '0'}"
+            ${canBuyDirect || canSwap ? '' : 'disabled'}
+          >
+            ${
+              offer.sold
+                ? this.tr('btnEquipped')
+                : isFull
+                  ? this.tr('btnSwapRelic', { cost })
+                  : this.tr('btnEquipRelic', { cost })
+            }
           </button>
         </div>
       `);
@@ -7490,6 +8319,13 @@ class AppController {
     this.el.relicsOrbsGrid.querySelectorAll('[data-shop-relic]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.shopRelic);
+        if (btn.dataset.isSwap === '1') {
+          this.pendingRelicSwapOfferIndex = idx;
+          this.sound.playClick();
+          this.renderWorkshopPanel();
+          this.el.swapBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
         const res = buyRelicFromShop(this.run, idx, this.profile);
         if (res.ok) {
           this.sound.playInstall();
@@ -7516,6 +8352,189 @@ class AppController {
           this.persistActiveRun();
           this.syncAllUI();
         }
+      });
+    }
+  }
+
+  renderLoadoutModal() {
+    if (!this.run || !this.el.modalLoadout) return;
+    const lang = this.getLang();
+    const r = this.run;
+    const gadgets = r.pegs.filter((p) => p.type !== 'iron_pin');
+    const canRearrange = !this.activeSim && canModifyBoardLayout(r);
+    const canSalvage = !this.activeSim && (r.phase === 'shop' || r.phase === 'playing');
+    const pendingInstall = this.getPendingInstall();
+
+    // Update tab labels with live counts
+    this.el.loadoutTabs.querySelectorAll('[data-loadout-tab]').forEach((btn) => {
+      const tab = btn.dataset.loadoutTab;
+      btn.classList.toggle('btn-primary', tab === this.activeLoadoutTab);
+      if (tab === 'pegs') btn.textContent = this.tr('loadoutTabPegs', { count: gadgets.length });
+      if (tab === 'relics') btn.textContent = this.tr('loadoutTabRelics', { count: r.relics.length });
+      if (tab === 'orbs') btn.textContent = this.tr('loadoutTabOrbs', { count: r.magazine.length });
+    });
+
+    if (this.activeLoadoutTab === 'pegs') {
+      const { ampCounts } = computePegAdjacencyLinks(r.pegs);
+      const ampedTotal = r.pegs.filter((p, i) => p.type !== 'iron_pin' && ampCounts[i] > 0).length;
+      const ironCount = r.pegs.length - gadgets.length;
+
+      this.el.loadoutSummary.innerHTML = `
+        <span>${this.tr('loadoutSummaryPegs', { gadgets: gadgets.length, iron: ironCount, amped: ampedTotal })}</span>
+        ${!canRearrange ? `<span class="text-brass">${this.tr('loadoutBoardLocked')}</span>` : ''}
+      `;
+
+      if (gadgets.length === 0) {
+        this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoGadgets')}</div>`;
+        return;
+      }
+
+      this.el.loadoutGrid.innerHTML = r.pegs
+        .map((p, idx) => ({ p, idx, amp: ampCounts[idx] || 0 }))
+        .filter((item) => item.p.type !== 'iron_pin')
+        .map(({ p, idx, amp }) => {
+          const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
+          const refund = getPegSalvageValue(p.type);
+          const lane = p.x < 215 ? this.tr('laneLeft') : p.x > 385 ? this.tr('laneRight') : this.tr('laneCenter');
+          const ampTag = amp > 0 ? `<span class="amp-badge">${this.tr('tagAmped', { pct: amp * 50 })}</span>` : '';
+          const scaledTag = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name" style="color:${def.accent}">${def.glyph} ${def.name}${scaledTag}</span>
+                  <span class="rarity-tag">#${idx + 1} • ${lane}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${ampTag}${def.summary}</div>
+              </div>
+              <div class="loadout-actions">
+                ${
+                  pendingInstall
+                    ? `<button type="button" class="btn btn-sm btn-primary" data-loadout-replace="${idx}">${this.tr('btnReplaceHere')}</button>`
+                    : ''
+                }
+                <button type="button" class="btn btn-sm btn-teal" data-loadout-move="${idx}" ${canRearrange ? '' : 'disabled'}>
+                  ${this.tr('btnMoveSwap')}
+                </button>
+                <button type="button" class="btn btn-sm" data-loadout-salvage="${idx}" ${canSalvage ? '' : 'disabled'}>
+                  ${this.tr('btnSalvagePeg', { refund })}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-replace]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.loadoutReplace);
+          this.el.modalLoadout.hidden = true;
+          this.completePegInstall(idx);
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.loadoutMove);
+          this.el.modalLoadout.hidden = true;
+          this.startRelocatingPeg(idx);
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-loadout-salvage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          this.handleSalvagePeg(Number(btn.dataset.loadoutSalvage));
+        });
+      });
+    } else if (this.activeLoadoutTab === 'relics') {
+      this.el.loadoutSummary.innerHTML = `
+        <span>${this.tr('loadoutSummaryRelics', { count: r.relics.length, interest: computeCurrentInterest(r) })}</span>
+      `;
+      if (r.relics.length === 0) {
+        this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoRelics')}</div>`;
+        return;
+      }
+      this.el.loadoutGrid.innerHTML = r.relics
+        .map((relicId, i) => {
+          const def = localizeRelic(lang, RELIC_MAP[relicId]);
+          const refund = Math.max(2, Math.floor(def.cost / 2));
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name">${def.glyph} ${def.name}</span>
+                  <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${def.summary}</div>
+                <div class="item-detail" style="margin-top:3px;">${def.detail}</div>
+              </div>
+              <div class="loadout-actions">
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:-1" ${i === 0 || this.activeSim ? 'disabled' : ''}>←</button>
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:1" ${i === r.relics.length - 1 || this.activeSim ? 'disabled' : ''}>→</button>
+                <button type="button" class="btn btn-sm btn-coral" data-lr-sell="${i}" ${this.activeSim ? 'disabled' : ''}>
+                  ${this.tr('btnSellRelicFull', { refund })}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-lr-move]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [idxStr, dirStr] = btn.dataset.lrMove.split(':');
+          if (moveRelicSlot(r, Number(idxStr), Number(idxStr) + Number(dirStr))) {
+            this.sound.playClick();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
+      });
+      this.el.loadoutGrid.querySelectorAll('[data-lr-sell]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (sellRelic(r, Number(btn.dataset.lrSell))) {
+            this.sound.playCoin();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
+      });
+    } else if (this.activeLoadoutTab === 'orbs') {
+      const totalOrbs = r.magazine.length;
+      const pct = totalOrbs > 0 ? Math.round(100 / totalOrbs) : 0;
+      const trimCost = r.mode === 'sandbox' ? 0 : 2;
+      const canTrim = !this.activeSim && totalOrbs > 3 && (r.cash >= 2 || r.mode === 'sandbox');
+      this.el.loadoutSummary.innerHTML = `<span>${this.tr('loadoutSummaryOrbs', { count: totalOrbs })}</span>`;
+
+      this.el.loadoutGrid.innerHTML = r.magazine
+        .map((orbId, idx) => {
+          const def = localizeOrb(lang, ORB_TYPES[orbId] || ORB_TYPES.steel);
+          return `
+            <div class="shop-item">
+              <div>
+                <div class="item-top">
+                  <span class="item-name"><span class="orb-dot" style="background:${def.color}"></span> ${def.name}</span>
+                  <span class="rarity-tag">${this.tr('orbChanceLabel', { pct })}</span>
+                </div>
+                <div class="item-desc" style="margin-top:4px;">${def.summary}</div>
+              </div>
+              <button type="button" class="btn btn-sm" data-lo-trim="${idx}" ${canTrim ? '' : 'disabled'}>
+                ${totalOrbs <= 3 ? this.tr('magMinOrbs') : this.tr('magScrapOrb', { cost: trimCost })}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-lo-trim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (removeOrbFromMagazine(r, Number(btn.dataset.loTrim), 2)) {
+            this.sound.playClick();
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
       });
     }
   }
@@ -7665,7 +8684,7 @@ class AppController {
                 <span class="rarity-tag rarity-${p.rarity}">${seen ? localizeRarity(lang, p.rarity) : this.tr('codexNew')}</span>
               </div>
               <div class="item-desc">${p.summary}</div>
-              <div style="font-size:0.7rem;color:var(--ink-muted)">${p.detail}</div>
+              <div class="item-detail">${p.detail}</div>
             </div>
           `;
         })
@@ -7681,7 +8700,7 @@ class AppController {
               <span class="rarity-tag rarity-${r.rarity}">${seen ? this.tr('codexDiscovered') : localizeRarity(lang, r.rarity)}</span>
             </div>
             <div class="item-desc">${r.summary}</div>
-            <div style="font-size:0.7rem;color:var(--ink-muted)">${r.detail}</div>
+            <div class="item-detail">${r.detail}</div>
           </div>
         `;
       }).join('');

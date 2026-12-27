@@ -50,6 +50,7 @@ export function createDefaultProfile() {
     tutorialCompleted: false,
     settings: {
       lang: defaultLang,
+      fontScale: 1.0,
       sfxVolume: 0.75,
       musicVolume: 0.45,
       muted: false,

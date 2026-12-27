@@ -598,6 +598,101 @@ export function moveRelicSlot(run, fromIndex, toIndex) {
   return true;
 }
 
+export function getPegSalvageValue(pegTypeId) {
+  if (!pegTypeId || pegTypeId === 'iron_pin') return 0;
+  const def = PEG_TYPES[pegTypeId];
+  return Math.max(1, Math.floor((def?.cost || 4) / 2));
+}
+
+export function canModifyBoardLayout(run) {
+  return Boolean(
+    run &&
+      (run.mode === 'sandbox' ||
+        run.phase === 'shop' ||
+        (run.phase === 'playing' && run.dropsUsedThisRound === 0))
+  );
+}
+
+export function swapBoardPegs(run, idxA, idxB) {
+  if (!canModifyBoardLayout(run)) return false;
+  if (
+    idxA < 0 ||
+    idxA >= run.pegs.length ||
+    idxB < 0 ||
+    idxB >= run.pegs.length ||
+    idxA === idxB
+  ) {
+    return false;
+  }
+  const pegA = run.pegs[idxA];
+  const pegB = run.pegs[idxB];
+  const tmpType = pegA.type;
+  const tmpBonus = pegA.bonusSparks || 0;
+  pegA.type = pegB.type;
+  pegA.bonusSparks = pegB.bonusSparks || 0;
+  pegB.type = tmpType;
+  pegB.bonusSparks = tmpBonus;
+  return true;
+}
+
+export function salvageBoardPeg(run, pegSlotIndex) {
+  if (!run || (run.phase !== 'shop' && run.phase !== 'playing')) {
+    return { ok: false, reason: 'Invalid phase' };
+  }
+  if (pegSlotIndex < 0 || pegSlotIndex >= run.pegs.length) {
+    return { ok: false, reason: 'Invalid slot' };
+  }
+  const peg = run.pegs[pegSlotIndex];
+  if (!peg || peg.type === 'iron_pin') {
+    return { ok: false, reason: 'Cannot salvage Iron Pin' };
+  }
+  const removedType = peg.type;
+  const refund = getPegSalvageValue(removedType);
+  peg.type = 'iron_pin';
+  peg.bonusSparks = 0;
+  run.cash += refund;
+  if (run.mode === 'sandbox') {
+    run.cash = Math.max(run.cash, 999);
+  }
+  return { ok: true, refund, removedType };
+}
+
+export function replaceRelicFromShop(run, offerIndex, replaceSlotIndex, profile = null) {
+  if (run.phase !== 'shop' || !run.shop) return { ok: false, reason: 'Not in shop' };
+  const offer = run.shop.relicOffers[offerIndex];
+  if (!offer || offer.sold) return { ok: false, reason: 'Unavailable' };
+  if (replaceSlotIndex < 0 || replaceSlotIndex >= run.relics.length) {
+    return { ok: false, reason: 'Invalid slot' };
+  }
+  if (run.relics.includes(offer.id)) return { ok: false, reason: 'Already equipped' };
+
+  const oldId = run.relics[replaceSlotIndex];
+  const oldDef = RELIC_MAP[oldId];
+  const refund = oldDef ? Math.max(2, Math.floor(oldDef.cost / 2)) : 2;
+  const cost = run.mode === 'sandbox' ? 0 : offer.cost;
+  const netCost = cost - refund;
+
+  if (run.cash < netCost) return { ok: false, reason: 'Insufficient Bullion' };
+
+  run.cash -= netCost;
+  if (run.mode === 'sandbox') {
+    run.cash = Math.max(run.cash, 999);
+  }
+  offer.sold = true;
+  run.relics[replaceSlotIndex] = offer.id;
+
+  if (profile && !profile.discoveredRelics.includes(offer.id)) {
+    profile.discoveredRelics.push(offer.id);
+  }
+  return { ok: true, refund, netCost, replacedId: oldId };
+}
+
+export function computeCurrentInterest(run) {
+  if (!run) return 0;
+  const cap = run.relics.includes('compound_ledger') ? 10 : 5;
+  return Math.min(cap, Math.floor(run.cash / 5));
+}
+
 export function buyOrbFromShop(run, profile = null) {
   if (run.phase !== 'shop' || !run.shop || !run.shop.orbOffer) return false;
   const offer = run.shop.orbOffer;

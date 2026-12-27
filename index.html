@@ -12,6 +12,13 @@
     rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23191714'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e5a93c' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e0533c'/%3E%3C/svg%3E"
   />
+  <link rel="preconnect" href="https://fonts.googleapis.com" data-external-font="true" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-external-font="true" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet"
+    data-external-font="true"
+  />
   <link rel="stylesheet" href="./styles/main.css" />
 </head>
 <body>
@@ -22,7 +29,8 @@
     </div>
     <nav class="topbar-actions" aria-label="Game controls">
       <button type="button" class="btn btn-sm" id="btn-open-title" data-i18n="navNewModes">New / Modes</button>
-      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide">? Guide</button>
+      <button type="button" class="btn btn-sm" id="btn-open-loadout" data-i18n="navLoadout" title="[M]">🛠 Loadout</button>
+      <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide" title="[G]">? Guide</button>
       <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
       <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
       <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
@@ -37,12 +45,13 @@
       <div class="install-banner" id="install-banner" hidden>
         <div>
           <strong class="text-brass" id="install-banner-title">INSTALLING GADGET</strong>
-          <div id="install-banner-sub" style="font-size: 0.75rem; color: var(--ink-secondary);">
+          <div id="install-banner-sub" class="install-banner-sub">
             Click any peg on the board to install, or use Smart-Place.
           </div>
         </div>
-        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+        <div style="display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap;">
           <button type="button" class="btn btn-sm btn-primary" id="btn-smart-install" data-i18n="btnSmartPlace">Smart-Place</button>
+          <button type="button" class="btn btn-sm btn-coral" id="btn-salvage-selected" hidden>♻ Salvage</button>
           <button type="button" class="btn btn-sm" id="btn-cancel-install" data-i18n="btnCancel">Cancel</button>
         </div>
       </div>
@@ -53,12 +62,12 @@
 
       <div class="peg-inspector" id="peg-inspector">
         <span id="inspector-text">Aim across the top rail &amp; click or press SPACE to drop. Hover any peg to inspect.</span>
-        <span id="inspector-coords" style="font-family: var(--font-mono); color: var(--ink-muted);">READY</span>
+        <span id="inspector-coords" class="inspector-badge">READY</span>
       </div>
 
       <div class="control-deck">
         <button type="button" class="btn btn-primary btn-lg" id="btn-drop-orb">
-          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span style="font-family: var(--font-mono); font-size: 0.72rem;">[SPACE]</span></span>
+          <span><span data-i18n="btnDropOrb">DROP ORB</span> <span class="key-hint">[SPACE]</span></span>
         </button>
         <button type="button" class="btn btn-teal" id="btn-mag-pulse" disabled>
           <span><span data-i18n="btnPulse">⚡ PULSE</span> (<span id="hud-pulse-count">2</span>)</span>
@@ -100,6 +109,7 @@
           <div class="stat-cell">
             <span class="stat-label" data-i18n="statBullion">Bullion</span>
             <span class="stat-value text-brass" id="hud-cash">$6</span>
+            <span class="stat-sub" id="hud-interest-sub">Interest +$1</span>
           </div>
           <div class="stat-cell">
             <span class="stat-label" data-i18n="statCombo">Combo</span>
@@ -110,6 +120,9 @@
         <div class="quota-box">
           <div class="quota-row">
             <span class="stat-label" id="hud-round-label">ROUND QUOTA</span>
+            <span class="quota-need" id="hud-quota-need">Need 850</span>
+          </div>
+          <div class="quota-row" style="margin-bottom: 6px;">
             <span class="quota-numbers">
               <span id="hud-round-output" class="text-brass">0</span>
               <span style="color: var(--ink-muted);"> / </span>
@@ -124,8 +137,8 @@
         <div class="boss-plate" id="hud-boss-plate">
           <div class="boss-glyph" id="hud-boss-glyph">⊘</div>
           <div>
-            <div style="font-weight: 800;" id="hud-boss-title">Sector 1 Boss Forecast: The Rust Dampener</div>
-            <div style="color: var(--ink-secondary); font-size: 0.74rem;" id="hud-boss-desc">
+            <div class="boss-title" id="hud-boss-title">Sector 1 Boss Forecast: The Rust Dampener</div>
+            <div class="boss-desc" id="hud-boss-desc">
               Prepare your board before Round 3!
             </div>
           </div>
@@ -136,9 +149,7 @@
       <section class="panel" id="panel-odometer">
         <div class="panel-header">
           <h2 class="panel-title" data-i18n="odometerTitle">Kinetic Output Computer</h2>
-          <span id="hud-gate-badge" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted);">
-            READY
-          </span>
+          <span id="hud-gate-badge" class="panel-mono-tag">READY</span>
         </div>
         <div class="odometer">
           <div class="odo-box sparks">
@@ -162,9 +173,12 @@
       <section class="panel" id="panel-relics">
         <div class="panel-header">
           <h2 class="panel-title"><span data-i18n="relicsTitle">Relic Modules</span> (<span id="hud-relic-count">0</span>/5)</h2>
-          <span style="font-size: 0.72rem; color: var(--ink-muted);" data-i18n="relicsHint">Hover for details • ←/→ reorder</span>
+          <button type="button" class="btn btn-sm" id="btn-relics-manage" data-i18n="btnManageShort">🛠 Manage</button>
         </div>
         <div class="relic-slots" id="relic-slots-container"></div>
+        <div class="relic-detail-bar" id="relic-detail-bar" data-i18n="relicDetailDefault">
+          Tap or hover any equipped Relic to read its full effect.
+        </div>
       </section>
 
       <!-- Upcoming Orb Hopper Strip (shown during Playing phase) -->
@@ -178,15 +192,25 @@
 
       <!-- Foundry Workshop Shop (shown when Round Cleared!) -->
       <section class="panel" id="panel-workshop" hidden>
-        <div class="panel-header">
+        <div class="panel-header" style="flex-wrap: wrap;">
           <h2 class="panel-title text-brass" data-i18n="workshopTitle">⚙ Foundry Workshop</h2>
-          <div style="display: flex; gap: 8px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" id="btn-workshop-manage" data-i18n="btnManageShort">🛠 Manage</button>
             <button type="button" class="btn btn-sm" id="btn-reroll-shop">↻ Reroll ($2)</button>
             <button type="button" class="btn btn-sm btn-primary" id="btn-next-round" data-i18n="btnNextRound">NEXT ROUND ▶</button>
           </div>
         </div>
 
         <div class="payout-summary" id="workshop-payout-box"></div>
+
+        <!-- Inline Quick-Swap Relic Box when 5/5 Relic slots are full -->
+        <div class="swap-relic-banner" id="workshop-swap-box" hidden>
+          <div class="panel-header" style="margin-bottom: 8px;">
+            <strong class="text-brass" id="workshop-swap-title"></strong>
+            <button type="button" class="btn btn-sm" id="btn-cancel-relic-swap" data-i18n="btnCancel">Cancel</button>
+          </div>
+          <div class="shop-cards-grid" id="workshop-swap-grid"></div>
+        </div>
 
         <div id="workshop-blueprint-section">
           <div class="shop-section-label">
@@ -266,7 +290,7 @@
 
       <div class="mode-row">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <label for="input-custom-seed" style="font-size: 0.78rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
+          <label for="input-custom-seed" style="font-size: 0.85rem; color: var(--ink-secondary);" data-i18n="labelSeed">Optional Seed:</label>
           <input
             id="input-custom-seed"
             class="seed-input"
@@ -285,8 +309,25 @@
 
       <div
         id="profile-stats-bar"
-        style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-iron); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--ink-muted); font-family: var(--font-mono);"
+        class="profile-stats-bar"
       ></div>
+    </div>
+  </div>
+
+  <!-- Active Loadout & Board Manager Modal -->
+  <div class="modal-backdrop" id="modal-loadout" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="loadout-heading">
+      <div class="panel-header">
+        <h2 class="panel-title" id="loadout-heading" style="font-size: 1.05rem;" data-i18n="loadoutTitle">🛠 Active Loadout &amp; Board Manager</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-loadout" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="tab-strip" id="loadout-tabs">
+        <button type="button" class="btn btn-sm btn-primary" data-loadout-tab="pegs">Board Pegs</button>
+        <button type="button" class="btn btn-sm" data-loadout-tab="relics">Equipped Relics</button>
+        <button type="button" class="btn btn-sm" data-loadout-tab="orbs">Orb Hopper</button>
+      </div>
+      <div class="loadout-summary-bar" id="loadout-summary-bar"></div>
+      <div class="codex-grid" id="loadout-content-grid"></div>
     </div>
   </div>
 
@@ -295,8 +336,8 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" id="guide-heading" style="font-size: 1rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
-          <p style="margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-secondary);" data-i18n="guideLead">
+          <h2 class="panel-title" id="guide-heading" style="font-size: 1.05rem;" data-i18n="guideTitle">📖 Player Guide &amp; Strategy Manual</h2>
+          <p style="margin: 4px 0 0; font-size: 0.86rem; color: var(--ink-secondary);" data-i18n="guideLead">
             Learn the core loop, scoring math, active skills, and synergy tricks in 60 seconds.
           </p>
         </div>
@@ -313,10 +354,10 @@
   <div class="modal-backdrop" id="modal-magazine" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mag-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="mag-heading" style="font-size: 1rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
+        <h2 class="panel-title" id="mag-heading" style="font-size: 1.05rem;" data-i18n="magTitle">Orb Launch Hopper</h2>
         <button type="button" class="btn btn-sm" id="btn-close-magazine" data-i18n="btnClose">Close ✕</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
+      <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-top: 0;" data-i18n-html="magDesc">
         Orbs are drawn in shuffled cycles from your Hopper. You can scrap unwanted orbs for <strong>$2 Bullion</strong> (minimum 3 orbs).
       </p>
       <div class="codex-grid" id="magazine-cards-grid"></div>
@@ -325,9 +366,9 @@
 
   <!-- Codex & Achievements Modal -->
   <div class="modal-backdrop" id="modal-codex" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="codex-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="codex-heading" style="font-size: 1rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
+        <h2 class="panel-title" id="codex-heading" style="font-size: 1.05rem;" data-i18n="codexTitle">Foundry Codex &amp; Milestones</h2>
         <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
@@ -343,9 +384,9 @@
 
   <!-- Settings & Accessibility Modal -->
   <div class="modal-backdrop" id="modal-settings" hidden>
-    <div class="modal-card" style="max-width: 480px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+    <div class="modal-card" style="max-width: 520px;" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
       <div class="panel-header">
-        <h2 class="panel-title" id="settings-heading" style="font-size: 1rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
+        <h2 class="panel-title" id="settings-heading" style="font-size: 1.05rem;" data-i18n="settingsTitle">Audio, Language &amp; Accessibility</h2>
         <button type="button" class="btn btn-sm" id="btn-close-settings" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="settings-list">
@@ -354,6 +395,14 @@
           <select id="setting-lang" class="seed-input" style="width: auto; text-transform: none;">
             <option value="en">English</option>
             <option value="vi">Tiếng Việt</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="settingFontScale">UI Font Size</span>
+          <select id="setting-font-scale" class="seed-input" style="width: auto; text-transform: none;">
+            <option value="1" data-i18n="fontScaleNormal">Standard (100%)</option>
+            <option value="1.08" data-i18n="fontScaleLarge">Large (108%)</option>
+            <option value="1.16" data-i18n="fontScaleXL">Extra Large (116%)</option>
           </select>
         </label>
         <label class="setting-row">
@@ -385,7 +434,7 @@
 
   <!-- Victory / Game Over Receipt Modal -->
   <div class="modal-backdrop" id="modal-endgame" hidden>
-    <div class="modal-card" style="max-width: 540px;" role="dialog" aria-modal="true" aria-labelledby="endgame-heading">
+    <div class="modal-card" style="max-width: 560px;" role="dialog" aria-modal="true" aria-labelledby="endgame-heading">
       <div class="hero-header">
         <h2 class="hero-title" id="endgame-heading">SHIFT COMPLETE</h2>
         <p class="hero-lead" id="endgame-subtitle"></p>

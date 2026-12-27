@@ -297,6 +297,7 @@ export class CanvasRenderer {
     currentOrbId,
     activeBossId,
     installPendingPegId = null,
+    relocatingPegIndex = -1,
     settings = {}
   }) {
     const ctx = this.ctx;
@@ -455,15 +456,15 @@ export class CanvasRenderer {
       ctx.strokeRect(gx + 2, GATE_TOP_Y + 4, gateWidth - 4, 62);
 
       ctx.fillStyle = '#f3ede2';
-      ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '800 14.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`×${g.mult}`, gx + gateWidth / 2, GATE_TOP_Y + 29, gateWidth - 10);
+      ctx.fillText(`×${g.mult}`, gx + gateWidth / 2, GATE_TOP_Y + 29, gateWidth - 8);
 
-      ctx.fillStyle = g.bonusCash > 0 ? '#f6e05e' : '#b7afa2';
-      ctx.font = '600 10px system-ui, sans-serif';
+      ctx.fillStyle = g.bonusCash > 0 ? '#fbd274' : '#d4cdc2';
+      ctx.font = '700 11px "Be Vietnam Pro", system-ui, sans-serif';
       const localizedGate = localizeGateLabel(settings.lang || 'en', g.label);
       const subText = g.bonusCash > 0 ? `${localizedGate} +$${g.bonusCash}` : localizedGate;
-      ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 48, gateWidth - 10);
+      ctx.fillText(subText, gx + gateWidth / 2, GATE_TOP_Y + 49, gateWidth - 8);
       ctx.restore();
 
       if (gi > 0) {
@@ -508,20 +509,31 @@ export class CanvasRenderer {
 
       ctx.save();
 
-      // Install mode reticle highlight
-      if (installPendingPegId) {
+      // Install or relocate mode reticle highlight
+      if (relocatingPegIndex === i) {
+        ctx.save();
+        ctx.strokeStyle = '#62e8cd';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (installPendingPegId || relocatingPegIndex >= 0) {
         const isHovered = this.hoveredPegIndex === i;
         ctx.strokeStyle = isHovered
-          ? '#f6e05e'
-          : p.type === 'iron_pin'
-            ? `rgba(229, 169, 60, ${0.42 + pulseAnim * 0.45})`
-            : 'rgba(243, 237, 226, 0.25)';
+          ? '#fbd274'
+          : relocatingPegIndex >= 0
+            ? `rgba(98, 232, 205, ${0.32 + pulseAnim * 0.4})`
+            : p.type === 'iron_pin'
+              ? `rgba(229, 169, 60, ${0.42 + pulseAnim * 0.45})`
+              : 'rgba(243, 237, 226, 0.3)';
         ctx.lineWidth = isHovered ? 2.8 : 1.6;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + (isHovered ? 7 : 5), 0, Math.PI * 2);
         ctx.stroke();
       } else if (predictedHitPeg === i) {
-        ctx.strokeStyle = '#f6e05e';
+        ctx.strokeStyle = '#fbd274';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
@@ -530,10 +542,10 @@ export class CanvasRenderer {
 
       // Amplifier buff halo
       if (isAmped) {
-        ctx.strokeStyle = 'rgba(104, 211, 145, 0.65)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(116, 223, 160, 0.72)';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r + 2.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r + 3, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -551,7 +563,7 @@ export class CanvasRenderer {
 
       // Crisp metallic rim
       ctx.strokeStyle = settings.highContrast ? '#ffffff' : def.accent;
-      ctx.lineWidth = p.type === 'iron_pin' ? 1.2 : 2.0;
+      ctx.lineWidth = p.type === 'iron_pin' ? 1.2 : 2.1;
       ctx.stroke();
 
       // Frozen cryo ice shell
@@ -568,7 +580,7 @@ export class CanvasRenderer {
       // Center glyph on Gadget Pegs (or high-contrast mode)
       if (p.type !== 'iron_pin' || settings.highContrast) {
         ctx.fillStyle = '#12110f';
-        ctx.font = `800 ${p.type === 'iron_pin' ? 10 : 12}px system-ui, sans-serif`;
+        ctx.font = `800 ${p.type === 'iron_pin' ? 11 : 13.5}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(def.glyph, p.x, p.y + 0.5);
@@ -577,9 +589,12 @@ export class CanvasRenderer {
       // Forge Anvil scaling badge
       if (p.type === 'forge_anvil' && p.bonusSparks > 0) {
         ctx.fillStyle = '#fefcbf';
-        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.font = '700 10.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 10);
+        ctx.strokeStyle = 'rgba(12, 11, 9, 0.9)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 11);
+        ctx.fillText(`+${30 + p.bonusSparks}`, p.x, p.y + r + 11);
       }
 
       ctx.restore();
@@ -647,11 +662,12 @@ export class CanvasRenderer {
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, pop.life * 1.3));
       ctx.font = pop.big
-        ? '800 13px "JetBrains Mono", ui-monospace, monospace'
-        : '700 11px "JetBrains Mono", ui-monospace, monospace';
+        ? '800 15px "JetBrains Mono", ui-monospace, monospace'
+        : '800 12.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(12, 11, 9, 0.82)';
-      ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+      ctx.strokeStyle = 'rgba(12, 11, 9, 0.92)';
+      ctx.lineWidth = 3.2;
+      ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();
