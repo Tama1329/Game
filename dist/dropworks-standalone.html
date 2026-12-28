@@ -1420,6 +1420,104 @@ textarea:focus-visible {
   }
 }
 
+
+/* v1.4.0 Leaderboard, Foundry Events, Save Vault & Modern Web Guidance */
+body:has(.modal-backdrop:not([hidden])) {
+  overflow: hidden;
+}
+
+.foundry-event-box {
+  background: linear-gradient(135deg, rgba(229, 169, 60, 0.12), rgba(63, 184, 168, 0.08));
+  border: 1px solid rgba(229, 169, 60, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.foundry-event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.table-scroll-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  background: rgba(18, 16, 14, 0.72);
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  white-space: nowrap;
+}
+
+.leaderboard-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.leaderboard-table tr.lb-row-you td {
+  background: rgba(229, 169, 60, 0.11);
+  color: var(--bullion-bright);
+  font-weight: 700;
+}
+
+.vault-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vault-slot-card {
+  background: rgba(18, 16, 14, 0.72);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-muted);
+  vertical-align: middle;
+}
+
+.badge-mint {
+  border-color: rgba(63, 184, 168, 0.55);
+  background: rgba(63, 184, 168, 0.16);
+  color: #7ee7d6;
+}
+
+.badge-brass {
+  border-color: rgba(229, 169, 60, 0.55);
+  background: rgba(229, 169, 60, 0.16);
+  color: var(--bullion-bright);
+}
+
+
   </style>
 </head>
 <body>
@@ -1433,6 +1531,7 @@ textarea:focus-visible {
       <button type="button" class="btn btn-sm" id="btn-open-loadout" data-i18n="navLoadout" title="[M]">🛠 Loadout</button>
       <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide" title="[G]">? Guide</button>
       <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
+      <button type="button" class="btn btn-sm" id="btn-open-leaderboard" data-i18n="navLeaderboard">🏆 Ranks</button>
       <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
       <button type="button" class="btn btn-sm btn-primary" id="btn-open-store" data-i18n="navStore">★ Store</button>
       <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
@@ -1605,6 +1704,8 @@ textarea:focus-visible {
         </div>
 
         <div class="payout-summary" id="workshop-payout-box"></div>
+
+        <div class="foundry-event-box" id="workshop-event-box" hidden></div>
 
         <div class="workshop-reward-bar" id="workshop-reward-bar" hidden>
           <span class="reward-bar-label" id="workshop-reward-label" data-i18n="rewardBarLabel">🎬 Sponsored Supply</span>
@@ -1784,8 +1885,8 @@ textarea:focus-visible {
         <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
-        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (17)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (20)</button>
+        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (20)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (23)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="orbs" data-i18n="tabOrbs">Orbs (8)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="bosses" data-i18n="tabBosses">Tribulations (8)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="achievements" data-i18n="tabAchievements">Milestones (12)</button>
@@ -1864,7 +1965,10 @@ textarea:focus-visible {
       </div>
       <pre class="receipt-pre" id="endgame-receipt"></pre>
       <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
-        <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
+          <button type="button" class="btn" id="btn-endgame-leaderboard" data-i18n="btnOpenLeaderboard">🏆 Ranks</button>
+        </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" class="btn btn-teal" id="btn-endgame-bailout" hidden>🎬 +2 Emergency Drops</button>
           <button type="button" class="btn btn-teal" id="btn-endless-continue" data-i18n="btnEndless" hidden>∞ Enter Endless Overdrive</button>
@@ -1904,6 +2008,35 @@ textarea:focus-visible {
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
         <span class="mono text-brass" id="ad-break-timer" style="font-variant-numeric: tabular-nums;">3s</span>
         <button type="button" class="btn btn-sm" id="btn-cancel-ad-break" data-i18n="btnCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily & All-Time Gameplay Leaderboards Modal -->
+  <div class="modal-backdrop" id="modal-leaderboard" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="leaderboard-heading">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 8px;">
+        <h2 class="panel-title text-brass" id="leaderboard-heading" style="font-size: 1.05rem;" data-i18n="leaderboardTitle">🏆 Foundry Leaderboards</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-leaderboard" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+        <div class="tab-strip" id="leaderboard-tabs" style="margin-bottom: 0;">
+          <button type="button" class="btn btn-sm btn-primary" data-lb-tab="daily" data-i18n="lbTabDaily">📅 Daily Challenge</button>
+          <button type="button" class="btn btn-sm" data-lb-tab="alltime" data-i18n="lbTabAllTime">🔥 Gameplay Records</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <label for="input-lb-callsign" style="font-size: 0.82rem; color: var(--ink-secondary);" data-i18n="labelCallsign">Callsign:</label>
+          <input id="input-lb-callsign" class="seed-input" type="text" maxlength="14" style="width: 130px;" />
+          <button type="button" class="btn btn-sm" id="btn-save-callsign" data-i18n="btnSaveCallsign">Save</button>
+        </div>
+      </div>
+      <div class="table-scroll-wrap" id="leaderboard-table-wrap"></div>
+      <div class="store-section-box" style="margin-top: 12px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn btn-sm btn-teal" id="btn-copy-run-proof" data-i18n="btnCopyRunProof">📤 Copy Best Run Proof</button>
+          <input id="input-run-proof" class="seed-input" type="text" style="flex: 1; min-width: 190px; text-transform: none;" placeholder="DWR1..." />
+          <button type="button" class="btn btn-sm btn-primary" id="btn-import-run-proof" data-i18n="btnImportRunProof">Import Proof</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2030,6 +2163,7 @@ function createDefaultProfile() {
 
   return {
     version: 1,
+    callsign: 'FOREMAN',
     totalRuns: 0,
     wins: 0,
     bestRunOutput: 0,
@@ -2037,6 +2171,8 @@ function createDefaultProfile() {
     highestSector: 1,
     dailyRecords: {},
     recentRuns: [],
+    leaderboardRuns: [],
+    saveVault: {},
     discoveredPegs: ['iron_pin', 'copper_bumper', 'blaze_coil', 'mint_stamp', 'battery_node'],
     discoveredRelics: [],
     discoveredOrbs: ['steel', 'rubber', 'midas'],
@@ -2066,7 +2202,8 @@ function createDefaultProfile() {
       rewardedAdsWatched: 0,
       activatedKeys: [],
       sandboxStoreMode: false,
-      channelOverride: ''
+      channelOverride: '',
+      cloudEndpoint: ''
     }
   };
 }
@@ -2080,6 +2217,9 @@ function loadProfile() {
     return {
       ...base,
       ...parsed,
+      callsign: String(parsed.callsign || base.callsign).trim().slice(0, 14) || base.callsign,
+      leaderboardRuns: Array.isArray(parsed.leaderboardRuns) ? parsed.leaderboardRuns.slice(0, 30) : [],
+      saveVault: parsed.saveVault && typeof parsed.saveVault === 'object' ? parsed.saveVault : {},
       settings: {
         ...base.settings,
         ...(parsed.settings || {})
@@ -2436,6 +2576,54 @@ const PEG_TYPES = {
     accent: '#fffff0',
     summary: 'Launches all orbs upward, clones 1 orb, +65 Sparks, ×1.25 Heat (1/drop)!',
     detail: 'Masterwork prism that levitates every active orb on the table and duplicates the striker.'
+  },
+  magnet_vortex: {
+    id: 'magnet_vortex',
+    name: 'Vortex Coil',
+    glyph: '◉',
+    rarity: 'uncommon',
+    cost: 6,
+    sparks: 32,
+    heatAdd: 0.45,
+    heatMult: 1,
+    restitution: 1.12,
+    radius: 13,
+    color: '#38b2ac',
+    accent: '#e6fffa',
+    summary: 'Pulls nearby orbs inward & slingshots upward (+32 Sparks, +0.45 Heat, 2/drop).',
+    detail: 'Generates a 115px magnetic funnel that curves trajectories into center combos.'
+  },
+  echo_bell: {
+    id: 'echo_bell',
+    name: 'Resonance Bell',
+    glyph: '♫',
+    rarity: 'rare',
+    cost: 8,
+    sparks: 36,
+    heatAdd: 0.6,
+    heatMult: 1,
+    restitution: 1.18,
+    radius: 14,
+    color: '#d69e2e',
+    accent: '#fefcbf',
+    summary: 'Rings a sonic wave triggering 2 nearest Gadget Pegs remotely (3/drop)!',
+    detail: 'Activates adjacent/nearby specialty pegs without physical contact and scales with Amplifier Gears.'
+  },
+  supernova_core: {
+    id: 'supernova_core',
+    name: 'Supernova Core',
+    glyph: '✹',
+    rarity: 'legendary',
+    cost: 14,
+    sparks: 70,
+    heatAdd: 1.8,
+    heatMult: 1.38,
+    restitution: 1.24,
+    radius: 15,
+    color: '#f97316',
+    accent: '#fff7ed',
+    summary: '+70 Sparks, ×1.38 Heat, plasma blast, and +1 MAG-PULSE (1/drop)!',
+    detail: 'Volatile stellar reactor combining exponential Heat with board-wide detonation and pulse recharge.'
   }
 };
 const DRAFTABLE_PEG_IDS = Object.keys(PEG_TYPES).filter((id) => id !== 'iron_pin');
@@ -2619,6 +2807,83 @@ const RELICS = [
     cost: 12,
     summary: 'Each distinct Gadget Peg type hit in a drop multiplies Heat by ×1.12!',
     detail: 'Hitting 6 different gadget types in one drop multiplies total Heat by ×1.97!'
+  },
+  {
+    id: 'echo_tuner',
+    name: 'Resonance Fork',
+    glyph: '♪',
+    rarity: 'uncommon',
+    cost: 7,
+    summary: 'Every 8 bounces in a single drop rings +55 Sparks and +1.4 Heat.',
+    detail: 'Turns sustained bounce chains into rhythmic acoustic bursts.'
+  },
+  {
+    id: 'amp_conduit',
+    name: 'Amplifier Conduit',
+    glyph: '⟐',
+    rarity: 'rare',
+    cost: 9,
+    summary: 'Amplifier Gears boost linked pegs by +85% (instead of +50%) and grant +$2/round.',
+    detail: 'Supercharges spatial Amplifier Gear networks across your pegboard.'
+  },
+  {
+    id: 'phoenix_crucible',
+    name: 'Phoenix Crucible',
+    glyph: '🔥',
+    rarity: 'legendary',
+    cost: 12,
+    summary: 'Reaching 20× Combo in a drop grants ×1.35 Heat, spawns 1 clone orb, and +1 MAG-PULSE!',
+    detail: 'Rewards high-combo engineering with an explosive mid-drop second wind.'
+  }
+];
+const FOUNDRY_EVENTS = [
+  {
+    id: 'molten_surge',
+    glyph: '🌋',
+    name: 'Molten Surge',
+    desc: 'Superheated slag floods the upper channels. Harness it or vent the pressure valve.',
+    choiceA: 'Temper 2 Gadget Pegs (+18 Sparks perm.)',
+    choiceB: 'Vent steam for +$6 Bullion'
+  },
+  {
+    id: 'rogue_tinkerer',
+    glyph: '🔧',
+    name: 'Rogue Tinkerer',
+    desc: 'A wandering mechanic offers to retrofit one of your base iron pins.',
+    choiceA: 'Pay $3 → Upgrade 1 Iron Pin to Rare Gadget',
+    choiceB: 'Salvage spare parts (+$4 Bullion)'
+  },
+  {
+    id: 'volatile_capacitor',
+    glyph: '⚡',
+    name: 'Volatile Capacitor',
+    desc: 'An unstable dynamo hums beside your Orb Hopper.',
+    choiceA: 'Duplicate 1 random Orb in Hopper',
+    choiceB: 'Boost all Gadget Pegs (+10 Sparks perm.)'
+  },
+  {
+    id: 'guild_auditor',
+    glyph: '⚖',
+    name: 'Guild Auditor',
+    desc: 'The Foundry Guild inspects your ledger and offers a special requisition.',
+    choiceA: 'Pay $4 → Random Uncommon/Rare Relic (<5 slots)',
+    choiceB: 'Accept +$5 Bullion grant'
+  },
+  {
+    id: 'overclock_rite',
+    glyph: '🔥',
+    name: 'Overclock Rite',
+    desc: 'Push the drop pistons past redline or cool them down for the Workshop.',
+    choiceA: '+1 Extra Drop next round',
+    choiceB: '+$5 Bullion & next Reroll costs $0'
+  },
+  {
+    id: 'prism_convergence',
+    glyph: '✦',
+    name: 'Prism Convergence',
+    desc: 'Solar dust settles across the peg matrix, crystallizing empty iron pins.',
+    choiceA: 'Mutate 2 Iron Pins into Uncommon Gadgets',
+    choiceB: 'Harvest prism dust (+$6 Bullion)'
   }
 ];
 const RELIC_MAP = Object.fromEntries(RELICS.map((r) => [r.id, r]));
@@ -3444,6 +3709,127 @@ function importSaveBundle(code) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Signed Run Proofs (DWR1) & Pluggable HTTP Cloud / Key Backend       */
+/* ------------------------------------------------------------------ */
+function exportRunProof(entry, callsign = 'FOREMAN') {
+  const safeEntry = {
+    v: 1,
+    callsign: String(entry?.callsign || callsign || 'FOREMAN').trim().slice(0, 14) || 'FOREMAN',
+    date: String(entry?.date || new Date().toISOString().slice(0, 10)),
+    mode: String(entry?.mode || 'standard'),
+    seed: String(entry?.seed || 'UNKNOWN'),
+    tableId: String(entry?.tableId || 'standard_mill'),
+    stakeId: String(entry?.stakeId || 'foreman'),
+    won: Boolean(entry?.won),
+    sector: Number(entry?.sector) || 1,
+    round: Number(entry?.round) || 1,
+    totalOutput: Math.max(0, Math.round(Number(entry?.totalOutput) || 0)),
+    bestDrop: Math.max(0, Math.round(Number(entry?.bestDrop) || 0)),
+    highestCombo: Math.max(0, Math.round(Number(entry?.highestCombo) || 0)),
+    relics: Array.isArray(entry?.relics) ? entry.relics.slice(0, 5) : []
+  };
+  const b64 = monB64Encode(JSON.stringify(safeEntry));
+  const sig = computeKeySignature('RUN', monChecksum(b64));
+  return `DWR1.${sig}.${b64}`;
+}
+function importRunProof(rawCode) {
+  const raw = String(rawCode || '').trim().replace(/\s+/g, '');
+  const first = raw.indexOf('.');
+  const second = raw.indexOf('.', first + 1);
+  if (first === -1 || second === -1 || raw.slice(0, first) !== 'DWR1') return { ok: false, reason: 'format' };
+  const sig = raw.slice(first + 1, second);
+  const b64 = raw.slice(second + 1);
+  if (computeKeySignature('RUN', monChecksum(b64)) !== sig) return { ok: false, reason: 'signature' };
+  try {
+    const data = JSON.parse(monB64Decode(b64));
+    if (!data || typeof data.totalOutput !== 'number' || data.totalOutput < 0 || !data.seed) {
+      return { ok: false, reason: 'payload' };
+    }
+    return { ok: true, entry: data };
+  } catch {
+    return { ok: false, reason: 'payload' };
+  }
+}
+function getCloudApiBase(profile) {
+  const g = monGlobal();
+  const base = (profile && profile.monetization && profile.monetization.cloudEndpoint)
+    || (g.DROPWORKS_CONFIG && g.DROPWORKS_CONFIG.apiBaseUrl)
+    || '';
+  return String(base).trim().replace(/\/+$/, '');
+}
+async function verifyUnlockKeyWithBackend(profile, rawKey, fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  const normalized = String(rawKey || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!apiBase || typeof fetchImpl !== 'function') {
+    const local = verifyAndRedeemUnlockKey(profile, normalized);
+    return { ...local, via: 'offline' };
+  }
+  try {
+    const res = await fetchImpl(`${apiBase}/api/keys/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: normalized, callsign: profile?.callsign || 'FOREMAN' })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok && STORE_PRODUCTS[data.productId]) {
+      const m = monEnsure(profile);
+      if (!m.activatedKeys.includes(normalized)) m.activatedKeys.push(normalized);
+      applyProductEntitlement(profile, data.productId);
+      return { ok: true, productId: data.productId, via: 'backend' };
+    }
+    return { ok: false, reason: data?.reason || 'rejected', via: 'backend' };
+  } catch {
+    return { ok: false, reason: 'network', via: 'backend' };
+  }
+}
+async function syncCloudSave(profile, run = null, direction = 'push', fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  const callsign = String(profile?.callsign || 'FOREMAN').trim().slice(0, 14) || 'FOREMAN';
+  if (!apiBase || typeof fetchImpl !== 'function') return { ok: false, reason: 'no_endpoint' };
+  const endpoint = `${apiBase}/api/saves/${encodeURIComponent(callsign)}`;
+  try {
+    if (direction === 'push') {
+      const res = await fetchImpl(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bundle: exportSaveBundle(profile, run), updatedAt: Date.now() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return { ok: false, reason: data?.reason || 'http_error' };
+      return { ok: true, updatedAt: data.updatedAt };
+    }
+    const res = await fetchImpl(endpoint);
+    const data = await res.json();
+    if (!res.ok || !data.ok || !data.bundle) return { ok: false, reason: data?.reason || 'not_found' };
+    const parsed = importSaveBundle(data.bundle);
+    if (!parsed.ok) return { ok: false, reason: parsed.reason };
+    return { ok: true, profile: parsed.profile, run: parsed.run, updatedAt: data.updatedAt };
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+}
+async function syncCloudLeaderboard(profile, entryOrNull = null, seedFilter = '', fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  if (!apiBase || typeof fetchImpl !== 'function') return { ok: false, reason: 'no_endpoint', entries: [] };
+  try {
+    if (entryOrNull) {
+      await fetchImpl(`${apiBase}/api/leaderboard`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proof: exportRunProof(entryOrNull, profile?.callsign) })
+      });
+    }
+    const q = seedFilter ? `?seed=${encodeURIComponent(seedFilter)}` : '';
+    const res = await fetchImpl(`${apiBase}/api/leaderboard${q}`);
+    const data = await res.json();
+    if (!res.ok || !data.ok) return { ok: false, reason: data?.reason || 'http_error', entries: [] };
+    return { ok: true, entries: Array.isArray(data.entries) ? data.entries : [] };
+  } catch {
+    return { ok: false, reason: 'network', entries: [] };
+  }
+}
+
 
   // --- Module: src/core/i18n.js ---
 /**
@@ -3583,8 +3969,8 @@ const UI_STRINGS = {
     magScrapOrb: 'Scrap Orb (${cost})',
 
     codexTitle: 'Foundry Codex & Milestones',
-    tabPegs: 'Gadget Pegs (17)',
-    tabRelics: 'Relics (20)',
+    tabPegs: 'Gadget Pegs (20)',
+    tabRelics: 'Relics (23)',
     tabOrbs: 'Orbs (8)',
     tabBosses: 'Tribulations (8)',
     tabAchievements: 'Milestones (12)',
@@ -3770,7 +4156,54 @@ const UI_STRINGS = {
     loadoutSortSlot: 'Sort: Slot #',
     loadoutSortRarity: 'Sort: Rarity ↑',
     loadoutReplacingPeg: 'Installing {glyph} {name} — pick a peg below to replace:',
-    loadoutReplacingRelic: 'Swapping in {glyph} {name} (${cost}) — pick a relic to replace:'
+    loadoutReplacingRelic: 'Swapping in {glyph} {name} (${cost}) — pick a relic to replace:',
+
+    navLeaderboard: '🏆 Ranks',
+    btnOpenLeaderboard: '🏆 Ranks',
+    leaderboardTitle: '🏆 Foundry Leaderboards',
+    lbTabDaily: '📅 Daily Challenge',
+    lbTabAllTime: '🔥 Gameplay Records',
+    lbColRank: '#',
+    lbColForeman: 'Foreman',
+    lbColMode: 'Mode',
+    lbColSector: 'Sector',
+    lbColBestDrop: 'Best Drop',
+    lbColTotal: 'Total Output',
+    lbBadgeBot: 'RIVAL',
+    lbBadgeYou: 'YOU',
+    lbBadgeFriend: 'PROOF',
+    lbEmpty: 'No recorded runs yet — finish a shift or import a DWR1 proof!',
+    labelCallsign: 'Callsign:',
+    btnSaveCallsign: 'Save',
+    btnCopyRunProof: '📤 Copy Best Proof',
+    btnImportRunProof: 'Import Proof',
+    toastCallsignSaved: 'Callsign updated: {name}',
+    toastProofCopied: '📤 Signed run proof copied!',
+    toastProofImported: '✓ Verified run proof added to leaderboard!',
+    toastProofInvalid: 'Invalid run proof ({reason}).',
+
+    eventBannerTag: 'FOUNDRY EVENT',
+    eventResolvedTag: '✓ RESOLVED',
+    toastEventResolved: 'Event resolved: {name}',
+    toastEventNeedCash: 'Not enough Bullion for Choice A — try Choice B!',
+    toastEventRelicsFull: 'Relic rack is full (5/5) — choose Choice B!',
+
+    vaultHeading: 'Local Save Vault (3 Slots)',
+    vaultSlotEmpty: 'Empty Slot',
+    btnVaultSave: 'Save',
+    btnVaultLoad: 'Load',
+    btnDownloadSaveFile: '⬇ Download Backup',
+    cloudEndpointHeading: 'Real Backend / Cloud Server (Optional)',
+    cloudEndpointHint: 'Leave blank for offline mode, or enter your running `npm run server:backend` URL (e.g. http://127.0.0.1:8787) to verify DW26 keys, sync saves, and share live leaderboards.',
+    cloudEndpointPlaceholder: 'http://127.0.0.1:8787',
+    btnCloudPush: '☁ Push Save',
+    btnCloudPull: '☁ Pull Save',
+    toastVaultSaved: 'Saved profile & run to Slot #{slot}.',
+    toastVaultLoaded: 'Loaded Slot #{slot}!',
+    toastCloudPushed: '☁ Cloud save synced!',
+    toastCloudPulled: '☁ Cloud save restored!',
+    toastCloudError: 'Cloud sync failed ({reason}).',
+    toastKeyClaimedOther: 'This key was already claimed by another Foreman!'
   },
 
   vi: {
@@ -3903,8 +4336,8 @@ const UI_STRINGS = {
     magScrapOrb: 'Hủy bóng (${cost})',
 
     codexTitle: 'Từ điển Lò Đúc & Thành tựu',
-    tabPegs: 'Chốt (17)',
-    tabRelics: 'Cổ vật (20)',
+    tabPegs: 'Chốt (20)',
+    tabRelics: 'Cổ vật (23)',
     tabOrbs: 'Bóng (8)',
     tabBosses: 'Trùm (8)',
     tabAchievements: 'Thành tựu (12)',
@@ -4090,7 +4523,54 @@ const UI_STRINGS = {
     loadoutSortSlot: 'Xếp: Vị trí #',
     loadoutSortRarity: 'Xếp: Độ hiếm ↑',
     loadoutReplacingPeg: 'Đang lắp {glyph} {name} — chọn chốt bên dưới để thay thế:',
-    loadoutReplacingRelic: 'Đang đổi lấy {glyph} {name} (${cost}) — chọn cổ vật để thay thế:'
+    loadoutReplacingRelic: 'Đang đổi lấy {glyph} {name} (${cost}) — chọn cổ vật để thay thế:',
+
+    navLeaderboard: '🏆 BXH',
+    btnOpenLeaderboard: '🏆 Xem BXH',
+    leaderboardTitle: '🏆 Bảng Xếp Hạng Lò Đúc',
+    lbTabDaily: '📅 Thử thách Ngày',
+    lbTabAllTime: '🔥 Kỷ lục Gameplay',
+    lbColRank: '#',
+    lbColForeman: 'Quản đốc',
+    lbColMode: 'Chế độ',
+    lbColSector: 'Khu vực',
+    lbColBestDrop: 'Cú thả đỉnh',
+    lbColTotal: 'Tổng điểm',
+    lbBadgeBot: 'ĐỐI THỦ',
+    lbBadgeYou: 'BẠN',
+    lbBadgeFriend: 'MÃ THẬT',
+    lbEmpty: 'Chưa có kỷ lục nào — hoàn thành 1 ca trực hoặc nhập mã DWR1!',
+    labelCallsign: 'Tên:',
+    btnSaveCallsign: 'Lưu tên',
+    btnCopyRunProof: '📤 Chép mã thành tích',
+    btnImportRunProof: 'Nhập mã',
+    toastCallsignSaved: 'Đã đổi tên Quản đốc: {name}',
+    toastProofCopied: '📤 Đã sao chép mã thành tích có chữ ký!',
+    toastProofImported: '✓ Đã xác thực & thêm thành tích vào BXH!',
+    toastProofInvalid: 'Mã thành tích không hợp lệ ({reason}).',
+
+    eventBannerTag: 'SỰ KIỆN LÒ ĐÚC',
+    eventResolvedTag: '✓ ĐÃ XỬ LÝ',
+    toastEventResolved: 'Đã giải quyết sự kiện: {name}',
+    toastEventNeedCash: 'Không đủ Vàng thỏi cho lựa chọn A — hãy chọn B!',
+    toastEventRelicsFull: 'Khay Cổ vật đã đầy (5/5) — hãy chọn B!',
+
+    vaultHeading: 'Kho Lưu Cục Bộ (3 Khe)',
+    vaultSlotEmpty: 'Khe trống',
+    btnVaultSave: 'Lưu vào khe',
+    btnVaultLoad: 'Tải lại',
+    btnDownloadSaveFile: '⬇ Tải file sao lưu',
+    cloudEndpointHeading: 'Máy Chủ Backend / Đám Mây (Tùy chọn)',
+    cloudEndpointHint: 'Để trống nếu chơi ngoại tuyến, hoặc điền URL server tự chạy (`npm run server:backend`, VD: http://127.0.0.1:8787) để xác thực key DW26, lưu đám mây và đồng bộ BXH thật.',
+    cloudEndpointPlaceholder: 'http://127.0.0.1:8787',
+    btnCloudPush: '☁ Đẩy lên mây',
+    btnCloudPull: '☁ Kéo về máy',
+    toastVaultSaved: 'Đã lưu hồ sơ & lượt chơi vào Khe #{slot}.',
+    toastVaultLoaded: 'Đã tải dữ liệu từ Khe #{slot}!',
+    toastCloudPushed: '☁ Đã đồng bộ bản lưu lên máy chủ!',
+    toastCloudPulled: '☁ Đã khôi phục bản lưu từ máy chủ!',
+    toastCloudError: 'Lỗi đồng bộ máy chủ ({reason}).',
+    toastKeyClaimedOther: 'Mã này đã được tài khoản Quản đốc khác kích hoạt!'
   }
 };
 const VI_CATALOG_TRANSLATIONS = {
@@ -4179,6 +4659,21 @@ const VI_CATALOG_TRANSLATIONS = {
       name: 'Lăng kính Mặt trời',
       summary: 'Hất tung mọi bóng lên cao, nhân bản 1 bóng, +65 Tia lửa, ×1.25 Nhiệt (1/lượt)!',
       detail: 'Siêu phẩm ánh sáng nâng toàn bộ bóng trên bàn lên không trung và tạo thêm bản sao.'
+    },
+    magnet_vortex: {
+      name: 'Cuộn Xoáy Từ',
+      summary: 'Hút bóng vào trong & hất ngược lên (+32 Tia lửa, +0.45 Nhiệt, 2/lượt).',
+      detail: 'Tạo phễu từ trường 115px uốn quỹ đạo bóng về cụm combo trung tâm.'
+    },
+    echo_bell: {
+      name: 'Chuông Cộng Hưởng',
+      summary: 'Phát sóng âm kích hoạt từ xa 2 Chốt Công nghệ gần nhất (3/lượt)!',
+      detail: 'Kích hoạt chuỗi chốt lân cận không cần va chạm và nhận cộng hưởng từ Bánh răng.'
+    },
+    supernova_core: {
+      name: 'Lõi Siêu Tân Tinh',
+      summary: '+70 Tia lửa, ×1.38 Nhiệt, nổ plasma và hồi +1 Xung từ (1/lượt)!',
+      detail: 'Lò phản ứng sao tối thượng kết hợp nhân Nhiệt cấp số nhân với vụ nổ diện rộng.'
     }
   },
   relics: {
@@ -4281,6 +4776,21 @@ const VI_CATALOG_TRANSLATIONS = {
       name: 'Bộ Cộng hưởng Đa dạng',
       summary: 'Mỗi loại Chốt Công nghệ khác nhau chạm trong lượt nhân Nhiệt ×1.12!',
       detail: 'Chạm 6 loại chốt khác nhau trong một lượt sẽ nhân tổng Nhiệt ×1.97!'
+    },
+    echo_tuner: {
+      name: 'Âm Thoa Cộng Hưởng',
+      summary: 'Mỗi 8 lần nảy trong 1 lượt vang lên +55 Tia lửa và +1.4 Nhiệt.',
+      detail: 'Biến chuỗi nảy dài thành các đợt sóng cộng hưởng nhịp nhàng.'
+    },
+    amp_conduit: {
+      name: 'Cáp Dẫn Khuếch Đại',
+      summary: 'Bánh răng Khuếch đại tăng +85% (thay vì +50%) và thưởng +$2 mỗi vòng.',
+      detail: 'Cường hóa toàn bộ mạng lưới Bánh răng Khuếch đại trên bàn máy.'
+    },
+    phoenix_crucible: {
+      name: 'Nồi Nung Phượng Hoàng',
+      summary: 'Đạt Combo 20× trong lượt nhân ×1.35 Nhiệt, tạo 1 bóng sao và +1 Xung từ!',
+      detail: 'Thưởng lớn cho bàn máy giàu combo bằng cú bùng nổ giữa lượt.'
     }
   },
   orbs: {
@@ -4398,6 +4908,44 @@ const VI_CATALOG_TRANSLATIONS = {
     overclock: {
       name: 'Quá tải Bậc thầy',
       summary: 'Định mức khắc nghiệt 1.5×, vốn đầu $5. Đòi hỏi phối hợp chặt chẽ.'
+    }
+  },
+  events: {
+    molten_surge: {
+      name: 'Sóng Dung Nham',
+      desc: 'Xỉ nung quá nhiệt tràn qua rãnh trên. Tận dụng hoặc xả áp ngay.',
+      choiceA: 'Tôi 2 Chốt Công nghệ (+18 Tia lửa vĩnh viễn)',
+      choiceB: 'Xả hơi nhận +$6 Vàng thỏi'
+    },
+    rogue_tinkerer: {
+      name: 'Thợ Máy Lang Thang',
+      desc: 'Một thợ cơ khí đề nghị nâng cấp 1 chốt sắt thường trên bàn.',
+      choiceA: 'Trả $3 → Nâng 1 Chốt Sắt thành Chốt Hiếm',
+      choiceB: 'Thu hồi linh kiện (+$4 Vàng thỏi)'
+    },
+    volatile_capacitor: {
+      name: 'Tụ Điện Bất Ổn',
+      desc: 'Máy phát bất ổn đang rung cạnh băng đạn bóng của bạn.',
+      choiceA: 'Nhân bản ngẫu nhiên 1 bóng trong Băng đạn',
+      choiceB: 'Tăng +10 Tia lửa vĩnh viễn cho mọi Chốt Công nghệ'
+    },
+    guild_auditor: {
+      name: 'Kiểm Toán Công Hội',
+      desc: 'Công hội Lò Đúc duyệt sổ và đưa ra đề nghị cung ứng đặc biệt.',
+      choiceA: 'Trả $4 → Nhận 1 Cổ vật Khá/Hiếm (<5 ô)',
+      choiceB: 'Nhận trợ cấp +$5 Vàng thỏi'
+    },
+    overclock_rite: {
+      name: 'Nghi Thức Ép Xung',
+      desc: 'Đẩy pít-tông vượt vạch đỏ hoặc làm mát để đổi đồ rẻ hơn.',
+      choiceA: '+1 Lượt thả ở vòng tiếp theo',
+      choiceB: '+$5 Vàng thỏi & lần Đổi Xưởng kế tiếp miễn phí'
+    },
+    prism_convergence: {
+      name: 'Hội Tụ Lăng Kính',
+      desc: 'Bụi mặt trời kết tinh các chốt sắt trống trên bàn.',
+      choiceA: 'Biến 2 Chốt Sắt thành Chốt Khá hiếm miễn phí',
+      choiceB: 'Gom bụi lăng kính (+$6 Vàng thỏi)'
     }
   },
   achievements: {
@@ -4656,6 +5204,11 @@ function localizeStake(lang, def) {
 function localizeAchievement(lang, def) {
   if (!def || lang !== 'vi') return def;
   const tr = VI_CATALOG_TRANSLATIONS.achievements[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+function localizeEvent(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.events && VI_CATALOG_TRANSLATIONS.events[def.id];
   return tr ? { ...def, ...tr } : def;
 }
 
@@ -4974,6 +5527,19 @@ function createDropSimulation({
       addHeat(2.0);
       emit('popup', { x, y: y - 18, text: 'DYNAMO +2.0×', kind: 'heat' });
     }
+    if (hasRelic('echo_tuner') && totalBounces % 8 === 0) {
+      addSparks(55);
+      addHeat(1.4);
+      emit('sonic_ring', { x, y, color: '#38b2ac' });
+      emit('popup', { x, y: y - 20, text: 'ECHO +55/+1.4×', kind: 'sparks' });
+    }
+    if (hasRelic('phoenix_crucible') && totalBounces === 20) {
+      multHeat(1.35);
+      pulseCharges += 1;
+      if (orbs[0]) spawnCloneOrb(orbs[0], 10, -240);
+      emit('sonic_ring', { x, y, color: '#f97316' });
+      emit('popup', { x, y: y - 24, text: 'PHOENIX ×1.35 +1⚡!', kind: 'mult' });
+    }
     if (bossId === 'armor_plating' && totalBounces % 8 === 0 && armorCracks < 4) {
       armorCracks += 1;
       multHeat(1.2);
@@ -5112,7 +5678,7 @@ function createDropSimulation({
         incrementBounceCounter(peg.x, peg.y, false);
       }
 
-      const ampMult = 1 + 0.5 * peg.ampCount;
+      const ampMult = 1 + (hasRelic('amp_conduit') ? 0.85 : 0.5) * peg.ampCount;
       let pegSparks = (def.sparks + (peg.bonusSparks || 0)) * ampMult;
       if (bossId === 'the_dampener' && peg.type === 'iron_pin') {
         pegSparks = 0;
@@ -5276,6 +5842,46 @@ function createDropSimulation({
           }
           break;
         }
+        case 'magnet_vortex': {
+          if (strikingOrb && peg.specialUses < 2) {
+            peg.specialUses += 1;
+            strikingOrb.vy = Math.min(strikingOrb.vy, -235);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 8, maxRadius: 95, alpha: 1, color: '#38b2ac' });
+            emit('sonic_ring', { x: peg.x, y: peg.y, color: '#38b2ac' });
+            emit('popup', { x: peg.x, y: peg.y - 16, text: 'VORTEX SLING!', kind: 'sparks' });
+          }
+          break;
+        }
+        case 'echo_bell': {
+          if (peg.specialUses < 3 && depth < 2) {
+            peg.specialUses += 1;
+            if (peg.ampCount > 0) addHeat(0.35 * peg.ampCount);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 10, maxRadius: 130, alpha: 1, color: '#ecc94b' });
+            emit('sonic_ring', { x: peg.x, y: peg.y, color: '#ecc94b' });
+            const targets = runtimePegs
+              .map((rp, idx) => ({ rp, idx, d: Math.hypot(rp.x - peg.x, rp.y - peg.y) }))
+              .filter((t) => t.idx !== pegIndex && t.rp.type !== 'iron_pin' && t.d <= 155)
+              .sort((a, b) => a.d - b.d)
+              .slice(0, 2);
+            for (const t of targets) {
+              visualArcs.push({ x1: peg.x, y1: peg.y, x2: t.rp.x, y2: t.rp.y, alpha: 1, color: '#ecc94b' });
+              activatePeg(t.idx, null, true, depth + 1);
+            }
+            emit('popup', { x: peg.x, y: peg.y - 18, text: 'RESONANCE ♪', kind: 'mult' });
+          }
+          break;
+        }
+        case 'supernova_core': {
+          if (peg.specialUses < 1 && depth < 2) {
+            peg.specialUses += 1;
+            multHeat(def.heatMult);
+            pulseCharges += 1;
+            triggerExplosion(peg.x, peg.y, pegIndex, depth);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 14, maxRadius: 175, alpha: 1, color: '#f97316' });
+            emit('popup', { x: peg.x, y: peg.y - 20, text: 'SUPERNOVA ×1.38 +1⚡!', kind: 'mult' });
+          }
+          break;
+        }
         default:
           break;
       }
@@ -5436,6 +6042,19 @@ function createDropSimulation({
               gp.specialUses += 1;
               addSparks(6);
             }
+          }
+        }
+
+        // Vortex Coil continuous gentle magnetic pull
+        for (const vp of runtimePegs) {
+          if (vp.type !== 'magnet_vortex') continue;
+          const dx = vp.x - orb.x;
+          const dy = vp.y - orb.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > orb.radius + vp.radius + 2 && dist < 115) {
+            const pull = (1 - dist / 115) * 195;
+            orb.vx += (dx / dist) * pull * dt;
+            orb.vy += (dy / dist) * pull * dt;
           }
         }
 
@@ -5859,6 +6478,7 @@ function createNewRun({
     shop: null,
     bailoutUsed: false,
     recordedToProfile: false,
+    bonusDropsNextRound: 0,
     stats: {
       roundsCleared: 0,
       totalDropsFired: 0,
@@ -6019,7 +6639,8 @@ function commitDropResult(run, summary, profile = null) {
     }
 
     // Compute payout & generate Workshop Shop
-    const baseWage = run.roundInSector === 3 ? 6 : run.roundInSector === 2 ? 5 : 4;
+    const ampConduitBonus = run.relics.includes('amp_conduit') && run.pegs.some((p) => p.type === 'amplifier_gear') ? 2 : 0;
+    const baseWage = (run.roundInSector === 3 ? 6 : run.roundInSector === 2 ? 5 : 4) + ampConduitBonus;
     const unusedRate = run.relics.includes('scrap_recycler') ? 4 : 2;
     const unusedBonus = run.dropsRemaining * unusedRate;
     const interestCap = run.relics.includes('compound_ledger') ? 10 : 5;
@@ -6107,6 +6728,7 @@ function generateWorkshopShop(run) {
     rerollCost: 2,
     adSupplyClaimed: false,
     adRerollClaimed: false,
+    foundryEvent: run.mode === 'sandbox' ? null : { id: rng.pick(FOUNDRY_EVENTS).id, resolved: false, chosen: null },
     pendingPegInstall: null // { source: 'blueprint'|'shop'|'sandbox', offerIndex, pegTypeId }
   };
 }
@@ -6410,7 +7032,8 @@ function advanceToNextRound(run) {
   const activeBossId = run.roundInSector === 3 ? run.sectorBossId : null;
   run.targetQuota = computeRoundQuota(run.sector, run.roundInSector, run.stakeId, activeBossId);
   run.roundOutput = 0;
-  run.dropsRemaining = computeMaxDropsForRound(run.stakeId, run.relics);
+  run.dropsRemaining = computeMaxDropsForRound(run.stakeId, run.relics) + (run.bonusDropsNextRound || 0);
+  run.bonusDropsNextRound = 0;
   run.dropsUsedThisRound = 0;
   run.cyclesRemaining = 2;
   run.orbQueue = rng.shuffle(run.magazine);
@@ -6452,6 +7075,8 @@ function recordRunToProfile(run, profile, won = false) {
     round: run.roundInSector,
     totalOutput: run.stats.totalOutput,
     bestDrop: run.stats.bestSingleDrop,
+    highestCombo: run.stats.highestCombo || 0,
+    callsign: profile.callsign || 'FOREMAN',
     relics: [...run.relics]
   };
   const history = profile.recentRuns || [];
@@ -6460,6 +7085,132 @@ function recordRunToProfile(run, profile, won = false) {
   } else {
     profile.recentRuns = [summaryEntry, ...history].slice(0, 12);
   }
+  const lb = Array.isArray(profile.leaderboardRuns) ? [...profile.leaderboardRuns] : [];
+  const existingIdx = alreadyRecorded
+    ? lb.findIndex((e) => !e.isImported && !e.isBot && e.seed === run.seedCode && e.date === summaryEntry.date)
+    : -1;
+  if (existingIdx >= 0) lb[existingIdx] = summaryEntry;
+  else lb.push(summaryEntry);
+  lb.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+  profile.leaderboardRuns = lb.slice(0, 25);
+}
+function resolveFoundryEvent(run, choiceKey, profile = null) {
+  if (!run || run.phase !== 'shop' || !run.shop || !run.shop.foundryEvent) return { ok: false, reason: 'none' };
+  const evState = run.shop.foundryEvent;
+  if (evState.resolved) return { ok: false, reason: 'resolved' };
+  const evId = evState.id;
+  const choice = choiceKey === 'B' ? 'B' : 'A';
+  const rng = getRunRng(run);
+
+  const pickPegIdsByRarity = (rarities) => DRAFTABLE_PEG_IDS.filter((id) => rarities.includes(PEG_TYPES[id].rarity));
+  const ironPins = run.pegs.filter((p) => p.type === 'iron_pin');
+  const gadgets = run.pegs.filter((p) => p.type !== 'iron_pin');
+
+  if (evId === 'molten_surge') {
+    if (choice === 'A') {
+      const pool = gadgets.length > 0 ? rng.shuffle(gadgets).slice(0, 2) : rng.shuffle(run.pegs).slice(0, 2);
+      for (const peg of pool) peg.bonusSparks = (peg.bonusSparks || 0) + 18;
+    } else {
+      run.cash += 6;
+    }
+  } else if (evId === 'rogue_tinkerer') {
+    if (choice === 'A') {
+      if (run.cash < 3 && run.mode !== 'sandbox') return { ok: false, reason: 'cash' };
+      if (run.mode !== 'sandbox') run.cash -= 3;
+      const target = ironPins.length > 0 ? rng.pick(ironPins) : rng.pick(run.pegs);
+      const rareId = rng.pick(pickPegIdsByRarity(['rare']));
+      if (target && rareId) {
+        target.type = rareId;
+        if (profile && !profile.discoveredPegs.includes(rareId)) profile.discoveredPegs.push(rareId);
+      }
+    } else {
+      run.cash += 4;
+    }
+  } else if (evId === 'volatile_capacitor') {
+    if (choice === 'A') {
+      const orbId = rng.pick(run.magazine);
+      if (orbId) {
+        run.magazine.push(orbId);
+        run.orbQueue = rng.shuffle(run.magazine);
+      }
+    } else {
+      for (const peg of gadgets) peg.bonusSparks = (peg.bonusSparks || 0) + 10;
+      if (gadgets.length === 0) run.cash += 4;
+    }
+  } else if (evId === 'guild_auditor') {
+    if (choice === 'A') {
+      if (run.relics.length >= 5) return { ok: false, reason: 'relics_full' };
+      if (run.cash < 4 && run.mode !== 'sandbox') return { ok: false, reason: 'cash' };
+      const pool = RELICS.filter((r) => (r.rarity === 'uncommon' || r.rarity === 'rare') && !run.relics.includes(r.id));
+      if (pool.length === 0) return { ok: false, reason: 'relics_full' };
+      if (run.mode !== 'sandbox') run.cash -= 4;
+      const picked = rng.pick(pool);
+      run.relics.push(picked.id);
+      if (profile && !profile.discoveredRelics.includes(picked.id)) profile.discoveredRelics.push(picked.id);
+    } else {
+      run.cash += 5;
+    }
+  } else if (evId === 'overclock_rite') {
+    if (choice === 'A') {
+      run.bonusDropsNextRound = (run.bonusDropsNextRound || 0) + 1;
+    } else {
+      run.cash += 5;
+      run.shop.rerollCost = 0;
+    }
+  } else if (evId === 'prism_convergence') {
+    if (choice === 'A') {
+      const pool = ironPins.length > 0 ? rng.shuffle(ironPins).slice(0, 2) : rng.shuffle(run.pegs).slice(0, 2);
+      const uncPool = pickPegIdsByRarity(['uncommon']);
+      for (const peg of pool) {
+        const pid = rng.pick(uncPool);
+        if (pid) {
+          peg.type = pid;
+          if (profile && !profile.discoveredPegs.includes(pid)) profile.discoveredPegs.push(pid);
+        }
+      }
+    } else {
+      run.cash += 6;
+    }
+  } else {
+    return { ok: false, reason: 'unknown' };
+  }
+
+  evState.resolved = true;
+  evState.chosen = choice;
+  syncRunRng(run, rng);
+  return { ok: true, eventId: evId, choiceKey: choice };
+}
+function generateDailyRivalEntries(seedCode) {
+  const rng = createRng(`${seedCode}:rivals`);
+  const names = ['VULCAN-7', 'BRASS-OWL', 'KILN-ACE', 'TUNGSTEN', 'ARC-SMITH', 'IRON-99'];
+  const today = new Date().toISOString().slice(0, 10);
+  const relicIds = RELICS.map((r) => r.id);
+  return names
+    .map((name, idx) => {
+      const tier = 5 - idx; // spread from contender to top ace
+      const won = tier >= 3;
+      const sector = won ? 8 : rng.int(4, 7);
+      const round = won ? 3 : rng.int(1, 3);
+      const totalOutput = Math.round((won ? 28000 : 8500) + tier * 24000 + rng.range(1000, 16000));
+      const bestDrop = Math.round(totalOutput * rng.range(0.24, 0.44));
+      return {
+        date: today,
+        mode: 'daily',
+        seed: seedCode,
+        tableId: 'standard_mill',
+        stakeId: 'foreman',
+        won,
+        sector,
+        round,
+        totalOutput,
+        bestDrop,
+        highestCombo: rng.int(12 + tier * 3, 22 + tier * 5),
+        callsign: name,
+        isBot: true,
+        relics: rng.shuffle(relicIds).slice(0, rng.int(2, 4))
+      };
+    })
+    .sort((a, b) => b.totalOutput - a.totalOutput);
 }
 
 /* ------------------------------------------------------------------ */
@@ -6630,6 +7381,12 @@ class SoundEngine {
     this.droneNodes.gain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
   }
 
+  setComboIntensity(combo = 0) {
+    if (!this.droneNodes || !this.ctx) return;
+    const targetFreq = 190 + Math.min(240, Math.max(0, combo) * 7);
+    this.droneNodes.filter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.12);
+  }
+
   playTone({ freq = 440, type = 'triangle', duration = 0.12, gainScale = 1, slideTo = null, delay = 0 }) {
     const baseGain = this.getEffectiveSfxGain() * gainScale;
     if (baseGain <= 0.0005 || !this.ctx) return;
@@ -6675,7 +7432,16 @@ class SoundEngine {
     const idx = Math.min(PENTATONIC_HZ.length - 1, Math.max(0, combo - 1));
     const freq = PENTATONIC_HZ[idx];
 
-    if (pegType === 'blaze_coil' || pegType === 'thermal_mult' || pegType === 'overclock_core') {
+    if (pegType === 'magnet_vortex') {
+      this.playTone({ freq: freq * 0.8, slideTo: freq * 1.45, type: 'sine', duration: 0.15, gainScale: 0.65 });
+    } else if (pegType === 'echo_bell') {
+      this.playTone({ freq, type: 'sine', duration: 0.22, gainScale: 0.6 });
+      this.playTone({ freq: freq * 2.0, type: 'sine', duration: 0.18, gainScale: 0.35, delay: 0.015 });
+      this.playTone({ freq: freq * 2.98, type: 'sine', duration: 0.16, gainScale: 0.22, delay: 0.03 });
+    } else if (pegType === 'supernova_core') {
+      this.playTone({ freq: 95, slideTo: 36, type: 'sawtooth', duration: 0.26, gainScale: 0.85 });
+      this.playTone({ freq: freq * 1.5, type: 'triangle', duration: 0.24, gainScale: 0.65, delay: 0.02 });
+    } else if (pegType === 'blaze_coil' || pegType === 'thermal_mult' || pegType === 'overclock_core') {
       this.playTone({ freq: freq * 1.12, type: 'sawtooth', duration: 0.11, gainScale: 0.45 });
       this.playTone({ freq: freq * 1.5, type: 'triangle', duration: 0.14, gainScale: 0.55 });
     } else if (pegType === 'forge_anvil') {
@@ -6752,6 +7518,21 @@ class SoundEngine {
       this.playTone({ freq, type: 'sawtooth', duration: 0.24, gainScale: 0.45, delay: idx * 0.11 });
     });
   }
+
+  playEventResolve() {
+    this.unlock();
+    const notes = [392.0, 523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      this.playTone({ freq, type: 'triangle', duration: 0.24, gainScale: 0.65, delay: idx * 0.04 });
+    });
+  }
+
+  playComboMilestone(tier = 1) {
+    const base = tier >= 3 ? [1046.5, 1318.51, 1567.98, 2093.0] : tier === 2 ? [783.99, 1046.5, 1318.51] : [587.33, 783.99, 1046.5];
+    base.forEach((freq, idx) => {
+      this.playTone({ freq, type: 'sine', duration: 0.18, gainScale: 0.55, delay: idx * 0.045 });
+    });
+  }
 }
 
 
@@ -6775,6 +7556,14 @@ class CanvasRenderer {
     this.themeId = 'classic_iron';
     this.particles = [];
     this.popups = [];
+    this.hitRings = [];
+    this.embers = Array.from({ length: 14 }, (_, i) => ({
+      x: 70 + ((i * 37) % 460),
+      y: 120 + ((i * 53) % 470),
+      vy: 14 + (i % 4) * 6,
+      r: 1.2 + (i % 3) * 0.6,
+      phase: i
+    }));
     this.gateFlares = new Array(7).fill(0);
     this.shakeTime = 0;
     this.shakeIntensity = 0;
@@ -6950,9 +7739,27 @@ class CanvasRenderer {
           if (ev.pegType !== 'iron_pin' || ev.combo % 3 === 1) {
             this.spawnPopup(ev.x, ev.y - 10, ev.label, ev.heatAdd >= 0.5 ? 'heat' : 'sparks');
           }
+          if (ev.pegType !== 'iron_pin' && !settings.reducedMotion) {
+            this.hitRings.push({
+              x: ev.x,
+              y: ev.y,
+              r: def.radius,
+              maxR: def.radius + 24,
+              life: 1,
+              color: def.accent || def.color
+            });
+          }
           if (ev.heatAdd >= 1.0) {
             this.triggerShake(2.5, 0.08, settings);
           }
+          break;
+        }
+        case 'sonic_ring': {
+          if (!settings.reducedMotion) {
+            this.hitRings.push({ x: ev.x, y: ev.y, r: 10, maxR: 68, life: 1, color: ev.color || '#ecc94b' });
+            this.hitRings.push({ x: ev.x, y: ev.y, r: 18, maxR: 98, life: 0.85, color: ev.color || '#38b2ac' });
+          }
+          this.spawnParticles(ev.x, ev.y, ev.color || '#ecc94b', 10, 155, settings);
           break;
         }
         case 'popup':
@@ -7007,6 +7814,21 @@ class CanvasRenderer {
       pt.vy += 280 * dt;
       pt.life -= pt.decay * dt;
       if (pt.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.hitRings.length - 1; i >= 0; i--) {
+      const hr = this.hitRings[i];
+      hr.r += (hr.maxR - hr.r) * Math.min(1, dt * 11);
+      hr.life -= dt * 2.8;
+      if (hr.life <= 0) this.hitRings.splice(i, 1);
+    }
+    for (const em of this.embers) {
+      em.y -= em.vy * dt;
+      em.x += Math.sin(this.ambientTime * 1.4 + em.phase) * 8 * dt;
+      if (em.y < 60) {
+        em.y = GATE_TOP_Y - 12;
+        em.x = WALL_LEFT + 20 + ((em.x + 113) % (WALL_RIGHT - WALL_LEFT - 40));
+      }
     }
 
     for (let i = this.popups.length - 1; i >= 0; i--) {
@@ -7086,7 +7908,32 @@ class CanvasRenderer {
       ctx.setLineDash([]);
     }
 
+    // Subtle drifting foundry embers + Combo Overdrive chamber glow
+    if (!settings.reducedMotion) {
+      const theme = this.getTheme();
+      ctx.save();
+      for (const em of this.embers) {
+        ctx.globalAlpha = 0.16 + 0.1 * Math.sin(this.ambientTime * 2 + em.phase);
+        ctx.fillStyle = theme.carriageStroke;
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     const snap = activeSim ? activeSim.getSnapshot() : null;
+    const liveCombo = snap ? snap.totalBounces || 0 : 0;
+    if (liveCombo >= 10 && !settings.reducedMotion) {
+      const glowColor = liveCombo >= 30 ? '#f97316' : liveCombo >= 20 ? '#ecc94b' : '#3fb8a8';
+      const pulse = 0.18 + 0.12 * Math.sin(this.ambientTime * 8);
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.globalAlpha = pulse;
+      ctx.lineWidth = liveCombo >= 20 ? 5 : 3;
+      ctx.strokeRect(WALL_LEFT + 3, 39, WALL_RIGHT - WALL_LEFT - 6, GATE_TOP_Y - 42);
+      ctx.restore();
+    }
     const pegs = snap ? snap.pegs : run ? run.pegs : [];
     const { links, ampCounts } = snap
       ? { links: snap.links, ampCounts: pegs.map((p) => p.ampCount || 0) }
@@ -7200,6 +8047,14 @@ class CanvasRenderer {
       const flare = this.gateFlares[gi] || 0;
 
       ctx.save();
+      if (flare > 0.05 && g.mult >= 2 && !settings.reducedMotion) {
+        const beamGrad = ctx.createLinearGradient(0, GATE_TOP_Y, 0, GATE_TOP_Y - 68);
+        beamGrad.addColorStop(0, g.color);
+        beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = beamGrad;
+        ctx.globalAlpha = flare * 0.36;
+        ctx.fillRect(gx + 4, GATE_TOP_Y - 68, gateWidth - 8, 68);
+      }
       ctx.fillStyle = g.color;
       ctx.globalAlpha = 0.22 + flare * 0.45;
       ctx.fillRect(gx + 2, GATE_TOP_Y + 4, gateWidth - 4, 62);
@@ -7401,6 +8256,18 @@ class CanvasRenderer {
       }
     }
 
+    // 9.5 Expanding Gadget & Sonic Hit Rings
+    for (const hr of this.hitRings) {
+      ctx.save();
+      ctx.strokeStyle = hr.color;
+      ctx.globalAlpha = Math.max(0, hr.life * 0.72);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(hr.x, hr.y, hr.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 10. Particles
     for (const pt of this.particles) {
       ctx.fillStyle = pt.color;
@@ -7477,6 +8344,9 @@ class AppController {
     this.activeLoadoutTab = 'pegs';
     this.loadoutSortByRarity = false;
     this.activeStoreTab = 'themes';
+    this.activeLeaderboardTab = 'daily';
+    this.cloudLeaderboardCache = [];
+    this.lastComboMilestoneTier = 0;
     this.storeOpenerEl = null;
     this.adBreakCancel = null;
     this.touchAimState = null;
@@ -7584,6 +8454,7 @@ class AppController {
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
     if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
     if (!this.el.modalStore.hidden) this.renderStoreModal();
+    if (!this.el.modalLeaderboard.hidden) this.renderLeaderboardModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -7738,6 +8609,18 @@ class AppController {
       adBreakBar: $('ad-break-bar'),
       adBreakTimer: $('ad-break-timer'),
       btnCancelAdBreak: $('btn-cancel-ad-break'),
+      btnOpenLeaderboard: $('btn-open-leaderboard'),
+      btnEndgameLeaderboard: $('btn-endgame-leaderboard'),
+      workshopEventBox: $('workshop-event-box'),
+      modalLeaderboard: $('modal-leaderboard'),
+      btnCloseLeaderboard: $('btn-close-leaderboard'),
+      leaderboardTabs: $('leaderboard-tabs'),
+      inputLbCallsign: $('input-lb-callsign'),
+      btnSaveCallsign: $('btn-save-callsign'),
+      leaderboardTableWrap: $('leaderboard-table-wrap'),
+      btnCopyRunProof: $('btn-copy-run-proof'),
+      inputRunProof: $('input-run-proof'),
+      btnImportRunProof: $('btn-import-run-proof'),
       toastContainer: $('toast-container')
     };
   }
@@ -7919,6 +8802,7 @@ class AppController {
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        this.el.modalLeaderboard.hidden = true;
         if (!this.el.modalStore.hidden) this.closeStoreModal();
         if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
@@ -8133,6 +9017,127 @@ class AppController {
         saveProfile(this.profile);
       });
     }
+
+    // Leaderboard controls & backdrop light-dismiss (modern-web-guidance)
+    if (this.el.btnOpenLeaderboard) {
+      this.el.btnOpenLeaderboard.addEventListener('click', () => {
+        const defaultTab = this.run && this.run.mode === 'daily' ? 'daily' : 'alltime';
+        this.openLeaderboardModal(defaultTab);
+      });
+    }
+    if (this.el.btnEndgameLeaderboard) {
+      this.el.btnEndgameLeaderboard.addEventListener('click', () => {
+        this.el.modalEndgame.hidden = true;
+        const defaultTab = this.run && this.run.mode === 'daily' ? 'daily' : 'alltime';
+        this.openLeaderboardModal(defaultTab);
+      });
+    }
+    if (this.el.btnCloseLeaderboard) {
+      this.el.btnCloseLeaderboard.addEventListener('click', () => {
+        this.el.modalLeaderboard.hidden = true;
+      });
+    }
+    if (this.el.leaderboardTabs) {
+      this.el.leaderboardTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-lb-tab]');
+        if (!btn) return;
+        this.sound.playClick();
+        this.activeLeaderboardTab = btn.dataset.lbTab === 'alltime' ? 'alltime' : 'daily';
+        this.renderLeaderboardModal();
+      });
+    }
+    if (this.el.btnSaveCallsign) {
+      this.el.btnSaveCallsign.addEventListener('click', () => {
+        const cleaned = String(this.el.inputLbCallsign.value || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9 _-]/g, '')
+          .slice(0, 14) || 'FOREMAN';
+        this.profile.callsign = cleaned;
+        this.el.inputLbCallsign.value = cleaned;
+        saveProfile(this.profile);
+        this.sound.playClick();
+        this.showToast(this.tr('toastCallsignSaved', { name: cleaned }));
+        this.renderLeaderboardModal();
+      });
+    }
+    if (this.el.btnCopyRunProof) {
+      this.el.btnCopyRunProof.addEventListener('click', () => {
+        const todaySeed = getTodayDailySeed();
+        const runs = Array.isArray(this.profile.leaderboardRuns) ? this.profile.leaderboardRuns : [];
+        const ownRuns = runs.filter((r) => !r.isImported);
+        const candidates = this.activeLeaderboardTab === 'daily'
+          ? ownRuns.filter((r) => r.mode === 'daily' && r.seed === todaySeed)
+          : ownRuns;
+        const best = candidates[0] || ownRuns[0] || (this.run
+          ? {
+              mode: this.run.mode,
+              seed: this.run.seedCode,
+              tableId: this.run.tableId,
+              stakeId: this.run.stakeId,
+              won: this.run.phase === 'victory',
+              sector: this.run.sector,
+              round: this.run.roundInSector,
+              totalOutput: (this.run.stats && this.run.stats.totalOutput) || 0,
+              bestDrop: (this.run.stats && this.run.stats.bestSingleDrop) || 0,
+              highestCombo: (this.run.stats && this.run.stats.highestCombo) || 0,
+              relics: this.run.relics || []
+            }
+          : null);
+        if (!best) {
+          this.showToast(this.tr('lbEmpty'));
+          return;
+        }
+        const proof = exportRunProof(best, this.profile.callsign);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(proof).catch(() => {});
+        }
+        if (this.el.inputRunProof) this.el.inputRunProof.value = proof;
+        this.sound.playClick();
+        this.showToast(this.tr('toastProofCopied'));
+      });
+    }
+    if (this.el.btnImportRunProof) {
+      this.el.btnImportRunProof.addEventListener('click', () => {
+        const res = importRunProof(this.el.inputRunProof.value);
+        if (!res.ok) {
+          this.showToast(this.tr('toastProofInvalid', { reason: res.reason }));
+          return;
+        }
+        if (!Array.isArray(this.profile.leaderboardRuns)) this.profile.leaderboardRuns = [];
+        const e = { ...res.entry, isImported: true };
+        const dup = this.profile.leaderboardRuns.some(
+          (x) => x.callsign === e.callsign && x.seed === e.seed && x.totalOutput === e.totalOutput && x.date === e.date
+        );
+        if (!dup) {
+          this.profile.leaderboardRuns.push(e);
+          this.profile.leaderboardRuns.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+          this.profile.leaderboardRuns = this.profile.leaderboardRuns.slice(0, 25);
+          saveProfile(this.profile);
+        }
+        this.el.inputRunProof.value = '';
+        this.sound.playRoundClear();
+        this.showToast(this.tr('toastProofImported'));
+        this.renderLeaderboardModal();
+      });
+    }
+
+    [
+      this.el.modalGuide,
+      this.el.modalMagazine,
+      this.el.modalCodex,
+      this.el.modalSettings,
+      this.el.modalLoadout,
+      this.el.modalLeaderboard,
+      this.el.modalStore
+    ].forEach((backdrop) => {
+      if (!backdrop) return;
+      backdrop.addEventListener('click', (e) => {
+        if (e.target !== backdrop) return;
+        if (backdrop === this.el.modalStore) this.closeStoreModal();
+        else backdrop.hidden = true;
+      });
+    });
 
     // Store, rewarded placements & ad-break controls
     this.el.btnOpenStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnOpenStore));
@@ -8433,6 +9438,7 @@ class AppController {
       !this.el.modalSettings.hidden ||
       !this.el.modalEndgame.hidden ||
       !this.el.modalStore.hidden ||
+      !this.el.modalLeaderboard.hidden ||
       !this.el.modalAdBreak.hidden
     );
   }
@@ -8755,6 +9761,16 @@ class AppController {
           break;
         }
       }
+      if (this.activeSim) {
+        const snap = this.activeSim.getSnapshot();
+        const bounces = snap.totalBounces || 0;
+        this.sound.setComboIntensity(bounces);
+        const tier = bounces >= 30 ? 3 : bounces >= 20 ? 2 : bounces >= 10 ? 1 : 0;
+        if (tier > this.lastComboMilestoneTier) {
+          this.lastComboMilestoneTier = tier;
+          this.sound.playComboMilestone(tier);
+        }
+      }
       this.syncLiveOdometer();
     }
 
@@ -8785,12 +9801,15 @@ class AppController {
       else if (ev.type === 'split') this.sound.playSplit();
       else if (ev.type === 'explosion') this.sound.playExplosion();
       else if (ev.type === 'lightning') this.sound.playLightning();
+      else if (ev.type === 'sonic_ring') this.sound.playPegHit(14, 'echo_bell');
       else if (ev.type === 'gate_enter') this.sound.playGate(ev.mult);
     }
   }
 
   onDropFinished(summary) {
     if (!this.run) return;
+    this.sound.setComboIntensity(0);
+    this.lastComboMilestoneTier = 0;
     const lang = this.getLang();
     const { outcome, newlyUnlocked } = commitDropResult(this.run, summary, this.profile);
     saveProfile(this.profile);
@@ -8815,11 +9834,13 @@ class AppController {
       notifyPortalLifecycle('gameplayStop');
       this.sound.playVictory();
       this.finishTutorial(false);
+      this.maybeUploadLatestRunToCloud();
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
       notifyPortalLifecycle('gameplayStop');
       this.sound.playGameOver();
       this.finishTutorial(false);
+      this.maybeUploadLatestRunToCloud();
       this.openEndgameModal(false);
     } else {
       this.advanceTutorialOnEvent('drop_finished');
@@ -9181,6 +10202,49 @@ class AppController {
         <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
         <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
+    }
+
+    const evState = shop.foundryEvent;
+    if (this.el.workshopEventBox) {
+      const rawEv = evState ? FOUNDRY_EVENTS.find((e) => e.id === evState.id) : null;
+      if (!rawEv) {
+        this.el.workshopEventBox.hidden = true;
+        this.el.workshopEventBox.innerHTML = '';
+      } else {
+        const ev = localizeEvent(lang, rawEv);
+        const tag = evState.resolved ? this.tr('eventResolvedTag') : this.tr('eventBannerTag');
+        this.el.workshopEventBox.hidden = false;
+        this.el.workshopEventBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong class="text-brass">${ev.glyph} ${ev.name}</strong>
+            <span class="badge ${evState.resolved ? 'badge-mint' : 'badge-brass'}">${tag}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:4px;">${ev.desc}</div>
+          <div class="foundry-event-actions">
+            <button type="button" class="btn btn-sm ${evState.chosen === 'A' ? 'btn-teal' : 'btn-primary'}" data-event-choice="A" ${evState.resolved ? 'disabled' : ''}>A: ${ev.choiceA}</button>
+            <button type="button" class="btn btn-sm ${evState.chosen === 'B' ? 'btn-teal' : ''}" data-event-choice="B" ${evState.resolved ? 'disabled' : ''}>B: ${ev.choiceB}</button>
+          </div>
+        `;
+        if (!evState.resolved) {
+          this.el.workshopEventBox.querySelectorAll('[data-event-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const res = resolveFoundryEvent(this.run, btn.dataset.eventChoice, this.profile);
+              if (res.ok) {
+                this.sound.playEventResolve();
+                saveProfile(this.profile);
+                this.persistActiveRun();
+                this.showToast(this.tr('toastEventResolved', { name: ev.name }));
+                this.syncAllUI();
+                this.renderWorkshopPanel();
+              } else if (res.reason === 'cash') {
+                this.showToast(this.tr('toastEventNeedCash'));
+              } else if (res.reason === 'relics_full') {
+                this.showToast(this.tr('toastEventRelicsFull'));
+              }
+            });
+          });
+        }
+      }
     }
 
     const ch = this.getChannel();
@@ -10215,19 +11279,26 @@ class AppController {
 
       const keyBtn = document.getElementById('btn-redeem-key');
       const keyInput = document.getElementById('input-license-key');
-      keyBtn.addEventListener('click', () => {
-        const res = verifyAndRedeemUnlockKey(this.profile, keyInput.value);
-        if (res.ok) {
-          saveProfile(this.profile);
-          this.sound.playVictory();
-          this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
-          keyInput.value = '';
-          this.renderStoreModal();
-          if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
-        } else if (res.reason === 'duplicate') {
-          this.showToast(this.tr('toastKeyDuplicate'));
-        } else {
-          this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+      keyBtn.addEventListener('click', async () => {
+        keyBtn.disabled = true;
+        try {
+          const res = await verifyUnlockKeyWithBackend(this.profile, keyInput.value);
+          if (res.ok) {
+            saveProfile(this.profile);
+            this.sound.playVictory();
+            this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
+            keyInput.value = '';
+            this.renderStoreModal();
+            if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+          } else if (res.reason === 'duplicate') {
+            this.showToast(this.tr('toastKeyDuplicate'));
+          } else if (res.reason === 'claimed_other') {
+            this.showToast(this.tr('toastKeyClaimedOther'));
+          } else {
+            this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+          }
+        } finally {
+          keyBtn.disabled = false;
         }
       });
 
@@ -10247,14 +11318,49 @@ class AppController {
       return;
     }
 
-    // Sync tab
+    // Sync tab: DW1 bundle + Download Backup + 3-Slot Local Save Vault + Pluggable Cloud Backend
     const exportCode = exportSaveBundle(this.profile, this.run);
+    const vault = (this.profile.saveVault && typeof this.profile.saveVault === 'object') ? this.profile.saveVault : {};
+    const cloudUrl = this.escapeHtml((this.profile.monetization && this.profile.monetization.cloudEndpoint) || '');
+    const vaultCards = ['1', '2', '3'].map((slot) => {
+      const entry = vault[slot];
+      const meta = entry
+        ? `${this.escapeHtml(entry.label || '')} • ${this.escapeHtml(entry.savedAt || '')}`
+        : this.tr('vaultSlotEmpty');
+      return `
+        <div class="vault-slot-card">
+          <div>
+            <strong style="font-size:0.84rem;">#${slot}</strong>
+            <div style="font-size:0.74rem; color:var(--ink-secondary); margin-top:2px;">${meta}</div>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-primary" data-vault-save="${slot}">${this.tr('btnVaultSave')}</button>
+            <button type="button" class="btn btn-sm btn-teal" data-vault-load="${slot}" ${entry ? '' : 'disabled'}>${this.tr('btnVaultLoad')}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
     this.el.storeContent.innerHTML = `
       <div class="store-section-box" style="margin-top: 0;">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('vaultHeading')}</div>
+        <div class="vault-slots-grid" style="margin-top: 8px;">${vaultCards}</div>
+      </div>
+      <div class="store-section-box">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('cloudEndpointHeading')}</div>
+        <div style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('cloudEndpointHint')}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center;">
+          <input id="input-cloud-endpoint" class="seed-input" type="url" style="flex:1; min-width:200px; text-transform:none;" value="${cloudUrl}" placeholder="${this.tr('cloudEndpointPlaceholder')}" />
+          <button type="button" class="btn btn-sm btn-primary" id="btn-cloud-push">${this.tr('btnCloudPush')}</button>
+          <button type="button" class="btn btn-sm btn-teal" id="btn-cloud-pull">${this.tr('btnCloudPull')}</button>
+        </div>
+      </div>
+      <div class="store-section-box">
         <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncExportHeading')}</div>
         <div style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('syncExportDesc')}</div>
         <textarea id="textarea-save-export" class="sync-textarea" readonly>${exportCode}</textarea>
-        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm" id="btn-download-save-file">${this.tr('btnDownloadSaveFile')}</button>
           <button type="button" class="btn btn-sm btn-primary" id="btn-copy-save-code">${this.tr('btnCopySaveCode')}</button>
         </div>
       </div>
@@ -10266,6 +11372,111 @@ class AppController {
         </div>
       </div>
     `;
+
+    const applyImportedState = (importedProfile, importedRun, keepCloud = true) => {
+      const prevVault = this.profile.saveVault ? { ...this.profile.saveVault } : {};
+      const prevEndpoint = this.profile.monetization ? this.profile.monetization.cloudEndpoint || '' : '';
+      importedProfile.saveVault = { ...prevVault, ...(importedProfile.saveVault || {}) };
+      if (keepCloud && prevEndpoint && (!importedProfile.monetization || !importedProfile.monetization.cloudEndpoint)) {
+        if (!importedProfile.monetization) importedProfile.monetization = {};
+        importedProfile.monetization.cloudEndpoint = prevEndpoint;
+      }
+      saveProfile(importedProfile);
+      this.profile = loadProfile();
+      if (importedRun) {
+        this.run = importedRun;
+        this.activeSim = null;
+        saveActiveRun(this.run);
+      }
+      this.applyFontScale();
+      this.applyActiveTheme();
+      this.sound.applySettings(this.profile.settings);
+      this.setLanguage(this.profile.settings.lang || 'en');
+    };
+
+    this.el.storeContent.querySelectorAll('[data-vault-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.vaultSave;
+        if (!this.profile.saveVault || typeof this.profile.saveVault !== 'object') this.profile.saveVault = {};
+        // shortcut: strip saveVault from the bundle snapshot to avoid nested quadratic growth
+        const profileClone = { ...this.profile, saveVault: {} };
+        const bundle = exportSaveBundle(profileClone, this.run);
+        const label = this.run
+          ? `S${this.run.sector}-${this.run.roundInSector} (${formatNumber((this.run.stats && this.run.stats.totalOutput) || 0)})`
+          : `${this.profile.callsign || 'FOREMAN'}`;
+        this.profile.saveVault[slot] = {
+          savedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          label,
+          bundle
+        };
+        saveProfile(this.profile);
+        this.sound.playClick();
+        this.showToast(this.tr('toastVaultSaved', { slot }));
+        this.renderStoreModal();
+      });
+    });
+
+    this.el.storeContent.querySelectorAll('[data-vault-load]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.vaultLoad;
+        const entry = this.profile.saveVault && this.profile.saveVault[slot];
+        if (!entry || !entry.bundle) return;
+        const res = importSaveBundle(entry.bundle);
+        if (!res.ok) {
+          this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
+          return;
+        }
+        applyImportedState(res.profile, res.run, true);
+        this.sound.playVictory();
+        this.showToast(this.tr('toastVaultLoaded', { slot }));
+        this.renderStoreModal();
+      });
+    });
+
+    const cloudInput = document.getElementById('input-cloud-endpoint');
+    const persistCloudEndpoint = () => {
+      if (!this.profile.monetization) this.profile.monetization = {};
+      this.profile.monetization.cloudEndpoint = String(cloudInput.value || '').trim().replace(/\/+$/, '');
+      saveProfile(this.profile);
+    };
+    cloudInput.addEventListener('change', persistCloudEndpoint);
+
+    document.getElementById('btn-cloud-push').addEventListener('click', async () => {
+      persistCloudEndpoint();
+      const res = await syncCloudSave(this.profile, this.run, 'push');
+      if (res.ok) {
+        this.sound.playRoundClear();
+        this.showToast(this.tr('toastCloudPushed'));
+      } else {
+        this.showToast(this.tr('toastCloudError', { reason: res.reason }));
+      }
+    });
+
+    document.getElementById('btn-cloud-pull').addEventListener('click', async () => {
+      persistCloudEndpoint();
+      const res = await syncCloudSave(this.profile, null, 'pull');
+      if (!res.ok) {
+        this.showToast(this.tr('toastCloudError', { reason: res.reason }));
+        return;
+      }
+      applyImportedState(res.profile, res.run, true);
+      this.sound.playVictory();
+      this.showToast(this.tr('toastCloudPulled'));
+      this.renderStoreModal();
+    });
+
+    document.getElementById('btn-download-save-file').addEventListener('click', () => {
+      const blob = new Blob([exportCode], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dropworks-save-${(this.profile.callsign || 'foreman').toLowerCase()}.dw1.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.sound.playClick();
+    });
 
     document.getElementById('btn-copy-save-code').addEventListener('click', () => {
       const ta = document.getElementById('textarea-save-export');
@@ -10285,21 +11496,129 @@ class AppController {
         this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
         return;
       }
-      saveProfile(res.profile);
-      this.profile = loadProfile();
-      if (res.run) {
-        this.run = res.run;
-        this.activeSim = null;
-        saveActiveRun(this.run);
-      }
-      this.applyFontScale();
-      this.applyActiveTheme();
-      this.sound.applySettings(this.profile.settings);
-      this.setLanguage(this.profile.settings.lang || 'en');
+      applyImportedState(res.profile, res.run, true);
       this.sound.playVictory();
       this.showToast(this.tr('toastSaveImported'));
       this.renderStoreModal();
     });
+  }
+
+  escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  maybeUploadLatestRunToCloud() {
+    if (!getCloudApiBase(this.profile)) return;
+    const latest = Array.isArray(this.profile.leaderboardRuns)
+      ? this.profile.leaderboardRuns.find((e) => !e.isImported)
+      : null;
+    if (!latest) return;
+    syncCloudLeaderboard(this.profile, latest).catch(() => {});
+  }
+
+  openLeaderboardModal(tab = 'daily') {
+    this.activeLeaderboardTab = tab === 'alltime' ? 'alltime' : 'daily';
+    if (this.el.inputLbCallsign) {
+      this.el.inputLbCallsign.value = this.profile.callsign || 'FOREMAN';
+    }
+    this.sound.playClick();
+    this.el.modalLeaderboard.hidden = false;
+    this.renderLeaderboardModal();
+
+    if (getCloudApiBase(this.profile)) {
+      syncCloudLeaderboard(this.profile, null, '').then((res) => {
+        if (res.ok && Array.isArray(res.entries)) {
+          this.cloudLeaderboardCache = res.entries;
+          if (!this.el.modalLeaderboard.hidden) this.renderLeaderboardModal();
+        }
+      }).catch(() => {});
+    }
+  }
+
+  renderLeaderboardModal() {
+    if (!this.el.leaderboardTableWrap) return;
+    const tab = this.activeLeaderboardTab;
+    this.el.leaderboardTabs.querySelectorAll('[data-lb-tab]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.lbTab === tab);
+    });
+
+    const todaySeed = getTodayDailySeed();
+    const myCallsign = this.profile.callsign || 'FOREMAN';
+    const localRuns = Array.isArray(this.profile.leaderboardRuns) ? this.profile.leaderboardRuns : [];
+    const cloudRuns = Array.isArray(this.cloudLeaderboardCache) ? this.cloudLeaderboardCache : [];
+
+    let rows = [];
+    if (tab === 'daily') {
+      const rivals = generateDailyRivalEntries(todaySeed);
+      const localDaily = localRuns
+        .filter((r) => r.mode === 'daily' && r.seed === todaySeed)
+        .map((r) => ({ ...r, isYou: !r.isImported, isFriend: Boolean(r.isImported) }));
+      const cloudDaily = cloudRuns
+        .filter((r) => r.seed === todaySeed)
+        .map((r) => ({ ...r, isFriend: true }));
+      rows = [...rivals, ...localDaily, ...cloudDaily];
+    } else {
+      const localAll = localRuns.map((r) => ({ ...r, isYou: !r.isImported, isFriend: Boolean(r.isImported) }));
+      const cloudAll = cloudRuns.map((r) => ({ ...r, isFriend: true }));
+      rows = [...localAll, ...cloudAll];
+    }
+
+    // Deduplicate identical entries (preferring local YOU badge over cloud copy)
+    const seen = new Set();
+    const deduped = [];
+    rows.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+    for (const r of rows) {
+      const key = `${r.callsign || myCallsign}|${r.seed}|${r.totalOutput}|${r.bestDrop}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(r);
+    }
+
+    if (deduped.length === 0) {
+      this.el.leaderboardTableWrap.innerHTML = `<div class="empty-note" style="padding:18px; text-align:center;">${this.tr('lbEmpty')}</div>`;
+      return;
+    }
+
+    const bodyRows = deduped.slice(0, 25).map((r, idx) => {
+      const badge = r.isBot
+        ? `<span class="badge">${this.tr('lbBadgeBot')}</span>`
+        : r.isYou
+          ? `<span class="badge badge-mint">${this.tr('lbBadgeYou')}</span>`
+          : `<span class="badge badge-brass">${this.tr('lbBadgeFriend')}</span>`;
+      const rowCls = r.isYou ? ' class="lb-row-you"' : '';
+      const modeTag = r.mode === 'daily' ? `📅 ${this.escapeHtml(r.seed)}` : this.escapeHtml(r.seed || 'STD');
+      const sectorTxt = `${r.sector || 1}-${r.round || 1}${r.won ? ' ★' : ''}`;
+      return `
+        <tr${rowCls}>
+          <td><strong>#${idx + 1}</strong></td>
+          <td>${this.escapeHtml(r.callsign || myCallsign)} ${badge}</td>
+          <td style="font-family:var(--font-mono); font-size:0.76rem;">${modeTag}</td>
+          <td style="font-family:var(--font-mono);">${sectorTxt}</td>
+          <td style="font-family:var(--font-mono);">${formatNumber(r.bestDrop || 0)}</td>
+          <td style="font-family:var(--font-mono); font-weight:700; color:var(--brass);">${formatNumber(r.totalOutput || 0)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    this.el.leaderboardTableWrap.innerHTML = `
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>${this.tr('lbColRank')}</th>
+            <th>${this.tr('lbColForeman')}</th>
+            <th>${this.tr('lbColMode')}</th>
+            <th>${this.tr('lbColSector')}</th>
+            <th>${this.tr('lbColBestDrop')}</th>
+            <th>${this.tr('lbColTotal')}</th>
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    `;
   }
 }
 

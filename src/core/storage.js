@@ -35,6 +35,7 @@ export function createDefaultProfile() {
 
   return {
     version: 1,
+    callsign: 'FOREMAN',
     totalRuns: 0,
     wins: 0,
     bestRunOutput: 0,
@@ -42,6 +43,8 @@ export function createDefaultProfile() {
     highestSector: 1,
     dailyRecords: {},
     recentRuns: [],
+    leaderboardRuns: [],
+    saveVault: {},
     discoveredPegs: ['iron_pin', 'copper_bumper', 'blaze_coil', 'mint_stamp', 'battery_node'],
     discoveredRelics: [],
     discoveredOrbs: ['steel', 'rubber', 'midas'],
@@ -71,7 +74,8 @@ export function createDefaultProfile() {
       rewardedAdsWatched: 0,
       activatedKeys: [],
       sandboxStoreMode: false,
-      channelOverride: ''
+      channelOverride: '',
+      cloudEndpoint: ''
     }
   };
 }
@@ -86,6 +90,9 @@ export function loadProfile() {
     return {
       ...base,
       ...parsed,
+      callsign: String(parsed.callsign || base.callsign).trim().slice(0, 14) || base.callsign,
+      leaderboardRuns: Array.isArray(parsed.leaderboardRuns) ? parsed.leaderboardRuns.slice(0, 30) : [],
+      saveVault: parsed.saveVault && typeof parsed.saveVault === 'object' ? parsed.saveVault : {},
       settings: {
         ...base.settings,
         ...(parsed.settings || {})

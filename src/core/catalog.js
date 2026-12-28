@@ -295,6 +295,54 @@ export const PEG_TYPES = {
     accent: '#fffff0',
     summary: 'Launches all orbs upward, clones 1 orb, +65 Sparks, ×1.25 Heat (1/drop)!',
     detail: 'Masterwork prism that levitates every active orb on the table and duplicates the striker.'
+  },
+  magnet_vortex: {
+    id: 'magnet_vortex',
+    name: 'Vortex Coil',
+    glyph: '◉',
+    rarity: 'uncommon',
+    cost: 6,
+    sparks: 32,
+    heatAdd: 0.45,
+    heatMult: 1,
+    restitution: 1.12,
+    radius: 13,
+    color: '#38b2ac',
+    accent: '#e6fffa',
+    summary: 'Pulls nearby orbs inward & slingshots upward (+32 Sparks, +0.45 Heat, 2/drop).',
+    detail: 'Generates a 115px magnetic funnel that curves trajectories into center combos.'
+  },
+  echo_bell: {
+    id: 'echo_bell',
+    name: 'Resonance Bell',
+    glyph: '♫',
+    rarity: 'rare',
+    cost: 8,
+    sparks: 36,
+    heatAdd: 0.6,
+    heatMult: 1,
+    restitution: 1.18,
+    radius: 14,
+    color: '#d69e2e',
+    accent: '#fefcbf',
+    summary: 'Rings a sonic wave triggering 2 nearest Gadget Pegs remotely (3/drop)!',
+    detail: 'Activates adjacent/nearby specialty pegs without physical contact and scales with Amplifier Gears.'
+  },
+  supernova_core: {
+    id: 'supernova_core',
+    name: 'Supernova Core',
+    glyph: '✹',
+    rarity: 'legendary',
+    cost: 14,
+    sparks: 70,
+    heatAdd: 1.8,
+    heatMult: 1.38,
+    restitution: 1.24,
+    radius: 15,
+    color: '#f97316',
+    accent: '#fff7ed',
+    summary: '+70 Sparks, ×1.38 Heat, plasma blast, and +1 MAG-PULSE (1/drop)!',
+    detail: 'Volatile stellar reactor combining exponential Heat with board-wide detonation and pulse recharge.'
   }
 };
 
@@ -480,6 +528,84 @@ export const RELICS = [
     cost: 12,
     summary: 'Each distinct Gadget Peg type hit in a drop multiplies Heat by ×1.12!',
     detail: 'Hitting 6 different gadget types in one drop multiplies total Heat by ×1.97!'
+  },
+  {
+    id: 'echo_tuner',
+    name: 'Resonance Fork',
+    glyph: '♪',
+    rarity: 'uncommon',
+    cost: 7,
+    summary: 'Every 8 bounces in a single drop rings +55 Sparks and +1.4 Heat.',
+    detail: 'Turns sustained bounce chains into rhythmic acoustic bursts.'
+  },
+  {
+    id: 'amp_conduit',
+    name: 'Amplifier Conduit',
+    glyph: '⟐',
+    rarity: 'rare',
+    cost: 9,
+    summary: 'Amplifier Gears boost linked pegs by +85% (instead of +50%) and grant +$2/round.',
+    detail: 'Supercharges spatial Amplifier Gear networks across your pegboard.'
+  },
+  {
+    id: 'phoenix_crucible',
+    name: 'Phoenix Crucible',
+    glyph: '🔥',
+    rarity: 'legendary',
+    cost: 12,
+    summary: 'Reaching 20× Combo in a drop grants ×1.35 Heat, spawns 1 clone orb, and +1 MAG-PULSE!',
+    detail: 'Rewards high-combo engineering with an explosive mid-drop second wind.'
+  }
+];
+
+export const FOUNDRY_EVENTS = [
+  {
+    id: 'molten_surge',
+    glyph: '🌋',
+    name: 'Molten Surge',
+    desc: 'Superheated slag floods the upper channels. Harness it or vent the pressure valve.',
+    choiceA: 'Temper 2 Gadget Pegs (+18 Sparks perm.)',
+    choiceB: 'Vent steam for +$6 Bullion'
+  },
+  {
+    id: 'rogue_tinkerer',
+    glyph: '🔧',
+    name: 'Rogue Tinkerer',
+    desc: 'A wandering mechanic offers to retrofit one of your base iron pins.',
+    choiceA: 'Pay $3 → Upgrade 1 Iron Pin to Rare Gadget',
+    choiceB: 'Salvage spare parts (+$4 Bullion)'
+  },
+  {
+    id: 'volatile_capacitor',
+    glyph: '⚡',
+    name: 'Volatile Capacitor',
+    desc: 'An unstable dynamo hums beside your Orb Hopper.',
+    choiceA: 'Duplicate 1 random Orb in Hopper',
+    choiceB: 'Boost all Gadget Pegs (+10 Sparks perm.)'
+  },
+  {
+    id: 'guild_auditor',
+    glyph: '⚖',
+    name: 'Guild Auditor',
+    desc: 'The Foundry Guild inspects your ledger and offers a special requisition.',
+    choiceA: 'Pay $4 → Random Uncommon/Rare Relic (<5 slots)',
+    choiceB: 'Accept +$5 Bullion grant'
+  },
+  {
+    id: 'overclock_rite',
+    glyph: '🔥',
+    name: 'Overclock Rite',
+    desc: 'Push the drop pistons past redline or cool them down for the Workshop.',
+    choiceA: '+1 Extra Drop next round',
+    choiceB: '+$5 Bullion & next Reroll costs $0'
+  },
+  {
+    id: 'prism_convergence',
+    glyph: '✦',
+    name: 'Prism Convergence',
+    desc: 'Solar dust settles across the peg matrix, crystallizing empty iron pins.',
+    choiceA: 'Mutate 2 Iron Pins into Uncommon Gadgets',
+    choiceB: 'Harvest prism dust (+$6 Bullion)'
   }
 ];
 

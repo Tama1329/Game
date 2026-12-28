@@ -1,6 +1,6 @@
 {
   "name": "dropworks",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "DROPWORKS — A tactile industrial physics roguelike of spatial peg engineering, relic synergies, and explosive Sparks x Heat combos.",
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "simulate": "node scripts/simulate-balance.mjs",
     "build": "node scripts/build-standalone.mjs",
     "license:mint": "node scripts/generate-license-key.mjs",
+    "server:backend": "node packaging/reference-backend-server.mjs",
     "verify": "npm test && npm run simulate && npm run build"
   },
   "keywords": [

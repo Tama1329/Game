@@ -7,7 +7,8 @@ import {
   BOSS_TRIBULATIONS,
   FOUNDRY_TABLES,
   DIFFICULTY_STAKES,
-  ACHIEVEMENTS
+  ACHIEVEMENTS,
+  FOUNDRY_EVENTS
 } from '../src/core/catalog.js';
 import {
   UI_STRINGS,
@@ -15,7 +16,8 @@ import {
   GUIDE_SECTIONS,
   TUTORIAL_STEPS,
   t,
-  localizeGateLabel
+  localizeGateLabel,
+  localizeEvent
 } from '../src/core/i18n.js';
 import { createNewRun, buildShareableReceipt } from '../src/core/runState.js';
 
@@ -27,7 +29,7 @@ test('UI_STRINGS has 100% key parity between en and vi', () => {
   assert.equal(t('en', 'btnDropOrb'), 'DROP ORB');
 });
 
-test('VI_CATALOG_TRANSLATIONS covers every peg, relic, orb, boss, table, stake, gate, and achievement', () => {
+test('VI_CATALOG_TRANSLATIONS covers every peg, relic, orb, boss, table, stake, gate, achievement, and event', () => {
   for (const id of Object.keys(PEG_TYPES)) {
     assert.ok(VI_CATALOG_TRANSLATIONS.pegs[id]?.name, `Missing VI peg name: ${id}`);
     assert.ok(VI_CATALOG_TRANSLATIONS.pegs[id]?.summary, `Missing VI peg summary: ${id}`);
@@ -59,6 +61,13 @@ test('VI_CATALOG_TRANSLATIONS covers every peg, relic, orb, boss, table, stake, 
   for (const a of ACHIEVEMENTS) {
     assert.ok(VI_CATALOG_TRANSLATIONS.achievements[a.id]?.name, `Missing VI achievement name: ${a.id}`);
     assert.ok(VI_CATALOG_TRANSLATIONS.achievements[a.id]?.desc, `Missing VI achievement desc: ${a.id}`);
+  }
+  for (const ev of FOUNDRY_EVENTS) {
+    const loc = localizeEvent('vi', ev);
+    assert.ok(VI_CATALOG_TRANSLATIONS.events[ev.id]?.name, `Missing VI event name: ${ev.id}`);
+    assert.ok(VI_CATALOG_TRANSLATIONS.events[ev.id]?.desc, `Missing VI event desc: ${ev.id}`);
+    assert.ok(loc.choiceA && loc.choiceA !== ev.choiceA, `Missing VI event choiceA: ${ev.id}`);
+    assert.ok(loc.choiceB && loc.choiceB !== ev.choiceB, `Missing VI event choiceB: ${ev.id}`);
   }
 });
 

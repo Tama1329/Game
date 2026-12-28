@@ -22,6 +22,7 @@ import {
   DIFFICULTY_STAKES,
   SECTOR_BASE_QUOTAS,
   RARITY_WEIGHTS,
+  FOUNDRY_EVENTS,
   buildTablePegLayout
 } from './catalog.js';
 import { createRng, generateRandomSeedCode, getTodayDailySeed } from './rng.js';
@@ -193,6 +194,7 @@ export function createNewRun({
     shop: null,
     bailoutUsed: false,
     recordedToProfile: false,
+    bonusDropsNextRound: 0,
     stats: {
       roundsCleared: 0,
       totalDropsFired: 0,
@@ -357,7 +359,8 @@ export function commitDropResult(run, summary, profile = null) {
     }
 
     // Compute payout & generate Workshop Shop
-    const baseWage = run.roundInSector === 3 ? 6 : run.roundInSector === 2 ? 5 : 4;
+    const ampConduitBonus = run.relics.includes('amp_conduit') && run.pegs.some((p) => p.type === 'amplifier_gear') ? 2 : 0;
+    const baseWage = (run.roundInSector === 3 ? 6 : run.roundInSector === 2 ? 5 : 4) + ampConduitBonus;
     const unusedRate = run.relics.includes('scrap_recycler') ? 4 : 2;
     const unusedBonus = run.dropsRemaining * unusedRate;
     const interestCap = run.relics.includes('compound_ledger') ? 10 : 5;
@@ -446,6 +449,7 @@ export function generateWorkshopShop(run) {
     rerollCost: 2,
     adSupplyClaimed: false,
     adRerollClaimed: false,
+    foundryEvent: run.mode === 'sandbox' ? null : { id: rng.pick(FOUNDRY_EVENTS).id, resolved: false, chosen: null },
     pendingPegInstall: null // { source: 'blueprint'|'shop'|'sandbox', offerIndex, pegTypeId }
   };
 }
@@ -763,7 +767,8 @@ export function advanceToNextRound(run) {
   const activeBossId = run.roundInSector === 3 ? run.sectorBossId : null;
   run.targetQuota = computeRoundQuota(run.sector, run.roundInSector, run.stakeId, activeBossId);
   run.roundOutput = 0;
-  run.dropsRemaining = computeMaxDropsForRound(run.stakeId, run.relics);
+  run.dropsRemaining = computeMaxDropsForRound(run.stakeId, run.relics) + (run.bonusDropsNextRound || 0);
+  run.bonusDropsNextRound = 0;
   run.dropsUsedThisRound = 0;
   run.cyclesRemaining = 2;
   run.orbQueue = rng.shuffle(run.magazine);
@@ -806,6 +811,8 @@ export function recordRunToProfile(run, profile, won = false) {
     round: run.roundInSector,
     totalOutput: run.stats.totalOutput,
     bestDrop: run.stats.bestSingleDrop,
+    highestCombo: run.stats.highestCombo || 0,
+    callsign: profile.callsign || 'FOREMAN',
     relics: [...run.relics]
   };
   const history = profile.recentRuns || [];
@@ -814,6 +821,134 @@ export function recordRunToProfile(run, profile, won = false) {
   } else {
     profile.recentRuns = [summaryEntry, ...history].slice(0, 12);
   }
+  const lb = Array.isArray(profile.leaderboardRuns) ? [...profile.leaderboardRuns] : [];
+  const existingIdx = alreadyRecorded
+    ? lb.findIndex((e) => !e.isImported && !e.isBot && e.seed === run.seedCode && e.date === summaryEntry.date)
+    : -1;
+  if (existingIdx >= 0) lb[existingIdx] = summaryEntry;
+  else lb.push(summaryEntry);
+  lb.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+  profile.leaderboardRuns = lb.slice(0, 25);
+}
+
+export function resolveFoundryEvent(run, choiceKey, profile = null) {
+  if (!run || run.phase !== 'shop' || !run.shop || !run.shop.foundryEvent) return { ok: false, reason: 'none' };
+  const evState = run.shop.foundryEvent;
+  if (evState.resolved) return { ok: false, reason: 'resolved' };
+  const evId = evState.id;
+  const choice = choiceKey === 'B' ? 'B' : 'A';
+  const rng = getRunRng(run);
+
+  const pickPegIdsByRarity = (rarities) => DRAFTABLE_PEG_IDS.filter((id) => rarities.includes(PEG_TYPES[id].rarity));
+  const ironPins = run.pegs.filter((p) => p.type === 'iron_pin');
+  const gadgets = run.pegs.filter((p) => p.type !== 'iron_pin');
+
+  if (evId === 'molten_surge') {
+    if (choice === 'A') {
+      const pool = gadgets.length > 0 ? rng.shuffle(gadgets).slice(0, 2) : rng.shuffle(run.pegs).slice(0, 2);
+      for (const peg of pool) peg.bonusSparks = (peg.bonusSparks || 0) + 18;
+    } else {
+      run.cash += 6;
+    }
+  } else if (evId === 'rogue_tinkerer') {
+    if (choice === 'A') {
+      if (run.cash < 3 && run.mode !== 'sandbox') return { ok: false, reason: 'cash' };
+      if (run.mode !== 'sandbox') run.cash -= 3;
+      const target = ironPins.length > 0 ? rng.pick(ironPins) : rng.pick(run.pegs);
+      const rareId = rng.pick(pickPegIdsByRarity(['rare']));
+      if (target && rareId) {
+        target.type = rareId;
+        if (profile && !profile.discoveredPegs.includes(rareId)) profile.discoveredPegs.push(rareId);
+      }
+    } else {
+      run.cash += 4;
+    }
+  } else if (evId === 'volatile_capacitor') {
+    if (choice === 'A') {
+      const orbId = rng.pick(run.magazine);
+      if (orbId) {
+        run.magazine.push(orbId);
+        run.orbQueue = rng.shuffle(run.magazine);
+      }
+    } else {
+      for (const peg of gadgets) peg.bonusSparks = (peg.bonusSparks || 0) + 10;
+      if (gadgets.length === 0) run.cash += 4;
+    }
+  } else if (evId === 'guild_auditor') {
+    if (choice === 'A') {
+      if (run.relics.length >= 5) return { ok: false, reason: 'relics_full' };
+      if (run.cash < 4 && run.mode !== 'sandbox') return { ok: false, reason: 'cash' };
+      const pool = RELICS.filter((r) => (r.rarity === 'uncommon' || r.rarity === 'rare') && !run.relics.includes(r.id));
+      if (pool.length === 0) return { ok: false, reason: 'relics_full' };
+      if (run.mode !== 'sandbox') run.cash -= 4;
+      const picked = rng.pick(pool);
+      run.relics.push(picked.id);
+      if (profile && !profile.discoveredRelics.includes(picked.id)) profile.discoveredRelics.push(picked.id);
+    } else {
+      run.cash += 5;
+    }
+  } else if (evId === 'overclock_rite') {
+    if (choice === 'A') {
+      run.bonusDropsNextRound = (run.bonusDropsNextRound || 0) + 1;
+    } else {
+      run.cash += 5;
+      run.shop.rerollCost = 0;
+    }
+  } else if (evId === 'prism_convergence') {
+    if (choice === 'A') {
+      const pool = ironPins.length > 0 ? rng.shuffle(ironPins).slice(0, 2) : rng.shuffle(run.pegs).slice(0, 2);
+      const uncPool = pickPegIdsByRarity(['uncommon']);
+      for (const peg of pool) {
+        const pid = rng.pick(uncPool);
+        if (pid) {
+          peg.type = pid;
+          if (profile && !profile.discoveredPegs.includes(pid)) profile.discoveredPegs.push(pid);
+        }
+      }
+    } else {
+      run.cash += 6;
+    }
+  } else {
+    return { ok: false, reason: 'unknown' };
+  }
+
+  evState.resolved = true;
+  evState.chosen = choice;
+  syncRunRng(run, rng);
+  return { ok: true, eventId: evId, choiceKey: choice };
+}
+
+export function generateDailyRivalEntries(seedCode) {
+  const rng = createRng(`${seedCode}:rivals`);
+  const names = ['VULCAN-7', 'BRASS-OWL', 'KILN-ACE', 'TUNGSTEN', 'ARC-SMITH', 'IRON-99'];
+  const today = new Date().toISOString().slice(0, 10);
+  const relicIds = RELICS.map((r) => r.id);
+  return names
+    .map((name, idx) => {
+      const tier = 5 - idx; // spread from contender to top ace
+      const won = tier >= 3;
+      const sector = won ? 8 : rng.int(4, 7);
+      const round = won ? 3 : rng.int(1, 3);
+      const totalOutput = Math.round((won ? 28000 : 8500) + tier * 24000 + rng.range(1000, 16000));
+      const bestDrop = Math.round(totalOutput * rng.range(0.24, 0.44));
+      return {
+        date: today,
+        mode: 'daily',
+        seed: seedCode,
+        tableId: 'standard_mill',
+        stakeId: 'foreman',
+        won,
+        sector,
+        round,
+        totalOutput,
+        bestDrop,
+        highestCombo: rng.int(12 + tier * 3, 22 + tier * 5),
+        callsign: name,
+        isBot: true,
+        relics: rng.shuffle(relicIds).slice(0, rng.int(2, 4))
+      };
+    })
+    .sort((a, b) => b.totalOutput - a.totalOutput);
 }
 
 /* ------------------------------------------------------------------ */

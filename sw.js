@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dropworks-v1.3.1';
+const CACHE_NAME = 'dropworks-v1.4.0';
 const PRECACHE = ['./', './index.html', './styles/main.css', './src/main.js'];
 
 self.addEventListener('install', (event) => {

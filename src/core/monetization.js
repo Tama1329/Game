@@ -435,3 +435,130 @@ export function importSaveBundle(code) {
     return { ok: false, reason: 'payload' };
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Signed Run Proofs (DWR1) & Pluggable HTTP Cloud / Key Backend       */
+/* ------------------------------------------------------------------ */
+
+export function exportRunProof(entry, callsign = 'FOREMAN') {
+  const safeEntry = {
+    v: 1,
+    callsign: String(entry?.callsign || callsign || 'FOREMAN').trim().slice(0, 14) || 'FOREMAN',
+    date: String(entry?.date || new Date().toISOString().slice(0, 10)),
+    mode: String(entry?.mode || 'standard'),
+    seed: String(entry?.seed || 'UNKNOWN'),
+    tableId: String(entry?.tableId || 'standard_mill'),
+    stakeId: String(entry?.stakeId || 'foreman'),
+    won: Boolean(entry?.won),
+    sector: Number(entry?.sector) || 1,
+    round: Number(entry?.round) || 1,
+    totalOutput: Math.max(0, Math.round(Number(entry?.totalOutput) || 0)),
+    bestDrop: Math.max(0, Math.round(Number(entry?.bestDrop) || 0)),
+    highestCombo: Math.max(0, Math.round(Number(entry?.highestCombo) || 0)),
+    relics: Array.isArray(entry?.relics) ? entry.relics.slice(0, 5) : []
+  };
+  const b64 = monB64Encode(JSON.stringify(safeEntry));
+  const sig = computeKeySignature('RUN', monChecksum(b64));
+  return `DWR1.${sig}.${b64}`;
+}
+
+export function importRunProof(rawCode) {
+  const raw = String(rawCode || '').trim().replace(/\s+/g, '');
+  const first = raw.indexOf('.');
+  const second = raw.indexOf('.', first + 1);
+  if (first === -1 || second === -1 || raw.slice(0, first) !== 'DWR1') return { ok: false, reason: 'format' };
+  const sig = raw.slice(first + 1, second);
+  const b64 = raw.slice(second + 1);
+  if (computeKeySignature('RUN', monChecksum(b64)) !== sig) return { ok: false, reason: 'signature' };
+  try {
+    const data = JSON.parse(monB64Decode(b64));
+    if (!data || typeof data.totalOutput !== 'number' || data.totalOutput < 0 || !data.seed) {
+      return { ok: false, reason: 'payload' };
+    }
+    return { ok: true, entry: data };
+  } catch {
+    return { ok: false, reason: 'payload' };
+  }
+}
+
+export function getCloudApiBase(profile) {
+  const g = monGlobal();
+  const base = (profile && profile.monetization && profile.monetization.cloudEndpoint)
+    || (g.DROPWORKS_CONFIG && g.DROPWORKS_CONFIG.apiBaseUrl)
+    || '';
+  return String(base).trim().replace(/\/+$/, '');
+}
+
+export async function verifyUnlockKeyWithBackend(profile, rawKey, fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  const normalized = String(rawKey || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!apiBase || typeof fetchImpl !== 'function') {
+    const local = verifyAndRedeemUnlockKey(profile, normalized);
+    return { ...local, via: 'offline' };
+  }
+  try {
+    const res = await fetchImpl(`${apiBase}/api/keys/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: normalized, callsign: profile?.callsign || 'FOREMAN' })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok && STORE_PRODUCTS[data.productId]) {
+      const m = monEnsure(profile);
+      if (!m.activatedKeys.includes(normalized)) m.activatedKeys.push(normalized);
+      applyProductEntitlement(profile, data.productId);
+      return { ok: true, productId: data.productId, via: 'backend' };
+    }
+    return { ok: false, reason: data?.reason || 'rejected', via: 'backend' };
+  } catch {
+    return { ok: false, reason: 'network', via: 'backend' };
+  }
+}
+
+export async function syncCloudSave(profile, run = null, direction = 'push', fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  const callsign = String(profile?.callsign || 'FOREMAN').trim().slice(0, 14) || 'FOREMAN';
+  if (!apiBase || typeof fetchImpl !== 'function') return { ok: false, reason: 'no_endpoint' };
+  const endpoint = `${apiBase}/api/saves/${encodeURIComponent(callsign)}`;
+  try {
+    if (direction === 'push') {
+      const res = await fetchImpl(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bundle: exportSaveBundle(profile, run), updatedAt: Date.now() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return { ok: false, reason: data?.reason || 'http_error' };
+      return { ok: true, updatedAt: data.updatedAt };
+    }
+    const res = await fetchImpl(endpoint);
+    const data = await res.json();
+    if (!res.ok || !data.ok || !data.bundle) return { ok: false, reason: data?.reason || 'not_found' };
+    const parsed = importSaveBundle(data.bundle);
+    if (!parsed.ok) return { ok: false, reason: parsed.reason };
+    return { ok: true, profile: parsed.profile, run: parsed.run, updatedAt: data.updatedAt };
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+}
+
+export async function syncCloudLeaderboard(profile, entryOrNull = null, seedFilter = '', fetchImpl = monGlobal().fetch) {
+  const apiBase = getCloudApiBase(profile);
+  if (!apiBase || typeof fetchImpl !== 'function') return { ok: false, reason: 'no_endpoint', entries: [] };
+  try {
+    if (entryOrNull) {
+      await fetchImpl(`${apiBase}/api/leaderboard`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proof: exportRunProof(entryOrNull, profile?.callsign) })
+      });
+    }
+    const q = seedFilter ? `?seed=${encodeURIComponent(seedFilter)}` : '';
+    const res = await fetchImpl(`${apiBase}/api/leaderboard${q}`);
+    const data = await res.json();
+    if (!res.ok || !data.ok) return { ok: false, reason: data?.reason || 'http_error', entries: [] };
+    return { ok: true, entries: Array.isArray(data.entries) ? data.entries : [] };
+  } catch {
+    return { ok: false, reason: 'network', entries: [] };
+  }
+}

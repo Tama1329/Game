@@ -137,8 +137,8 @@ export const UI_STRINGS = {
     magScrapOrb: 'Scrap Orb (${cost})',
 
     codexTitle: 'Foundry Codex & Milestones',
-    tabPegs: 'Gadget Pegs (17)',
-    tabRelics: 'Relics (20)',
+    tabPegs: 'Gadget Pegs (20)',
+    tabRelics: 'Relics (23)',
     tabOrbs: 'Orbs (8)',
     tabBosses: 'Tribulations (8)',
     tabAchievements: 'Milestones (12)',
@@ -324,7 +324,54 @@ export const UI_STRINGS = {
     loadoutSortSlot: 'Sort: Slot #',
     loadoutSortRarity: 'Sort: Rarity ↑',
     loadoutReplacingPeg: 'Installing {glyph} {name} — pick a peg below to replace:',
-    loadoutReplacingRelic: 'Swapping in {glyph} {name} (${cost}) — pick a relic to replace:'
+    loadoutReplacingRelic: 'Swapping in {glyph} {name} (${cost}) — pick a relic to replace:',
+
+    navLeaderboard: '🏆 Ranks',
+    btnOpenLeaderboard: '🏆 Ranks',
+    leaderboardTitle: '🏆 Foundry Leaderboards',
+    lbTabDaily: '📅 Daily Challenge',
+    lbTabAllTime: '🔥 Gameplay Records',
+    lbColRank: '#',
+    lbColForeman: 'Foreman',
+    lbColMode: 'Mode',
+    lbColSector: 'Sector',
+    lbColBestDrop: 'Best Drop',
+    lbColTotal: 'Total Output',
+    lbBadgeBot: 'RIVAL',
+    lbBadgeYou: 'YOU',
+    lbBadgeFriend: 'PROOF',
+    lbEmpty: 'No recorded runs yet — finish a shift or import a DWR1 proof!',
+    labelCallsign: 'Callsign:',
+    btnSaveCallsign: 'Save',
+    btnCopyRunProof: '📤 Copy Best Proof',
+    btnImportRunProof: 'Import Proof',
+    toastCallsignSaved: 'Callsign updated: {name}',
+    toastProofCopied: '📤 Signed run proof copied!',
+    toastProofImported: '✓ Verified run proof added to leaderboard!',
+    toastProofInvalid: 'Invalid run proof ({reason}).',
+
+    eventBannerTag: 'FOUNDRY EVENT',
+    eventResolvedTag: '✓ RESOLVED',
+    toastEventResolved: 'Event resolved: {name}',
+    toastEventNeedCash: 'Not enough Bullion for Choice A — try Choice B!',
+    toastEventRelicsFull: 'Relic rack is full (5/5) — choose Choice B!',
+
+    vaultHeading: 'Local Save Vault (3 Slots)',
+    vaultSlotEmpty: 'Empty Slot',
+    btnVaultSave: 'Save',
+    btnVaultLoad: 'Load',
+    btnDownloadSaveFile: '⬇ Download Backup',
+    cloudEndpointHeading: 'Real Backend / Cloud Server (Optional)',
+    cloudEndpointHint: 'Leave blank for offline mode, or enter your running `npm run server:backend` URL (e.g. http://127.0.0.1:8787) to verify DW26 keys, sync saves, and share live leaderboards.',
+    cloudEndpointPlaceholder: 'http://127.0.0.1:8787',
+    btnCloudPush: '☁ Push Save',
+    btnCloudPull: '☁ Pull Save',
+    toastVaultSaved: 'Saved profile & run to Slot #{slot}.',
+    toastVaultLoaded: 'Loaded Slot #{slot}!',
+    toastCloudPushed: '☁ Cloud save synced!',
+    toastCloudPulled: '☁ Cloud save restored!',
+    toastCloudError: 'Cloud sync failed ({reason}).',
+    toastKeyClaimedOther: 'This key was already claimed by another Foreman!'
   },
 
   vi: {
@@ -457,8 +504,8 @@ export const UI_STRINGS = {
     magScrapOrb: 'Hủy bóng (${cost})',
 
     codexTitle: 'Từ điển Lò Đúc & Thành tựu',
-    tabPegs: 'Chốt (17)',
-    tabRelics: 'Cổ vật (20)',
+    tabPegs: 'Chốt (20)',
+    tabRelics: 'Cổ vật (23)',
     tabOrbs: 'Bóng (8)',
     tabBosses: 'Trùm (8)',
     tabAchievements: 'Thành tựu (12)',
@@ -644,7 +691,54 @@ export const UI_STRINGS = {
     loadoutSortSlot: 'Xếp: Vị trí #',
     loadoutSortRarity: 'Xếp: Độ hiếm ↑',
     loadoutReplacingPeg: 'Đang lắp {glyph} {name} — chọn chốt bên dưới để thay thế:',
-    loadoutReplacingRelic: 'Đang đổi lấy {glyph} {name} (${cost}) — chọn cổ vật để thay thế:'
+    loadoutReplacingRelic: 'Đang đổi lấy {glyph} {name} (${cost}) — chọn cổ vật để thay thế:',
+
+    navLeaderboard: '🏆 BXH',
+    btnOpenLeaderboard: '🏆 Xem BXH',
+    leaderboardTitle: '🏆 Bảng Xếp Hạng Lò Đúc',
+    lbTabDaily: '📅 Thử thách Ngày',
+    lbTabAllTime: '🔥 Kỷ lục Gameplay',
+    lbColRank: '#',
+    lbColForeman: 'Quản đốc',
+    lbColMode: 'Chế độ',
+    lbColSector: 'Khu vực',
+    lbColBestDrop: 'Cú thả đỉnh',
+    lbColTotal: 'Tổng điểm',
+    lbBadgeBot: 'ĐỐI THỦ',
+    lbBadgeYou: 'BẠN',
+    lbBadgeFriend: 'MÃ THẬT',
+    lbEmpty: 'Chưa có kỷ lục nào — hoàn thành 1 ca trực hoặc nhập mã DWR1!',
+    labelCallsign: 'Tên:',
+    btnSaveCallsign: 'Lưu tên',
+    btnCopyRunProof: '📤 Chép mã thành tích',
+    btnImportRunProof: 'Nhập mã',
+    toastCallsignSaved: 'Đã đổi tên Quản đốc: {name}',
+    toastProofCopied: '📤 Đã sao chép mã thành tích có chữ ký!',
+    toastProofImported: '✓ Đã xác thực & thêm thành tích vào BXH!',
+    toastProofInvalid: 'Mã thành tích không hợp lệ ({reason}).',
+
+    eventBannerTag: 'SỰ KIỆN LÒ ĐÚC',
+    eventResolvedTag: '✓ ĐÃ XỬ LÝ',
+    toastEventResolved: 'Đã giải quyết sự kiện: {name}',
+    toastEventNeedCash: 'Không đủ Vàng thỏi cho lựa chọn A — hãy chọn B!',
+    toastEventRelicsFull: 'Khay Cổ vật đã đầy (5/5) — hãy chọn B!',
+
+    vaultHeading: 'Kho Lưu Cục Bộ (3 Khe)',
+    vaultSlotEmpty: 'Khe trống',
+    btnVaultSave: 'Lưu vào khe',
+    btnVaultLoad: 'Tải lại',
+    btnDownloadSaveFile: '⬇ Tải file sao lưu',
+    cloudEndpointHeading: 'Máy Chủ Backend / Đám Mây (Tùy chọn)',
+    cloudEndpointHint: 'Để trống nếu chơi ngoại tuyến, hoặc điền URL server tự chạy (`npm run server:backend`, VD: http://127.0.0.1:8787) để xác thực key DW26, lưu đám mây và đồng bộ BXH thật.',
+    cloudEndpointPlaceholder: 'http://127.0.0.1:8787',
+    btnCloudPush: '☁ Đẩy lên mây',
+    btnCloudPull: '☁ Kéo về máy',
+    toastVaultSaved: 'Đã lưu hồ sơ & lượt chơi vào Khe #{slot}.',
+    toastVaultLoaded: 'Đã tải dữ liệu từ Khe #{slot}!',
+    toastCloudPushed: '☁ Đã đồng bộ bản lưu lên máy chủ!',
+    toastCloudPulled: '☁ Đã khôi phục bản lưu từ máy chủ!',
+    toastCloudError: 'Lỗi đồng bộ máy chủ ({reason}).',
+    toastKeyClaimedOther: 'Mã này đã được tài khoản Quản đốc khác kích hoạt!'
   }
 };
 
@@ -734,6 +828,21 @@ export const VI_CATALOG_TRANSLATIONS = {
       name: 'Lăng kính Mặt trời',
       summary: 'Hất tung mọi bóng lên cao, nhân bản 1 bóng, +65 Tia lửa, ×1.25 Nhiệt (1/lượt)!',
       detail: 'Siêu phẩm ánh sáng nâng toàn bộ bóng trên bàn lên không trung và tạo thêm bản sao.'
+    },
+    magnet_vortex: {
+      name: 'Cuộn Xoáy Từ',
+      summary: 'Hút bóng vào trong & hất ngược lên (+32 Tia lửa, +0.45 Nhiệt, 2/lượt).',
+      detail: 'Tạo phễu từ trường 115px uốn quỹ đạo bóng về cụm combo trung tâm.'
+    },
+    echo_bell: {
+      name: 'Chuông Cộng Hưởng',
+      summary: 'Phát sóng âm kích hoạt từ xa 2 Chốt Công nghệ gần nhất (3/lượt)!',
+      detail: 'Kích hoạt chuỗi chốt lân cận không cần va chạm và nhận cộng hưởng từ Bánh răng.'
+    },
+    supernova_core: {
+      name: 'Lõi Siêu Tân Tinh',
+      summary: '+70 Tia lửa, ×1.38 Nhiệt, nổ plasma và hồi +1 Xung từ (1/lượt)!',
+      detail: 'Lò phản ứng sao tối thượng kết hợp nhân Nhiệt cấp số nhân với vụ nổ diện rộng.'
     }
   },
   relics: {
@@ -836,6 +945,21 @@ export const VI_CATALOG_TRANSLATIONS = {
       name: 'Bộ Cộng hưởng Đa dạng',
       summary: 'Mỗi loại Chốt Công nghệ khác nhau chạm trong lượt nhân Nhiệt ×1.12!',
       detail: 'Chạm 6 loại chốt khác nhau trong một lượt sẽ nhân tổng Nhiệt ×1.97!'
+    },
+    echo_tuner: {
+      name: 'Âm Thoa Cộng Hưởng',
+      summary: 'Mỗi 8 lần nảy trong 1 lượt vang lên +55 Tia lửa và +1.4 Nhiệt.',
+      detail: 'Biến chuỗi nảy dài thành các đợt sóng cộng hưởng nhịp nhàng.'
+    },
+    amp_conduit: {
+      name: 'Cáp Dẫn Khuếch Đại',
+      summary: 'Bánh răng Khuếch đại tăng +85% (thay vì +50%) và thưởng +$2 mỗi vòng.',
+      detail: 'Cường hóa toàn bộ mạng lưới Bánh răng Khuếch đại trên bàn máy.'
+    },
+    phoenix_crucible: {
+      name: 'Nồi Nung Phượng Hoàng',
+      summary: 'Đạt Combo 20× trong lượt nhân ×1.35 Nhiệt, tạo 1 bóng sao và +1 Xung từ!',
+      detail: 'Thưởng lớn cho bàn máy giàu combo bằng cú bùng nổ giữa lượt.'
     }
   },
   orbs: {
@@ -953,6 +1077,44 @@ export const VI_CATALOG_TRANSLATIONS = {
     overclock: {
       name: 'Quá tải Bậc thầy',
       summary: 'Định mức khắc nghiệt 1.5×, vốn đầu $5. Đòi hỏi phối hợp chặt chẽ.'
+    }
+  },
+  events: {
+    molten_surge: {
+      name: 'Sóng Dung Nham',
+      desc: 'Xỉ nung quá nhiệt tràn qua rãnh trên. Tận dụng hoặc xả áp ngay.',
+      choiceA: 'Tôi 2 Chốt Công nghệ (+18 Tia lửa vĩnh viễn)',
+      choiceB: 'Xả hơi nhận +$6 Vàng thỏi'
+    },
+    rogue_tinkerer: {
+      name: 'Thợ Máy Lang Thang',
+      desc: 'Một thợ cơ khí đề nghị nâng cấp 1 chốt sắt thường trên bàn.',
+      choiceA: 'Trả $3 → Nâng 1 Chốt Sắt thành Chốt Hiếm',
+      choiceB: 'Thu hồi linh kiện (+$4 Vàng thỏi)'
+    },
+    volatile_capacitor: {
+      name: 'Tụ Điện Bất Ổn',
+      desc: 'Máy phát bất ổn đang rung cạnh băng đạn bóng của bạn.',
+      choiceA: 'Nhân bản ngẫu nhiên 1 bóng trong Băng đạn',
+      choiceB: 'Tăng +10 Tia lửa vĩnh viễn cho mọi Chốt Công nghệ'
+    },
+    guild_auditor: {
+      name: 'Kiểm Toán Công Hội',
+      desc: 'Công hội Lò Đúc duyệt sổ và đưa ra đề nghị cung ứng đặc biệt.',
+      choiceA: 'Trả $4 → Nhận 1 Cổ vật Khá/Hiếm (<5 ô)',
+      choiceB: 'Nhận trợ cấp +$5 Vàng thỏi'
+    },
+    overclock_rite: {
+      name: 'Nghi Thức Ép Xung',
+      desc: 'Đẩy pít-tông vượt vạch đỏ hoặc làm mát để đổi đồ rẻ hơn.',
+      choiceA: '+1 Lượt thả ở vòng tiếp theo',
+      choiceB: '+$5 Vàng thỏi & lần Đổi Xưởng kế tiếp miễn phí'
+    },
+    prism_convergence: {
+      name: 'Hội Tụ Lăng Kính',
+      desc: 'Bụi mặt trời kết tinh các chốt sắt trống trên bàn.',
+      choiceA: 'Biến 2 Chốt Sắt thành Chốt Khá hiếm miễn phí',
+      choiceB: 'Gom bụi lăng kính (+$6 Vàng thỏi)'
     }
   },
   achievements: {
@@ -1223,5 +1385,11 @@ export function localizeStake(lang, def) {
 export function localizeAchievement(lang, def) {
   if (!def || lang !== 'vi') return def;
   const tr = VI_CATALOG_TRANSLATIONS.achievements[def.id];
+  return tr ? { ...def, ...tr } : def;
+}
+
+export function localizeEvent(lang, def) {
+  if (!def || lang !== 'vi') return def;
+  const tr = VI_CATALOG_TRANSLATIONS.events && VI_CATALOG_TRANSLATIONS.events[def.id];
   return tr ? { ...def, ...tr } : def;
 }

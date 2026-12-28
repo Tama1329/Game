@@ -83,6 +83,12 @@ export class SoundEngine {
     this.droneNodes.gain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
   }
 
+  setComboIntensity(combo = 0) {
+    if (!this.droneNodes || !this.ctx) return;
+    const targetFreq = 190 + Math.min(240, Math.max(0, combo) * 7);
+    this.droneNodes.filter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.12);
+  }
+
   playTone({ freq = 440, type = 'triangle', duration = 0.12, gainScale = 1, slideTo = null, delay = 0 }) {
     const baseGain = this.getEffectiveSfxGain() * gainScale;
     if (baseGain <= 0.0005 || !this.ctx) return;
@@ -128,7 +134,16 @@ export class SoundEngine {
     const idx = Math.min(PENTATONIC_HZ.length - 1, Math.max(0, combo - 1));
     const freq = PENTATONIC_HZ[idx];
 
-    if (pegType === 'blaze_coil' || pegType === 'thermal_mult' || pegType === 'overclock_core') {
+    if (pegType === 'magnet_vortex') {
+      this.playTone({ freq: freq * 0.8, slideTo: freq * 1.45, type: 'sine', duration: 0.15, gainScale: 0.65 });
+    } else if (pegType === 'echo_bell') {
+      this.playTone({ freq, type: 'sine', duration: 0.22, gainScale: 0.6 });
+      this.playTone({ freq: freq * 2.0, type: 'sine', duration: 0.18, gainScale: 0.35, delay: 0.015 });
+      this.playTone({ freq: freq * 2.98, type: 'sine', duration: 0.16, gainScale: 0.22, delay: 0.03 });
+    } else if (pegType === 'supernova_core') {
+      this.playTone({ freq: 95, slideTo: 36, type: 'sawtooth', duration: 0.26, gainScale: 0.85 });
+      this.playTone({ freq: freq * 1.5, type: 'triangle', duration: 0.24, gainScale: 0.65, delay: 0.02 });
+    } else if (pegType === 'blaze_coil' || pegType === 'thermal_mult' || pegType === 'overclock_core') {
       this.playTone({ freq: freq * 1.12, type: 'sawtooth', duration: 0.11, gainScale: 0.45 });
       this.playTone({ freq: freq * 1.5, type: 'triangle', duration: 0.14, gainScale: 0.55 });
     } else if (pegType === 'forge_anvil') {
@@ -203,6 +218,21 @@ export class SoundEngine {
     const notes = [392.0, 349.23, 293.66, 220.0];
     notes.forEach((freq, idx) => {
       this.playTone({ freq, type: 'sawtooth', duration: 0.24, gainScale: 0.45, delay: idx * 0.11 });
+    });
+  }
+
+  playEventResolve() {
+    this.unlock();
+    const notes = [392.0, 523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      this.playTone({ freq, type: 'triangle', duration: 0.24, gainScale: 0.65, delay: idx * 0.04 });
+    });
+  }
+
+  playComboMilestone(tier = 1) {
+    const base = tier >= 3 ? [1046.5, 1318.51, 1567.98, 2093.0] : tier === 2 ? [783.99, 1046.5, 1318.51] : [587.33, 783.99, 1046.5];
+    base.forEach((freq, idx) => {
+      this.playTone({ freq, type: 'sine', duration: 0.18, gainScale: 0.55, delay: idx * 0.045 });
     });
   }
 }

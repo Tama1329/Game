@@ -14,6 +14,7 @@ import {
   FOUNDRY_TABLES,
   DIFFICULTY_STAKES,
   ACHIEVEMENTS,
+  FOUNDRY_EVENTS,
   buildTablePegLayout
 } from '../core/catalog.js';
 import {
@@ -26,6 +27,7 @@ import {
   localizeTable,
   localizeStake,
   localizeAchievement,
+  localizeEvent,
   GUIDE_SECTIONS,
   TUTORIAL_STEPS
 } from '../core/i18n.js';
@@ -61,6 +63,8 @@ import {
   addSandboxOrb,
   removeOrbFromMagazine,
   advanceToNextRound,
+  resolveFoundryEvent,
+  generateDailyRivalEntries,
   canUseRewardedPlacement,
   claimWorkshopSupplyReward,
   claimWorkshopFreeReroll,
@@ -77,11 +81,17 @@ import {
   isThemeUnlocked,
   isProductOwned,
   verifyAndRedeemUnlockKey,
+  verifyUnlockKeyWithBackend,
   notifyPortalLifecycle,
   requestRewardedPlacement,
   purchaseStoreProduct,
   exportSaveBundle,
-  importSaveBundle
+  importSaveBundle,
+  exportRunProof,
+  importRunProof,
+  getCloudApiBase,
+  syncCloudSave,
+  syncCloudLeaderboard
 } from '../core/monetization.js';
 import {
   loadProfile,
@@ -108,6 +118,9 @@ export class AppController {
     this.activeLoadoutTab = 'pegs';
     this.loadoutSortByRarity = false;
     this.activeStoreTab = 'themes';
+    this.activeLeaderboardTab = 'daily';
+    this.cloudLeaderboardCache = [];
+    this.lastComboMilestoneTier = 0;
     this.storeOpenerEl = null;
     this.adBreakCancel = null;
     this.touchAimState = null;
@@ -215,6 +228,7 @@ export class AppController {
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
     if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
     if (!this.el.modalStore.hidden) this.renderStoreModal();
+    if (!this.el.modalLeaderboard.hidden) this.renderLeaderboardModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -369,6 +383,18 @@ export class AppController {
       adBreakBar: $('ad-break-bar'),
       adBreakTimer: $('ad-break-timer'),
       btnCancelAdBreak: $('btn-cancel-ad-break'),
+      btnOpenLeaderboard: $('btn-open-leaderboard'),
+      btnEndgameLeaderboard: $('btn-endgame-leaderboard'),
+      workshopEventBox: $('workshop-event-box'),
+      modalLeaderboard: $('modal-leaderboard'),
+      btnCloseLeaderboard: $('btn-close-leaderboard'),
+      leaderboardTabs: $('leaderboard-tabs'),
+      inputLbCallsign: $('input-lb-callsign'),
+      btnSaveCallsign: $('btn-save-callsign'),
+      leaderboardTableWrap: $('leaderboard-table-wrap'),
+      btnCopyRunProof: $('btn-copy-run-proof'),
+      inputRunProof: $('input-run-proof'),
+      btnImportRunProof: $('btn-import-run-proof'),
       toastContainer: $('toast-container')
     };
   }
@@ -550,6 +576,7 @@ export class AppController {
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        this.el.modalLeaderboard.hidden = true;
         if (!this.el.modalStore.hidden) this.closeStoreModal();
         if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
@@ -764,6 +791,127 @@ export class AppController {
         saveProfile(this.profile);
       });
     }
+
+    // Leaderboard controls & backdrop light-dismiss (modern-web-guidance)
+    if (this.el.btnOpenLeaderboard) {
+      this.el.btnOpenLeaderboard.addEventListener('click', () => {
+        const defaultTab = this.run && this.run.mode === 'daily' ? 'daily' : 'alltime';
+        this.openLeaderboardModal(defaultTab);
+      });
+    }
+    if (this.el.btnEndgameLeaderboard) {
+      this.el.btnEndgameLeaderboard.addEventListener('click', () => {
+        this.el.modalEndgame.hidden = true;
+        const defaultTab = this.run && this.run.mode === 'daily' ? 'daily' : 'alltime';
+        this.openLeaderboardModal(defaultTab);
+      });
+    }
+    if (this.el.btnCloseLeaderboard) {
+      this.el.btnCloseLeaderboard.addEventListener('click', () => {
+        this.el.modalLeaderboard.hidden = true;
+      });
+    }
+    if (this.el.leaderboardTabs) {
+      this.el.leaderboardTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-lb-tab]');
+        if (!btn) return;
+        this.sound.playClick();
+        this.activeLeaderboardTab = btn.dataset.lbTab === 'alltime' ? 'alltime' : 'daily';
+        this.renderLeaderboardModal();
+      });
+    }
+    if (this.el.btnSaveCallsign) {
+      this.el.btnSaveCallsign.addEventListener('click', () => {
+        const cleaned = String(this.el.inputLbCallsign.value || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9 _-]/g, '')
+          .slice(0, 14) || 'FOREMAN';
+        this.profile.callsign = cleaned;
+        this.el.inputLbCallsign.value = cleaned;
+        saveProfile(this.profile);
+        this.sound.playClick();
+        this.showToast(this.tr('toastCallsignSaved', { name: cleaned }));
+        this.renderLeaderboardModal();
+      });
+    }
+    if (this.el.btnCopyRunProof) {
+      this.el.btnCopyRunProof.addEventListener('click', () => {
+        const todaySeed = getTodayDailySeed();
+        const runs = Array.isArray(this.profile.leaderboardRuns) ? this.profile.leaderboardRuns : [];
+        const ownRuns = runs.filter((r) => !r.isImported);
+        const candidates = this.activeLeaderboardTab === 'daily'
+          ? ownRuns.filter((r) => r.mode === 'daily' && r.seed === todaySeed)
+          : ownRuns;
+        const best = candidates[0] || ownRuns[0] || (this.run
+          ? {
+              mode: this.run.mode,
+              seed: this.run.seedCode,
+              tableId: this.run.tableId,
+              stakeId: this.run.stakeId,
+              won: this.run.phase === 'victory',
+              sector: this.run.sector,
+              round: this.run.roundInSector,
+              totalOutput: (this.run.stats && this.run.stats.totalOutput) || 0,
+              bestDrop: (this.run.stats && this.run.stats.bestSingleDrop) || 0,
+              highestCombo: (this.run.stats && this.run.stats.highestCombo) || 0,
+              relics: this.run.relics || []
+            }
+          : null);
+        if (!best) {
+          this.showToast(this.tr('lbEmpty'));
+          return;
+        }
+        const proof = exportRunProof(best, this.profile.callsign);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(proof).catch(() => {});
+        }
+        if (this.el.inputRunProof) this.el.inputRunProof.value = proof;
+        this.sound.playClick();
+        this.showToast(this.tr('toastProofCopied'));
+      });
+    }
+    if (this.el.btnImportRunProof) {
+      this.el.btnImportRunProof.addEventListener('click', () => {
+        const res = importRunProof(this.el.inputRunProof.value);
+        if (!res.ok) {
+          this.showToast(this.tr('toastProofInvalid', { reason: res.reason }));
+          return;
+        }
+        if (!Array.isArray(this.profile.leaderboardRuns)) this.profile.leaderboardRuns = [];
+        const e = { ...res.entry, isImported: true };
+        const dup = this.profile.leaderboardRuns.some(
+          (x) => x.callsign === e.callsign && x.seed === e.seed && x.totalOutput === e.totalOutput && x.date === e.date
+        );
+        if (!dup) {
+          this.profile.leaderboardRuns.push(e);
+          this.profile.leaderboardRuns.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+          this.profile.leaderboardRuns = this.profile.leaderboardRuns.slice(0, 25);
+          saveProfile(this.profile);
+        }
+        this.el.inputRunProof.value = '';
+        this.sound.playRoundClear();
+        this.showToast(this.tr('toastProofImported'));
+        this.renderLeaderboardModal();
+      });
+    }
+
+    [
+      this.el.modalGuide,
+      this.el.modalMagazine,
+      this.el.modalCodex,
+      this.el.modalSettings,
+      this.el.modalLoadout,
+      this.el.modalLeaderboard,
+      this.el.modalStore
+    ].forEach((backdrop) => {
+      if (!backdrop) return;
+      backdrop.addEventListener('click', (e) => {
+        if (e.target !== backdrop) return;
+        if (backdrop === this.el.modalStore) this.closeStoreModal();
+        else backdrop.hidden = true;
+      });
+    });
 
     // Store, rewarded placements & ad-break controls
     this.el.btnOpenStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnOpenStore));
@@ -1064,6 +1212,7 @@ export class AppController {
       !this.el.modalSettings.hidden ||
       !this.el.modalEndgame.hidden ||
       !this.el.modalStore.hidden ||
+      !this.el.modalLeaderboard.hidden ||
       !this.el.modalAdBreak.hidden
     );
   }
@@ -1386,6 +1535,16 @@ export class AppController {
           break;
         }
       }
+      if (this.activeSim) {
+        const snap = this.activeSim.getSnapshot();
+        const bounces = snap.totalBounces || 0;
+        this.sound.setComboIntensity(bounces);
+        const tier = bounces >= 30 ? 3 : bounces >= 20 ? 2 : bounces >= 10 ? 1 : 0;
+        if (tier > this.lastComboMilestoneTier) {
+          this.lastComboMilestoneTier = tier;
+          this.sound.playComboMilestone(tier);
+        }
+      }
       this.syncLiveOdometer();
     }
 
@@ -1416,12 +1575,15 @@ export class AppController {
       else if (ev.type === 'split') this.sound.playSplit();
       else if (ev.type === 'explosion') this.sound.playExplosion();
       else if (ev.type === 'lightning') this.sound.playLightning();
+      else if (ev.type === 'sonic_ring') this.sound.playPegHit(14, 'echo_bell');
       else if (ev.type === 'gate_enter') this.sound.playGate(ev.mult);
     }
   }
 
   onDropFinished(summary) {
     if (!this.run) return;
+    this.sound.setComboIntensity(0);
+    this.lastComboMilestoneTier = 0;
     const lang = this.getLang();
     const { outcome, newlyUnlocked } = commitDropResult(this.run, summary, this.profile);
     saveProfile(this.profile);
@@ -1446,11 +1608,13 @@ export class AppController {
       notifyPortalLifecycle('gameplayStop');
       this.sound.playVictory();
       this.finishTutorial(false);
+      this.maybeUploadLatestRunToCloud();
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
       notifyPortalLifecycle('gameplayStop');
       this.sound.playGameOver();
       this.finishTutorial(false);
+      this.maybeUploadLatestRunToCloud();
       this.openEndgameModal(false);
     } else {
       this.advanceTutorialOnEvent('drop_finished');
@@ -1812,6 +1976,49 @@ export class AppController {
         <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
         <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
+    }
+
+    const evState = shop.foundryEvent;
+    if (this.el.workshopEventBox) {
+      const rawEv = evState ? FOUNDRY_EVENTS.find((e) => e.id === evState.id) : null;
+      if (!rawEv) {
+        this.el.workshopEventBox.hidden = true;
+        this.el.workshopEventBox.innerHTML = '';
+      } else {
+        const ev = localizeEvent(lang, rawEv);
+        const tag = evState.resolved ? this.tr('eventResolvedTag') : this.tr('eventBannerTag');
+        this.el.workshopEventBox.hidden = false;
+        this.el.workshopEventBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong class="text-brass">${ev.glyph} ${ev.name}</strong>
+            <span class="badge ${evState.resolved ? 'badge-mint' : 'badge-brass'}">${tag}</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--ink-secondary); margin-top:4px;">${ev.desc}</div>
+          <div class="foundry-event-actions">
+            <button type="button" class="btn btn-sm ${evState.chosen === 'A' ? 'btn-teal' : 'btn-primary'}" data-event-choice="A" ${evState.resolved ? 'disabled' : ''}>A: ${ev.choiceA}</button>
+            <button type="button" class="btn btn-sm ${evState.chosen === 'B' ? 'btn-teal' : ''}" data-event-choice="B" ${evState.resolved ? 'disabled' : ''}>B: ${ev.choiceB}</button>
+          </div>
+        `;
+        if (!evState.resolved) {
+          this.el.workshopEventBox.querySelectorAll('[data-event-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const res = resolveFoundryEvent(this.run, btn.dataset.eventChoice, this.profile);
+              if (res.ok) {
+                this.sound.playEventResolve();
+                saveProfile(this.profile);
+                this.persistActiveRun();
+                this.showToast(this.tr('toastEventResolved', { name: ev.name }));
+                this.syncAllUI();
+                this.renderWorkshopPanel();
+              } else if (res.reason === 'cash') {
+                this.showToast(this.tr('toastEventNeedCash'));
+              } else if (res.reason === 'relics_full') {
+                this.showToast(this.tr('toastEventRelicsFull'));
+              }
+            });
+          });
+        }
+      }
     }
 
     const ch = this.getChannel();
@@ -2846,19 +3053,26 @@ export class AppController {
 
       const keyBtn = document.getElementById('btn-redeem-key');
       const keyInput = document.getElementById('input-license-key');
-      keyBtn.addEventListener('click', () => {
-        const res = verifyAndRedeemUnlockKey(this.profile, keyInput.value);
-        if (res.ok) {
-          saveProfile(this.profile);
-          this.sound.playVictory();
-          this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
-          keyInput.value = '';
-          this.renderStoreModal();
-          if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
-        } else if (res.reason === 'duplicate') {
-          this.showToast(this.tr('toastKeyDuplicate'));
-        } else {
-          this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+      keyBtn.addEventListener('click', async () => {
+        keyBtn.disabled = true;
+        try {
+          const res = await verifyUnlockKeyWithBackend(this.profile, keyInput.value);
+          if (res.ok) {
+            saveProfile(this.profile);
+            this.sound.playVictory();
+            this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
+            keyInput.value = '';
+            this.renderStoreModal();
+            if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+          } else if (res.reason === 'duplicate') {
+            this.showToast(this.tr('toastKeyDuplicate'));
+          } else if (res.reason === 'claimed_other') {
+            this.showToast(this.tr('toastKeyClaimedOther'));
+          } else {
+            this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+          }
+        } finally {
+          keyBtn.disabled = false;
         }
       });
 
@@ -2878,14 +3092,49 @@ export class AppController {
       return;
     }
 
-    // Sync tab
+    // Sync tab: DW1 bundle + Download Backup + 3-Slot Local Save Vault + Pluggable Cloud Backend
     const exportCode = exportSaveBundle(this.profile, this.run);
+    const vault = (this.profile.saveVault && typeof this.profile.saveVault === 'object') ? this.profile.saveVault : {};
+    const cloudUrl = this.escapeHtml((this.profile.monetization && this.profile.monetization.cloudEndpoint) || '');
+    const vaultCards = ['1', '2', '3'].map((slot) => {
+      const entry = vault[slot];
+      const meta = entry
+        ? `${this.escapeHtml(entry.label || '')} • ${this.escapeHtml(entry.savedAt || '')}`
+        : this.tr('vaultSlotEmpty');
+      return `
+        <div class="vault-slot-card">
+          <div>
+            <strong style="font-size:0.84rem;">#${slot}</strong>
+            <div style="font-size:0.74rem; color:var(--ink-secondary); margin-top:2px;">${meta}</div>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-primary" data-vault-save="${slot}">${this.tr('btnVaultSave')}</button>
+            <button type="button" class="btn btn-sm btn-teal" data-vault-load="${slot}" ${entry ? '' : 'disabled'}>${this.tr('btnVaultLoad')}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
     this.el.storeContent.innerHTML = `
       <div class="store-section-box" style="margin-top: 0;">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('vaultHeading')}</div>
+        <div class="vault-slots-grid" style="margin-top: 8px;">${vaultCards}</div>
+      </div>
+      <div class="store-section-box">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('cloudEndpointHeading')}</div>
+        <div style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('cloudEndpointHint')}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center;">
+          <input id="input-cloud-endpoint" class="seed-input" type="url" style="flex:1; min-width:200px; text-transform:none;" value="${cloudUrl}" placeholder="${this.tr('cloudEndpointPlaceholder')}" />
+          <button type="button" class="btn btn-sm btn-primary" id="btn-cloud-push">${this.tr('btnCloudPush')}</button>
+          <button type="button" class="btn btn-sm btn-teal" id="btn-cloud-pull">${this.tr('btnCloudPull')}</button>
+        </div>
+      </div>
+      <div class="store-section-box">
         <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncExportHeading')}</div>
         <div style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('syncExportDesc')}</div>
         <textarea id="textarea-save-export" class="sync-textarea" readonly>${exportCode}</textarea>
-        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm" id="btn-download-save-file">${this.tr('btnDownloadSaveFile')}</button>
           <button type="button" class="btn btn-sm btn-primary" id="btn-copy-save-code">${this.tr('btnCopySaveCode')}</button>
         </div>
       </div>
@@ -2897,6 +3146,111 @@ export class AppController {
         </div>
       </div>
     `;
+
+    const applyImportedState = (importedProfile, importedRun, keepCloud = true) => {
+      const prevVault = this.profile.saveVault ? { ...this.profile.saveVault } : {};
+      const prevEndpoint = this.profile.monetization ? this.profile.monetization.cloudEndpoint || '' : '';
+      importedProfile.saveVault = { ...prevVault, ...(importedProfile.saveVault || {}) };
+      if (keepCloud && prevEndpoint && (!importedProfile.monetization || !importedProfile.monetization.cloudEndpoint)) {
+        if (!importedProfile.monetization) importedProfile.monetization = {};
+        importedProfile.monetization.cloudEndpoint = prevEndpoint;
+      }
+      saveProfile(importedProfile);
+      this.profile = loadProfile();
+      if (importedRun) {
+        this.run = importedRun;
+        this.activeSim = null;
+        saveActiveRun(this.run);
+      }
+      this.applyFontScale();
+      this.applyActiveTheme();
+      this.sound.applySettings(this.profile.settings);
+      this.setLanguage(this.profile.settings.lang || 'en');
+    };
+
+    this.el.storeContent.querySelectorAll('[data-vault-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.vaultSave;
+        if (!this.profile.saveVault || typeof this.profile.saveVault !== 'object') this.profile.saveVault = {};
+        // shortcut: strip saveVault from the bundle snapshot to avoid nested quadratic growth
+        const profileClone = { ...this.profile, saveVault: {} };
+        const bundle = exportSaveBundle(profileClone, this.run);
+        const label = this.run
+          ? `S${this.run.sector}-${this.run.roundInSector} (${formatNumber((this.run.stats && this.run.stats.totalOutput) || 0)})`
+          : `${this.profile.callsign || 'FOREMAN'}`;
+        this.profile.saveVault[slot] = {
+          savedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          label,
+          bundle
+        };
+        saveProfile(this.profile);
+        this.sound.playClick();
+        this.showToast(this.tr('toastVaultSaved', { slot }));
+        this.renderStoreModal();
+      });
+    });
+
+    this.el.storeContent.querySelectorAll('[data-vault-load]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slot = btn.dataset.vaultLoad;
+        const entry = this.profile.saveVault && this.profile.saveVault[slot];
+        if (!entry || !entry.bundle) return;
+        const res = importSaveBundle(entry.bundle);
+        if (!res.ok) {
+          this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
+          return;
+        }
+        applyImportedState(res.profile, res.run, true);
+        this.sound.playVictory();
+        this.showToast(this.tr('toastVaultLoaded', { slot }));
+        this.renderStoreModal();
+      });
+    });
+
+    const cloudInput = document.getElementById('input-cloud-endpoint');
+    const persistCloudEndpoint = () => {
+      if (!this.profile.monetization) this.profile.monetization = {};
+      this.profile.monetization.cloudEndpoint = String(cloudInput.value || '').trim().replace(/\/+$/, '');
+      saveProfile(this.profile);
+    };
+    cloudInput.addEventListener('change', persistCloudEndpoint);
+
+    document.getElementById('btn-cloud-push').addEventListener('click', async () => {
+      persistCloudEndpoint();
+      const res = await syncCloudSave(this.profile, this.run, 'push');
+      if (res.ok) {
+        this.sound.playRoundClear();
+        this.showToast(this.tr('toastCloudPushed'));
+      } else {
+        this.showToast(this.tr('toastCloudError', { reason: res.reason }));
+      }
+    });
+
+    document.getElementById('btn-cloud-pull').addEventListener('click', async () => {
+      persistCloudEndpoint();
+      const res = await syncCloudSave(this.profile, null, 'pull');
+      if (!res.ok) {
+        this.showToast(this.tr('toastCloudError', { reason: res.reason }));
+        return;
+      }
+      applyImportedState(res.profile, res.run, true);
+      this.sound.playVictory();
+      this.showToast(this.tr('toastCloudPulled'));
+      this.renderStoreModal();
+    });
+
+    document.getElementById('btn-download-save-file').addEventListener('click', () => {
+      const blob = new Blob([exportCode], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dropworks-save-${(this.profile.callsign || 'foreman').toLowerCase()}.dw1.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.sound.playClick();
+    });
 
     document.getElementById('btn-copy-save-code').addEventListener('click', () => {
       const ta = document.getElementById('textarea-save-export');
@@ -2916,21 +3270,129 @@ export class AppController {
         this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
         return;
       }
-      saveProfile(res.profile);
-      this.profile = loadProfile();
-      if (res.run) {
-        this.run = res.run;
-        this.activeSim = null;
-        saveActiveRun(this.run);
-      }
-      this.applyFontScale();
-      this.applyActiveTheme();
-      this.sound.applySettings(this.profile.settings);
-      this.setLanguage(this.profile.settings.lang || 'en');
+      applyImportedState(res.profile, res.run, true);
       this.sound.playVictory();
       this.showToast(this.tr('toastSaveImported'));
       this.renderStoreModal();
     });
+  }
+
+  escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  maybeUploadLatestRunToCloud() {
+    if (!getCloudApiBase(this.profile)) return;
+    const latest = Array.isArray(this.profile.leaderboardRuns)
+      ? this.profile.leaderboardRuns.find((e) => !e.isImported)
+      : null;
+    if (!latest) return;
+    syncCloudLeaderboard(this.profile, latest).catch(() => {});
+  }
+
+  openLeaderboardModal(tab = 'daily') {
+    this.activeLeaderboardTab = tab === 'alltime' ? 'alltime' : 'daily';
+    if (this.el.inputLbCallsign) {
+      this.el.inputLbCallsign.value = this.profile.callsign || 'FOREMAN';
+    }
+    this.sound.playClick();
+    this.el.modalLeaderboard.hidden = false;
+    this.renderLeaderboardModal();
+
+    if (getCloudApiBase(this.profile)) {
+      syncCloudLeaderboard(this.profile, null, '').then((res) => {
+        if (res.ok && Array.isArray(res.entries)) {
+          this.cloudLeaderboardCache = res.entries;
+          if (!this.el.modalLeaderboard.hidden) this.renderLeaderboardModal();
+        }
+      }).catch(() => {});
+    }
+  }
+
+  renderLeaderboardModal() {
+    if (!this.el.leaderboardTableWrap) return;
+    const tab = this.activeLeaderboardTab;
+    this.el.leaderboardTabs.querySelectorAll('[data-lb-tab]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.lbTab === tab);
+    });
+
+    const todaySeed = getTodayDailySeed();
+    const myCallsign = this.profile.callsign || 'FOREMAN';
+    const localRuns = Array.isArray(this.profile.leaderboardRuns) ? this.profile.leaderboardRuns : [];
+    const cloudRuns = Array.isArray(this.cloudLeaderboardCache) ? this.cloudLeaderboardCache : [];
+
+    let rows = [];
+    if (tab === 'daily') {
+      const rivals = generateDailyRivalEntries(todaySeed);
+      const localDaily = localRuns
+        .filter((r) => r.mode === 'daily' && r.seed === todaySeed)
+        .map((r) => ({ ...r, isYou: !r.isImported, isFriend: Boolean(r.isImported) }));
+      const cloudDaily = cloudRuns
+        .filter((r) => r.seed === todaySeed)
+        .map((r) => ({ ...r, isFriend: true }));
+      rows = [...rivals, ...localDaily, ...cloudDaily];
+    } else {
+      const localAll = localRuns.map((r) => ({ ...r, isYou: !r.isImported, isFriend: Boolean(r.isImported) }));
+      const cloudAll = cloudRuns.map((r) => ({ ...r, isFriend: true }));
+      rows = [...localAll, ...cloudAll];
+    }
+
+    // Deduplicate identical entries (preferring local YOU badge over cloud copy)
+    const seen = new Set();
+    const deduped = [];
+    rows.sort((a, b) => (b.totalOutput || 0) - (a.totalOutput || 0));
+    for (const r of rows) {
+      const key = `${r.callsign || myCallsign}|${r.seed}|${r.totalOutput}|${r.bestDrop}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(r);
+    }
+
+    if (deduped.length === 0) {
+      this.el.leaderboardTableWrap.innerHTML = `<div class="empty-note" style="padding:18px; text-align:center;">${this.tr('lbEmpty')}</div>`;
+      return;
+    }
+
+    const bodyRows = deduped.slice(0, 25).map((r, idx) => {
+      const badge = r.isBot
+        ? `<span class="badge">${this.tr('lbBadgeBot')}</span>`
+        : r.isYou
+          ? `<span class="badge badge-mint">${this.tr('lbBadgeYou')}</span>`
+          : `<span class="badge badge-brass">${this.tr('lbBadgeFriend')}</span>`;
+      const rowCls = r.isYou ? ' class="lb-row-you"' : '';
+      const modeTag = r.mode === 'daily' ? `📅 ${this.escapeHtml(r.seed)}` : this.escapeHtml(r.seed || 'STD');
+      const sectorTxt = `${r.sector || 1}-${r.round || 1}${r.won ? ' ★' : ''}`;
+      return `
+        <tr${rowCls}>
+          <td><strong>#${idx + 1}</strong></td>
+          <td>${this.escapeHtml(r.callsign || myCallsign)} ${badge}</td>
+          <td style="font-family:var(--font-mono); font-size:0.76rem;">${modeTag}</td>
+          <td style="font-family:var(--font-mono);">${sectorTxt}</td>
+          <td style="font-family:var(--font-mono);">${formatNumber(r.bestDrop || 0)}</td>
+          <td style="font-family:var(--font-mono); font-weight:700; color:var(--brass);">${formatNumber(r.totalOutput || 0)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    this.el.leaderboardTableWrap.innerHTML = `
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>${this.tr('lbColRank')}</th>
+            <th>${this.tr('lbColForeman')}</th>
+            <th>${this.tr('lbColMode')}</th>
+            <th>${this.tr('lbColSector')}</th>
+            <th>${this.tr('lbColBestDrop')}</th>
+            <th>${this.tr('lbColTotal')}</th>
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    `;
   }
 }
 

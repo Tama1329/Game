@@ -318,6 +318,19 @@ export function createDropSimulation({
       addHeat(2.0);
       emit('popup', { x, y: y - 18, text: 'DYNAMO +2.0×', kind: 'heat' });
     }
+    if (hasRelic('echo_tuner') && totalBounces % 8 === 0) {
+      addSparks(55);
+      addHeat(1.4);
+      emit('sonic_ring', { x, y, color: '#38b2ac' });
+      emit('popup', { x, y: y - 20, text: 'ECHO +55/+1.4×', kind: 'sparks' });
+    }
+    if (hasRelic('phoenix_crucible') && totalBounces === 20) {
+      multHeat(1.35);
+      pulseCharges += 1;
+      if (orbs[0]) spawnCloneOrb(orbs[0], 10, -240);
+      emit('sonic_ring', { x, y, color: '#f97316' });
+      emit('popup', { x, y: y - 24, text: 'PHOENIX ×1.35 +1⚡!', kind: 'mult' });
+    }
     if (bossId === 'armor_plating' && totalBounces % 8 === 0 && armorCracks < 4) {
       armorCracks += 1;
       multHeat(1.2);
@@ -456,7 +469,7 @@ export function createDropSimulation({
         incrementBounceCounter(peg.x, peg.y, false);
       }
 
-      const ampMult = 1 + 0.5 * peg.ampCount;
+      const ampMult = 1 + (hasRelic('amp_conduit') ? 0.85 : 0.5) * peg.ampCount;
       let pegSparks = (def.sparks + (peg.bonusSparks || 0)) * ampMult;
       if (bossId === 'the_dampener' && peg.type === 'iron_pin') {
         pegSparks = 0;
@@ -620,6 +633,46 @@ export function createDropSimulation({
           }
           break;
         }
+        case 'magnet_vortex': {
+          if (strikingOrb && peg.specialUses < 2) {
+            peg.specialUses += 1;
+            strikingOrb.vy = Math.min(strikingOrb.vy, -235);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 8, maxRadius: 95, alpha: 1, color: '#38b2ac' });
+            emit('sonic_ring', { x: peg.x, y: peg.y, color: '#38b2ac' });
+            emit('popup', { x: peg.x, y: peg.y - 16, text: 'VORTEX SLING!', kind: 'sparks' });
+          }
+          break;
+        }
+        case 'echo_bell': {
+          if (peg.specialUses < 3 && depth < 2) {
+            peg.specialUses += 1;
+            if (peg.ampCount > 0) addHeat(0.35 * peg.ampCount);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 10, maxRadius: 130, alpha: 1, color: '#ecc94b' });
+            emit('sonic_ring', { x: peg.x, y: peg.y, color: '#ecc94b' });
+            const targets = runtimePegs
+              .map((rp, idx) => ({ rp, idx, d: Math.hypot(rp.x - peg.x, rp.y - peg.y) }))
+              .filter((t) => t.idx !== pegIndex && t.rp.type !== 'iron_pin' && t.d <= 155)
+              .sort((a, b) => a.d - b.d)
+              .slice(0, 2);
+            for (const t of targets) {
+              visualArcs.push({ x1: peg.x, y1: peg.y, x2: t.rp.x, y2: t.rp.y, alpha: 1, color: '#ecc94b' });
+              activatePeg(t.idx, null, true, depth + 1);
+            }
+            emit('popup', { x: peg.x, y: peg.y - 18, text: 'RESONANCE ♪', kind: 'mult' });
+          }
+          break;
+        }
+        case 'supernova_core': {
+          if (peg.specialUses < 1 && depth < 2) {
+            peg.specialUses += 1;
+            multHeat(def.heatMult);
+            pulseCharges += 1;
+            triggerExplosion(peg.x, peg.y, pegIndex, depth);
+            visualWaves.push({ x: peg.x, y: peg.y, radius: 14, maxRadius: 175, alpha: 1, color: '#f97316' });
+            emit('popup', { x: peg.x, y: peg.y - 20, text: 'SUPERNOVA ×1.38 +1⚡!', kind: 'mult' });
+          }
+          break;
+        }
         default:
           break;
       }
@@ -780,6 +833,19 @@ export function createDropSimulation({
               gp.specialUses += 1;
               addSparks(6);
             }
+          }
+        }
+
+        // Vortex Coil continuous gentle magnetic pull
+        for (const vp of runtimePegs) {
+          if (vp.type !== 'magnet_vortex') continue;
+          const dx = vp.x - orb.x;
+          const dy = vp.y - orb.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > orb.radius + vp.radius + 2 && dist < 115) {
+            const pull = (1 - dist / 115) * 195;
+            orb.vx += (dx / dist) * pull * dt;
+            orb.vy += (dy / dist) * pull * dt;
           }
         }
 

@@ -35,6 +35,14 @@ export class CanvasRenderer {
     this.themeId = 'classic_iron';
     this.particles = [];
     this.popups = [];
+    this.hitRings = [];
+    this.embers = Array.from({ length: 14 }, (_, i) => ({
+      x: 70 + ((i * 37) % 460),
+      y: 120 + ((i * 53) % 470),
+      vy: 14 + (i % 4) * 6,
+      r: 1.2 + (i % 3) * 0.6,
+      phase: i
+    }));
     this.gateFlares = new Array(7).fill(0);
     this.shakeTime = 0;
     this.shakeIntensity = 0;
@@ -210,9 +218,27 @@ export class CanvasRenderer {
           if (ev.pegType !== 'iron_pin' || ev.combo % 3 === 1) {
             this.spawnPopup(ev.x, ev.y - 10, ev.label, ev.heatAdd >= 0.5 ? 'heat' : 'sparks');
           }
+          if (ev.pegType !== 'iron_pin' && !settings.reducedMotion) {
+            this.hitRings.push({
+              x: ev.x,
+              y: ev.y,
+              r: def.radius,
+              maxR: def.radius + 24,
+              life: 1,
+              color: def.accent || def.color
+            });
+          }
           if (ev.heatAdd >= 1.0) {
             this.triggerShake(2.5, 0.08, settings);
           }
+          break;
+        }
+        case 'sonic_ring': {
+          if (!settings.reducedMotion) {
+            this.hitRings.push({ x: ev.x, y: ev.y, r: 10, maxR: 68, life: 1, color: ev.color || '#ecc94b' });
+            this.hitRings.push({ x: ev.x, y: ev.y, r: 18, maxR: 98, life: 0.85, color: ev.color || '#38b2ac' });
+          }
+          this.spawnParticles(ev.x, ev.y, ev.color || '#ecc94b', 10, 155, settings);
           break;
         }
         case 'popup':
@@ -267,6 +293,21 @@ export class CanvasRenderer {
       pt.vy += 280 * dt;
       pt.life -= pt.decay * dt;
       if (pt.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.hitRings.length - 1; i >= 0; i--) {
+      const hr = this.hitRings[i];
+      hr.r += (hr.maxR - hr.r) * Math.min(1, dt * 11);
+      hr.life -= dt * 2.8;
+      if (hr.life <= 0) this.hitRings.splice(i, 1);
+    }
+    for (const em of this.embers) {
+      em.y -= em.vy * dt;
+      em.x += Math.sin(this.ambientTime * 1.4 + em.phase) * 8 * dt;
+      if (em.y < 60) {
+        em.y = GATE_TOP_Y - 12;
+        em.x = WALL_LEFT + 20 + ((em.x + 113) % (WALL_RIGHT - WALL_LEFT - 40));
+      }
     }
 
     for (let i = this.popups.length - 1; i >= 0; i--) {
@@ -346,7 +387,32 @@ export class CanvasRenderer {
       ctx.setLineDash([]);
     }
 
+    // Subtle drifting foundry embers + Combo Overdrive chamber glow
+    if (!settings.reducedMotion) {
+      const theme = this.getTheme();
+      ctx.save();
+      for (const em of this.embers) {
+        ctx.globalAlpha = 0.16 + 0.1 * Math.sin(this.ambientTime * 2 + em.phase);
+        ctx.fillStyle = theme.carriageStroke;
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     const snap = activeSim ? activeSim.getSnapshot() : null;
+    const liveCombo = snap ? snap.totalBounces || 0 : 0;
+    if (liveCombo >= 10 && !settings.reducedMotion) {
+      const glowColor = liveCombo >= 30 ? '#f97316' : liveCombo >= 20 ? '#ecc94b' : '#3fb8a8';
+      const pulse = 0.18 + 0.12 * Math.sin(this.ambientTime * 8);
+      ctx.save();
+      ctx.strokeStyle = glowColor;
+      ctx.globalAlpha = pulse;
+      ctx.lineWidth = liveCombo >= 20 ? 5 : 3;
+      ctx.strokeRect(WALL_LEFT + 3, 39, WALL_RIGHT - WALL_LEFT - 6, GATE_TOP_Y - 42);
+      ctx.restore();
+    }
     const pegs = snap ? snap.pegs : run ? run.pegs : [];
     const { links, ampCounts } = snap
       ? { links: snap.links, ampCounts: pegs.map((p) => p.ampCount || 0) }
@@ -460,6 +526,14 @@ export class CanvasRenderer {
       const flare = this.gateFlares[gi] || 0;
 
       ctx.save();
+      if (flare > 0.05 && g.mult >= 2 && !settings.reducedMotion) {
+        const beamGrad = ctx.createLinearGradient(0, GATE_TOP_Y, 0, GATE_TOP_Y - 68);
+        beamGrad.addColorStop(0, g.color);
+        beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = beamGrad;
+        ctx.globalAlpha = flare * 0.36;
+        ctx.fillRect(gx + 4, GATE_TOP_Y - 68, gateWidth - 8, 68);
+      }
       ctx.fillStyle = g.color;
       ctx.globalAlpha = 0.22 + flare * 0.45;
       ctx.fillRect(gx + 2, GATE_TOP_Y + 4, gateWidth - 4, 62);
@@ -659,6 +733,18 @@ export class CanvasRenderer {
         }
         this.drawOrbBody(ctx, orb.x, orb.y, orb.radius, oDef);
       }
+    }
+
+    // 9.5 Expanding Gadget & Sonic Hit Rings
+    for (const hr of this.hitRings) {
+      ctx.save();
+      ctx.strokeStyle = hr.color;
+      ctx.globalAlpha = Math.max(0, hr.life * 0.72);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(hr.x, hr.y, hr.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 10. Particles

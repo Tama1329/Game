@@ -35,6 +35,7 @@
       <button type="button" class="btn btn-sm" id="btn-open-loadout" data-i18n="navLoadout" title="[M]">🛠 Loadout</button>
       <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide" title="[G]">? Guide</button>
       <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
+      <button type="button" class="btn btn-sm" id="btn-open-leaderboard" data-i18n="navLeaderboard">🏆 Ranks</button>
       <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
       <button type="button" class="btn btn-sm btn-primary" id="btn-open-store" data-i18n="navStore">★ Store</button>
       <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
@@ -207,6 +208,8 @@
         </div>
 
         <div class="payout-summary" id="workshop-payout-box"></div>
+
+        <div class="foundry-event-box" id="workshop-event-box" hidden></div>
 
         <div class="workshop-reward-bar" id="workshop-reward-bar" hidden>
           <span class="reward-bar-label" id="workshop-reward-label" data-i18n="rewardBarLabel">🎬 Sponsored Supply</span>
@@ -386,8 +389,8 @@
         <button type="button" class="btn btn-sm" id="btn-close-codex" data-i18n="btnClose">Close ✕</button>
       </div>
       <div class="tab-strip" id="codex-tabs">
-        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (17)</button>
-        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (20)</button>
+        <button type="button" class="btn btn-sm btn-primary" data-codex-tab="pegs" data-i18n="tabPegs">Gadget Pegs (20)</button>
+        <button type="button" class="btn btn-sm" data-codex-tab="relics" data-i18n="tabRelics">Relics (23)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="orbs" data-i18n="tabOrbs">Orbs (8)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="bosses" data-i18n="tabBosses">Tribulations (8)</button>
         <button type="button" class="btn btn-sm" data-codex-tab="achievements" data-i18n="tabAchievements">Milestones (12)</button>
@@ -466,7 +469,10 @@
       </div>
       <pre class="receipt-pre" id="endgame-receipt"></pre>
       <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
-        <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
+          <button type="button" class="btn" id="btn-endgame-leaderboard" data-i18n="btnOpenLeaderboard">🏆 Ranks</button>
+        </div>
         <div style="display: flex; gap: 8px;">
           <button type="button" class="btn btn-teal" id="btn-endgame-bailout" hidden>🎬 +2 Emergency Drops</button>
           <button type="button" class="btn btn-teal" id="btn-endless-continue" data-i18n="btnEndless" hidden>∞ Enter Endless Overdrive</button>
@@ -506,6 +512,35 @@
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
         <span class="mono text-brass" id="ad-break-timer" style="font-variant-numeric: tabular-nums;">3s</span>
         <button type="button" class="btn btn-sm" id="btn-cancel-ad-break" data-i18n="btnCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily & All-Time Gameplay Leaderboards Modal -->
+  <div class="modal-backdrop" id="modal-leaderboard" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="leaderboard-heading">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 8px;">
+        <h2 class="panel-title text-brass" id="leaderboard-heading" style="font-size: 1.05rem;" data-i18n="leaderboardTitle">🏆 Foundry Leaderboards</h2>
+        <button type="button" class="btn btn-sm" id="btn-close-leaderboard" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+        <div class="tab-strip" id="leaderboard-tabs" style="margin-bottom: 0;">
+          <button type="button" class="btn btn-sm btn-primary" data-lb-tab="daily" data-i18n="lbTabDaily">📅 Daily Challenge</button>
+          <button type="button" class="btn btn-sm" data-lb-tab="alltime" data-i18n="lbTabAllTime">🔥 Gameplay Records</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <label for="input-lb-callsign" style="font-size: 0.82rem; color: var(--ink-secondary);" data-i18n="labelCallsign">Callsign:</label>
+          <input id="input-lb-callsign" class="seed-input" type="text" maxlength="14" style="width: 130px;" />
+          <button type="button" class="btn btn-sm" id="btn-save-callsign" data-i18n="btnSaveCallsign">Save</button>
+        </div>
+      </div>
+      <div class="table-scroll-wrap" id="leaderboard-table-wrap"></div>
+      <div class="store-section-box" style="margin-top: 12px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="btn btn-sm btn-teal" id="btn-copy-run-proof" data-i18n="btnCopyRunProof">📤 Copy Best Run Proof</button>
+          <input id="input-run-proof" class="seed-input" type="text" style="flex: 1; min-width: 190px; text-transform: none;" placeholder="DWR1..." />
+          <button type="button" class="btn btn-sm btn-primary" id="btn-import-run-proof" data-i18n="btnImportRunProof">Import Proof</button>
+        </div>
       </div>
     </div>
   </div>

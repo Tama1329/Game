@@ -1402,3 +1402,101 @@ textarea:focus-visible {
     min-height: 44px;
   }
 }
+
+
+/* v1.4.0 Leaderboard, Foundry Events, Save Vault & Modern Web Guidance */
+body:has(.modal-backdrop:not([hidden])) {
+  overflow: hidden;
+}
+
+.foundry-event-box {
+  background: linear-gradient(135deg, rgba(229, 169, 60, 0.12), rgba(63, 184, 168, 0.08));
+  border: 1px solid rgba(229, 169, 60, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.foundry-event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.table-scroll-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  background: rgba(18, 16, 14, 0.72);
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  white-space: nowrap;
+}
+
+.leaderboard-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.leaderboard-table tr.lb-row-you td {
+  background: rgba(229, 169, 60, 0.11);
+  color: var(--bullion-bright);
+  font-weight: 700;
+}
+
+.vault-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vault-slot-card {
+  background: rgba(18, 16, 14, 0.72);
+  border: 1px solid var(--border-iron);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-muted);
+  vertical-align: middle;
+}
+
+.badge-mint {
+  border-color: rgba(63, 184, 168, 0.55);
+  background: rgba(63, 184, 168, 0.16);
+  color: #7ee7d6;
+}
+
+.badge-brass {
+  border-color: rgba(229, 169, 60, 0.55);
+  background: rgba(229, 169, 60, 0.16);
+  color: var(--bullion-bright);
+}
+
