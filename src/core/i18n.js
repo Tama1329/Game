@@ -318,7 +318,13 @@ export const UI_STRINGS = {
     settingTouchFire: 'Touch Aim & Fire',
     touchFireButton: 'Drag to Aim + Tap DROP',
     touchFireRelease: 'Drag & Release to Fire',
-    settingHaptics: 'Touch Haptic Vibration'
+    settingHaptics: 'Touch Haptic Vibration',
+
+    btnComparePegs: '⇄ Compare & Replace',
+    loadoutSortSlot: 'Sort: Slot #',
+    loadoutSortRarity: 'Sort: Rarity ↑',
+    loadoutReplacingPeg: 'Installing {glyph} {name} — pick a peg below to replace:',
+    loadoutReplacingRelic: 'Swapping in {glyph} {name} (${cost}) — pick a relic to replace:'
   },
 
   vi: {
@@ -632,7 +638,13 @@ export const UI_STRINGS = {
     settingTouchFire: 'Thao tác cảm ứng',
     touchFireButton: 'Kéo ngắm + Bấm nút THẢ',
     touchFireRelease: 'Kéo & Thả tay để bắn',
-    settingHaptics: 'Rung phản hồi cảm ứng'
+    settingHaptics: 'Rung phản hồi cảm ứng',
+
+    btnComparePegs: '⇄ So sánh & Thay chốt',
+    loadoutSortSlot: 'Xếp: Vị trí #',
+    loadoutSortRarity: 'Xếp: Độ hiếm ↑',
+    loadoutReplacingPeg: 'Đang lắp {glyph} {name} — chọn chốt bên dưới để thay thế:',
+    loadoutReplacingRelic: 'Đang đổi lấy {glyph} {name} (${cost}) — chọn cổ vật để thay thế:'
   }
 };
 

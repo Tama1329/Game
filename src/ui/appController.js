@@ -106,6 +106,7 @@ export class AppController {
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
     this.activeLoadoutTab = 'pegs';
+    this.loadoutSortByRarity = false;
     this.activeStoreTab = 'themes';
     this.storeOpenerEl = null;
     this.adBreakCancel = null;
@@ -163,6 +164,16 @@ export class AppController {
     if (typeof document !== 'undefined') {
       document.documentElement.style.fontSize = `${(16.5 * clamped).toFixed(2)}px`;
     }
+  }
+
+  rarityRank(rarity) {
+    return { starter: 0, common: 1, uncommon: 2, rare: 3, legendary: 4 }[rarity] ?? 1;
+  }
+
+  rarityBadgeHtml(rarity, extraClass = '') {
+    const tier = rarity || 'common';
+    const cls = extraClass ? ` ${extraClass}` : '';
+    return `<span class="rarity-tag${cls} rarity-${tier}">${localizeRarity(this.getLang(), tier)}</span>`;
   }
 
   getChannel() {
@@ -250,6 +261,7 @@ export class AppController {
       installTitle: $('install-banner-title'),
       installSub: $('install-banner-sub'),
       btnSmartInstall: $('btn-smart-install'),
+      btnInstallOpenLoadout: $('btn-install-open-loadout'),
       btnSalvageSelected: $('btn-salvage-selected'),
       btnCancelInstall: $('btn-cancel-install'),
       inspectorText: $('inspector-text'),
@@ -554,6 +566,12 @@ export class AppController {
     this.el.btnSpeed.addEventListener('click', () => this.cycleSimSpeed());
 
     // Install & relocate banner actions
+    if (this.el.btnInstallOpenLoadout) {
+      this.el.btnInstallOpenLoadout.addEventListener('click', () => {
+        this.sound.playClick();
+        this.openLoadoutModal('pegs');
+      });
+    }
     this.el.btnSmartInstall.addEventListener('click', () => {
       const pending = this.getPendingInstall();
       if (!pending) return;
@@ -1067,7 +1085,7 @@ export class AppController {
     this.el.sandboxRelicSelect.innerHTML = RELICS
       .map((raw) => {
         const r = localizeRelic(lang, raw);
-        return `<option value="${r.id}">${r.glyph} ${r.name}</option>`;
+        return `<option value="${r.id}">${r.glyph} ${r.name} (${localizeRarity(lang, r.rarity)})</option>`;
       })
       .join('');
     if (prevRelic) this.el.sandboxRelicSelect.value = prevRelic;
@@ -1279,18 +1297,18 @@ export class AppController {
       const p = this.run.pegs[nearIdx];
       const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
       const bonus = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
-      this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} — ${def.summary}`;
+      this.el.inspectorText.innerHTML = `<strong style="color:${def.accent}">${def.glyph} ${def.name}</strong>${bonus} ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')} — ${def.summary}`;
       this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: nearIdx + 1 });
     } else if (this.relocatingPegIndex >= 0 && this.run) {
       const p = this.run.pegs[this.relocatingPegIndex];
       const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
-      this.el.inspectorText.textContent = this.tr('inspectorRelocate', { name: def.name });
+      this.el.inspectorText.innerHTML = `${this.tr('inspectorRelocate', { name: def.name })} ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}`;
       this.el.inspectorCoords.textContent = this.tr('inspectorSlot', { slot: this.relocatingPegIndex + 1 });
     } else {
       const pending = this.getPendingInstall();
       if (pending) {
         const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId]);
-        this.el.inspectorText.textContent = this.tr('inspectorInstall', { name: def.name });
+        this.el.inspectorText.innerHTML = `${this.tr('inspectorInstall', { name: def.name })} ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}`;
         this.el.inspectorCoords.textContent = this.tr('inspectorInstallTag');
       } else if (this.activeSim) {
         this.el.inspectorText.textContent = this.tr('inspectorLive');
@@ -1628,12 +1646,15 @@ export class AppController {
       const def = localizePeg(lang, PEG_TYPES[pending.pegTypeId] || PEG_TYPES.iron_pin);
       this.el.installBanner.hidden = false;
       this.el.installBanner.classList.remove('is-relocating');
-      this.el.installTitle.textContent = this.tr('installTitle', {
+      this.el.installTitle.innerHTML = `${this.tr('installTitle', {
         glyph: def.glyph,
         name: def.name.toUpperCase()
-      });
+      })} ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}`;
       this.el.installSub.textContent = this.tr('installSub', { summary: def.summary });
       this.el.btnSmartInstall.hidden = false;
+      if (this.el.btnInstallOpenLoadout) {
+        this.el.btnInstallOpenLoadout.hidden = !(this.run && this.run.pegs.some((p) => p.type !== 'iron_pin'));
+      }
       this.el.btnSalvageSelected.hidden = true;
       return;
     }
@@ -1644,13 +1665,14 @@ export class AppController {
       const refund = getPegSalvageValue(p.type);
       this.el.installBanner.hidden = false;
       this.el.installBanner.classList.add('is-relocating');
-      this.el.installTitle.textContent = this.tr('relocateBannerTitle', {
+      this.el.installTitle.innerHTML = `${this.tr('relocateBannerTitle', {
         glyph: def.glyph,
         name: def.name.toUpperCase(),
         slot: this.relocatingPegIndex + 1
-      });
+      })} ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}`;
       this.el.installSub.textContent = this.tr('relocateBannerSub');
       this.el.btnSmartInstall.hidden = true;
+      if (this.el.btnInstallOpenLoadout) this.el.btnInstallOpenLoadout.hidden = true;
       this.el.btnSalvageSelected.hidden = p.type === 'iron_pin' || Boolean(this.activeSim);
       this.el.btnSalvageSelected.textContent = this.tr('btnSalvagePeg', { refund });
       return;
@@ -1658,13 +1680,14 @@ export class AppController {
 
     this.el.installBanner.hidden = true;
     this.el.installBanner.classList.remove('is-relocating');
+    if (this.el.btnInstallOpenLoadout) this.el.btnInstallOpenLoadout.hidden = true;
   }
 
   renderRelicDetailBar() {
     if (!this.el.relicDetailBar) return;
     if (this.inspectedRelicSlot >= 0 && this.run.relics[this.inspectedRelicSlot]) {
       const def = localizeRelic(this.getLang(), RELIC_MAP[this.run.relics[this.inspectedRelicSlot]]);
-      this.el.relicDetailBar.innerHTML = `<strong class="text-brass">${def.glyph} ${def.name}:</strong> ${def.summary}`;
+      this.el.relicDetailBar.innerHTML = `<strong class="text-brass">${def.glyph} ${def.name}</strong> ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}: ${def.summary}`;
     } else {
       this.el.relicDetailBar.textContent = this.tr('relicDetailDefault');
     }
@@ -1686,9 +1709,10 @@ export class AppController {
       const refund = Math.max(2, Math.floor(def.cost / 2));
       const isActive = this.inspectedRelicSlot === i;
       slots.push(`
-        <div class="relic-card ${isActive ? 'is-inspected' : ''}" data-relic-inspect="${i}" title="${def.name}: ${def.summary}">
+        <div class="relic-card card-rarity-${def.rarity} ${isActive ? 'is-inspected' : ''}" data-relic-inspect="${i}" title="${def.name} [${localizeRarity(lang, def.rarity)}]: ${def.summary}">
           <span class="relic-icon">${def.glyph}</span>
           <span class="relic-name">${def.name}</span>
+          ${this.rarityBadgeHtml(def.rarity, 'rarity-tag-xs')}
           <div class="relic-controls">
             ${i > 0 ? `<button type="button" class="mini-btn" data-relic-move="${i}:-1" title="${this.tr('relicMoveLeft')}">←</button>` : ''}
             ${i < this.run.relics.length - 1 ? `<button type="button" class="mini-btn" data-relic-move="${i}:1" title="${this.tr('relicMoveRight')}">→</button>` : ''}
@@ -1821,10 +1845,10 @@ export class AppController {
       const newDef = localizeRelic(lang, RELIC_MAP[offer.id]);
       const newCost = this.run.mode === 'sandbox' ? 0 : offer.cost;
       this.el.swapBox.hidden = false;
-      this.el.swapTitle.textContent = this.tr('swapBoxTitle', {
+      this.el.swapTitle.innerHTML = `${this.tr('swapBoxTitle', {
         name: newDef.name,
         cost: newCost
-      });
+      })} ${this.rarityBadgeHtml(newDef.rarity, 'rarity-tag-xs')}`;
       this.el.swapGrid.innerHTML = this.run.relics
         .map((oldId, slotIdx) => {
           const oldDef = localizeRelic(lang, RELIC_MAP[oldId]);
@@ -1836,10 +1860,10 @@ export class AppController {
               ? this.tr('swapNetPay', { amount: net })
               : this.tr('swapNetGain', { amount: Math.abs(net) });
           return `
-            <div class="shop-item">
+            <div class="shop-item card-rarity-${oldDef.rarity}">
               <div class="item-top">
                 <span class="item-name">${oldDef.glyph} ${oldDef.name}</span>
-                <span class="rarity-tag">+$${refund}</span>
+                <span class="item-tags">${this.rarityBadgeHtml(oldDef.rarity)}<span class="rarity-tag">+$${refund}</span></span>
               </div>
               <div class="item-desc">${oldDef.summary}</div>
               <button type="button" class="btn btn-sm btn-primary" data-confirm-relic-swap="${slotIdx}" ${canAfford ? '' : 'disabled'}>
@@ -2107,20 +2131,57 @@ export class AppController {
       const { ampCounts } = computePegAdjacencyLinks(r.pegs);
       const ampedTotal = r.pegs.filter((p, i) => p.type !== 'iron_pin' && ampCounts[i] > 0).length;
       const ironCount = r.pegs.length - gadgets.length;
+      const pegRarityCounts = {};
+      for (const gp of gadgets) {
+        const rr = (PEG_TYPES[gp.type] || PEG_TYPES.iron_pin).rarity || 'common';
+        pegRarityCounts[rr] = (pegRarityCounts[rr] || 0) + 1;
+      }
+      const rarityPills = ['common', 'uncommon', 'rare', 'legendary']
+        .filter((rr) => pegRarityCounts[rr] > 0)
+        .map((rr) => `${this.rarityBadgeHtml(rr, 'rarity-tag-xs')} ×${pegRarityCounts[rr]}`)
+        .join(' ');
+      const incomingPegHtml = pendingInstall
+        ? (() => {
+            const inc = localizePeg(lang, PEG_TYPES[pendingInstall.pegTypeId] || PEG_TYPES.iron_pin);
+            return `<div style="width:100%; margin-top:4px; font-size:0.84rem;">${this.tr('loadoutReplacingPeg', { glyph: inc.glyph, name: inc.name })} ${this.rarityBadgeHtml(inc.rarity, 'rarity-tag-xs')}</div>`;
+          })()
+        : '';
 
       this.el.loadoutSummary.innerHTML = `
         <span>${this.tr('loadoutSummaryPegs', { gadgets: gadgets.length, iron: ironCount, amped: ampedTotal })}</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${rarityPills}
+          <button type="button" class="btn btn-sm" id="btn-loadout-sort">${this.tr(this.loadoutSortByRarity ? 'loadoutSortRarity' : 'loadoutSortSlot')}</button>
+        </div>
         ${!canRearrange ? `<span class="text-brass">${this.tr('loadoutBoardLocked')}</span>` : ''}
+        ${incomingPegHtml}
       `;
+      const sortBtn = document.getElementById('btn-loadout-sort');
+      if (sortBtn) {
+        sortBtn.addEventListener('click', () => {
+          this.loadoutSortByRarity = !this.loadoutSortByRarity;
+          this.sound.playClick();
+          this.renderLoadoutModal();
+        });
+      }
 
       if (gadgets.length === 0) {
         this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoGadgets')}</div>`;
         return;
       }
 
-      this.el.loadoutGrid.innerHTML = r.pegs
+      const pegItems = r.pegs
         .map((p, idx) => ({ p, idx, amp: ampCounts[idx] || 0 }))
-        .filter((item) => item.p.type !== 'iron_pin')
+        .filter((item) => item.p.type !== 'iron_pin');
+      if (this.loadoutSortByRarity) {
+        pegItems.sort((a, b) => {
+          const ra = this.rarityRank((PEG_TYPES[a.p.type] || PEG_TYPES.iron_pin).rarity);
+          const rb = this.rarityRank((PEG_TYPES[b.p.type] || PEG_TYPES.iron_pin).rarity);
+          return ra - rb || a.idx - b.idx;
+        });
+      }
+
+      this.el.loadoutGrid.innerHTML = pegItems
         .map(({ p, idx, amp }) => {
           const def = localizePeg(lang, PEG_TYPES[p.type] || PEG_TYPES.iron_pin);
           const refund = getPegSalvageValue(p.type);
@@ -2128,11 +2189,11 @@ export class AppController {
           const ampTag = amp > 0 ? `<span class="amp-badge">${this.tr('tagAmped', { pct: amp * 50 })}</span>` : '';
           const scaledTag = p.bonusSparks ? this.tr('inspectorScaled', { bonus: p.bonusSparks }) : '';
           return `
-            <div class="shop-item">
+            <div class="shop-item card-rarity-${def.rarity}">
               <div>
                 <div class="item-top">
                   <span class="item-name" style="color:${def.accent}">${def.glyph} ${def.name}${scaledTag}</span>
-                  <span class="rarity-tag">#${idx + 1} • ${lane}</span>
+                  <span class="item-tags">${this.rarityBadgeHtml(def.rarity)}<span class="rarity-tag">#${idx + 1} • ${lane}</span></span>
                 </div>
                 <div class="item-desc" style="margin-top:4px;">${ampTag}${def.summary}</div>
               </div>
@@ -2174,30 +2235,88 @@ export class AppController {
         });
       });
     } else if (this.activeLoadoutTab === 'relics') {
+      const relicRarityCounts = {};
+      for (const rid of r.relics) {
+        const rr = RELIC_MAP[rid]?.rarity || 'common';
+        relicRarityCounts[rr] = (relicRarityCounts[rr] || 0) + 1;
+      }
+      const relicRarityPills = ['common', 'uncommon', 'rare', 'legendary']
+        .filter((rr) => relicRarityCounts[rr] > 0)
+        .map((rr) => `${this.rarityBadgeHtml(rr, 'rarity-tag-xs')} ×${relicRarityCounts[rr]}`)
+        .join(' ');
+      const activeSwapOffer =
+        r.phase === 'shop' &&
+        r.shop &&
+        this.pendingRelicSwapOfferIndex >= 0 &&
+        r.shop.relicOffers[this.pendingRelicSwapOfferIndex] &&
+        !r.shop.relicOffers[this.pendingRelicSwapOfferIndex].sold &&
+        r.relics.length >= 5
+          ? r.shop.relicOffers[this.pendingRelicSwapOfferIndex]
+          : null;
+      const incomingRelicDef = activeSwapOffer ? localizeRelic(lang, RELIC_MAP[activeSwapOffer.id]) : null;
+      const incomingRelicCost = activeSwapOffer ? (r.mode === 'sandbox' ? 0 : activeSwapOffer.cost) : 0;
+      const incomingRelicHtml = incomingRelicDef
+        ? `<div style="width:100%; margin-top:4px; font-size:0.84rem;">${this.tr('loadoutReplacingRelic', { glyph: incomingRelicDef.glyph, name: incomingRelicDef.name, cost: incomingRelicCost })} ${this.rarityBadgeHtml(incomingRelicDef.rarity, 'rarity-tag-xs')}</div>`
+        : '';
+
       this.el.loadoutSummary.innerHTML = `
         <span>${this.tr('loadoutSummaryRelics', { count: r.relics.length, interest: computeCurrentInterest(r) })}</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${relicRarityPills}
+          <button type="button" class="btn btn-sm" id="btn-loadout-sort">${this.tr(this.loadoutSortByRarity ? 'loadoutSortRarity' : 'loadoutSortSlot')}</button>
+        </div>
+        ${incomingRelicHtml}
       `;
+      const sortBtn = document.getElementById('btn-loadout-sort');
+      if (sortBtn) {
+        sortBtn.addEventListener('click', () => {
+          this.loadoutSortByRarity = !this.loadoutSortByRarity;
+          this.sound.playClick();
+          this.renderLoadoutModal();
+        });
+      }
       if (r.relics.length === 0) {
         this.el.loadoutGrid.innerHTML = `<div class="item-desc">${this.tr('loadoutNoRelics')}</div>`;
         return;
       }
-      this.el.loadoutGrid.innerHTML = r.relics
-        .map((relicId, i) => {
+
+      const relicItems = r.relics.map((relicId, i) => ({ relicId, i }));
+      if (this.loadoutSortByRarity) {
+        relicItems.sort((a, b) => {
+          const ra = this.rarityRank(RELIC_MAP[a.relicId]?.rarity);
+          const rb = this.rarityRank(RELIC_MAP[b.relicId]?.rarity);
+          return ra - rb || a.i - b.i;
+        });
+      }
+
+      this.el.loadoutGrid.innerHTML = relicItems
+        .map(({ relicId, i }) => {
           const def = localizeRelic(lang, RELIC_MAP[relicId]);
           const refund = Math.max(2, Math.floor(def.cost / 2));
+          let swapBtnHtml = '';
+          if (activeSwapOffer && incomingRelicDef) {
+            const net = incomingRelicCost - refund;
+            const canAfford = r.cash >= net;
+            const netLabel =
+              net > 0
+                ? this.tr('swapNetPay', { amount: net })
+                : this.tr('swapNetGain', { amount: Math.abs(net) });
+            swapBtnHtml = `<button type="button" class="btn btn-sm btn-primary" data-lr-swap="${i}" ${canAfford ? '' : 'disabled'}>⇄ ${netLabel}</button>`;
+          }
           return `
-            <div class="shop-item">
+            <div class="shop-item card-rarity-${def.rarity}">
               <div>
                 <div class="item-top">
                   <span class="item-name">${def.glyph} ${def.name}</span>
-                  <span class="rarity-tag rarity-${def.rarity}">${localizeRarity(lang, def.rarity)}</span>
+                  <span class="item-tags">${this.rarityBadgeHtml(def.rarity)}<span class="rarity-tag">#${i + 1}</span></span>
                 </div>
                 <div class="item-desc" style="margin-top:4px;">${def.summary}</div>
                 <div class="item-detail" style="margin-top:3px;">${def.detail}</div>
               </div>
               <div class="loadout-actions">
-                <button type="button" class="btn btn-sm" data-lr-move="${i}:-1" ${i === 0 || this.activeSim ? 'disabled' : ''}>←</button>
-                <button type="button" class="btn btn-sm" data-lr-move="${i}:1" ${i === r.relics.length - 1 || this.activeSim ? 'disabled' : ''}>→</button>
+                ${swapBtnHtml}
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:-1" ${i === 0 || this.activeSim || this.loadoutSortByRarity ? 'disabled' : ''}>←</button>
+                <button type="button" class="btn btn-sm" data-lr-move="${i}:1" ${i === r.relics.length - 1 || this.activeSim || this.loadoutSortByRarity ? 'disabled' : ''}>→</button>
                 <button type="button" class="btn btn-sm btn-coral" data-lr-sell="${i}" ${this.activeSim ? 'disabled' : ''}>
                   ${this.tr('btnSellRelicFull', { refund })}
                 </button>
@@ -2206,6 +2325,23 @@ export class AppController {
           `;
         })
         .join('');
+
+      this.el.loadoutGrid.querySelectorAll('[data-lr-swap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slotIdx = Number(btn.dataset.lrSwap);
+          const oldName = localizeRelic(lang, RELIC_MAP[r.relics[slotIdx]]).name;
+          const res = replaceRelicFromShop(r, this.pendingRelicSwapOfferIndex, slotIdx, this.profile);
+          if (res.ok && incomingRelicDef) {
+            this.pendingRelicSwapOfferIndex = -1;
+            this.sound.playInstall();
+            this.showToast(this.tr('toastRelicSwapped', { oldName, newName: incomingRelicDef.name }));
+            saveProfile(this.profile);
+            this.persistActiveRun();
+            this.renderLoadoutModal();
+            this.syncAllUI();
+          }
+        });
+      });
 
       this.el.loadoutGrid.querySelectorAll('[data-lr-move]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2407,10 +2543,10 @@ export class AppController {
           const p = localizePeg(lang, raw);
           const seen = this.profile.discoveredPegs.includes(p.id);
           return `
-            <div class="shop-item">
+            <div class="shop-item card-rarity-${p.rarity}">
               <div class="item-top">
                 <span class="item-name" style="color:${p.accent}">${p.glyph} ${p.name}</span>
-                <span class="rarity-tag rarity-${p.rarity}">${seen ? localizeRarity(lang, p.rarity) : this.tr('codexNew')}</span>
+                <span class="item-tags">${this.rarityBadgeHtml(p.rarity)}${!seen ? `<span class="rarity-tag">${this.tr('codexNew')}</span>` : ''}</span>
               </div>
               <div class="item-desc">${p.summary}</div>
               <div class="item-detail">${p.detail}</div>
@@ -2423,10 +2559,10 @@ export class AppController {
         const r = localizeRelic(lang, raw);
         const seen = this.profile.discoveredRelics.includes(r.id);
         return `
-          <div class="shop-item">
+          <div class="shop-item card-rarity-${r.rarity}">
             <div class="item-top">
               <span class="item-name">${r.glyph} ${r.name}</span>
-              <span class="rarity-tag rarity-${r.rarity}">${seen ? this.tr('codexDiscovered') : localizeRarity(lang, r.rarity)}</span>
+              <span class="item-tags">${this.rarityBadgeHtml(r.rarity)}${seen ? `<span class="rarity-tag text-mint">${this.tr('codexDiscovered')}</span>` : ''}</span>
             </div>
             <div class="item-desc">${r.summary}</div>
             <div class="item-detail">${r.detail}</div>

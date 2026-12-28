@@ -750,22 +750,62 @@ select {
   padding: 2px 6px;
   border-radius: 5px;
   background: #27231e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--ink-secondary);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
+.rarity-tag-xs {
+  font-size: 0.66rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.item-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.rarity-starter {
+  color: #b9c2cc;
+  background: rgba(148, 163, 184, 0.10);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
 .rarity-common {
-  color: #dbe3ed;
+  color: #e5ecf4;
+  background: rgba(219, 227, 237, 0.12);
+  border: 1px solid rgba(219, 227, 237, 0.34);
 }
 .rarity-uncommon {
   color: var(--sparks-bright);
+  background: rgba(63, 184, 168, 0.14);
+  border: 1px solid rgba(63, 184, 168, 0.45);
 }
 .rarity-rare {
   color: var(--bullion-bright);
+  background: rgba(229, 169, 60, 0.16);
+  border: 1px solid rgba(229, 169, 60, 0.52);
 }
 .rarity-legendary {
-  color: var(--heat-bright);
+  color: #ff9b85;
+  background: rgba(224, 83, 60, 0.18);
+  border: 1px solid rgba(232, 100, 79, 0.62);
+}
+
+.card-rarity-uncommon {
+  border-color: rgba(63, 184, 168, 0.42);
+}
+.card-rarity-rare {
+  border-color: rgba(229, 169, 60, 0.5);
+}
+.card-rarity-legendary {
+  border-color: rgba(232, 100, 79, 0.6);
 }
 
 .item-desc {
