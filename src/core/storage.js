@@ -57,7 +57,21 @@ export function createDefaultProfile() {
       simSpeed: 1.0,
       screenShake: true,
       reducedMotion: false,
-      highContrast: false
+      highContrast: false,
+      touchFireMode: 'button',
+      haptics: true
+    },
+    monetization: {
+      adFree: false,
+      cosmetics: false,
+      supporterBadge: false,
+      activeTheme: 'classic_iron',
+      unlockedThemes: ['classic_iron'],
+      purchasedSkus: [],
+      rewardedAdsWatched: 0,
+      activatedKeys: [],
+      sandboxStoreMode: false,
+      channelOverride: ''
     }
   };
 }
@@ -80,7 +94,14 @@ export function loadProfile() {
       discoveredRelics: Array.from(new Set([...(parsed.discoveredRelics || [])])),
       discoveredOrbs: Array.from(new Set([...base.discoveredOrbs, ...(parsed.discoveredOrbs || [])])),
       discoveredBosses: Array.from(new Set([...(parsed.discoveredBosses || [])])),
-      achievements: Array.from(new Set([...(parsed.achievements || [])]))
+      achievements: Array.from(new Set([...(parsed.achievements || [])])),
+      monetization: {
+        ...base.monetization,
+        ...(parsed.monetization || {}),
+        unlockedThemes: Array.from(new Set(['classic_iron', ...((parsed.monetization && parsed.monetization.unlockedThemes) || [])])),
+        purchasedSkus: Array.from(new Set([...((parsed.monetization && parsed.monetization.purchasedSkus) || [])])),
+        activatedKeys: Array.from(new Set([...((parsed.monetization && parsed.monetization.activatedKeys) || [])]))
+      }
     };
   } catch {
     return createDefaultProfile();

@@ -10,6 +10,7 @@
  */
 
 import { PEG_TYPES, ORB_TYPES } from '../core/catalog.js';
+import { FOUNDRY_THEMES } from '../core/monetization.js';
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -31,6 +32,7 @@ export class CanvasRenderer {
     this.ctx = canvas.getContext('2d');
     this.dpr = 1;
     this.bgCache = null;
+    this.themeId = 'classic_iron';
     this.particles = [];
     this.popups = [];
     this.gateFlares = new Array(7).fill(0);
@@ -50,7 +52,19 @@ export class CanvasRenderer {
     this.buildBackgroundCache();
   }
 
+  getTheme() {
+    return FOUNDRY_THEMES[this.themeId] || FOUNDRY_THEMES.classic_iron;
+  }
+
+  setTheme(themeId) {
+    const next = FOUNDRY_THEMES[themeId] ? themeId : 'classic_iron';
+    if (next === this.themeId && this.bgCache) return;
+    this.themeId = next;
+    this.buildBackgroundCache();
+  }
+
   buildBackgroundCache() {
+    const theme = this.getTheme();
     const off = document.createElement('canvas');
     off.width = BOARD_WIDTH * this.dpr;
     off.height = BOARD_HEIGHT * this.dpr;
@@ -59,17 +73,17 @@ export class CanvasRenderer {
 
     // Outer cast-iron bezel
     const outerGrad = c.createLinearGradient(0, 0, 0, BOARD_HEIGHT);
-    outerGrad.addColorStop(0, '#27231e');
-    outerGrad.addColorStop(0.5, '#1b1815');
-    outerGrad.addColorStop(1, '#141210');
+    outerGrad.addColorStop(0, theme.outer[0]);
+    outerGrad.addColorStop(0.5, theme.outer[1]);
+    outerGrad.addColorStop(1, theme.outer[2]);
     c.fillStyle = outerGrad;
     c.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
     // Inner recessed playfield chamber
     const chamberGrad = c.createRadialGradient(300, 310, 40, 300, 340, 410);
-    chamberGrad.addColorStop(0, '#211e1a');
-    chamberGrad.addColorStop(0.7, '#171512');
-    chamberGrad.addColorStop(1, '#100e0c');
+    chamberGrad.addColorStop(0, theme.chamber[0]);
+    chamberGrad.addColorStop(0.7, theme.chamber[1]);
+    chamberGrad.addColorStop(1, theme.chamber[2]);
     c.fillStyle = chamberGrad;
     this.roundRect(c, WALL_LEFT - 6, 30, WALL_RIGHT - WALL_LEFT + 12, BOARD_HEIGHT - 54, 14);
     c.fill();
@@ -94,7 +108,7 @@ export class CanvasRenderer {
     c.lineTo(WALL_RIGHT + 2, GATE_TOP_Y + 64);
     c.stroke();
 
-    c.strokeStyle = 'rgba(229, 169, 60, 0.28)';
+    c.strokeStyle = theme.railAccent;
     c.lineWidth = 1.2;
     c.beginPath();
     c.moveTo(WALL_LEFT, 40);
@@ -400,7 +414,7 @@ export class CanvasRenderer {
     if (!activeSim && run && run.phase === 'playing') {
       const traj = predictAimTrajectory(pegs, launchX, aimX, aimY, currentOrbId);
       ctx.save();
-      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.strokeStyle = this.getTheme().sightline;
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 6]);
       ctx.beginPath();
@@ -419,7 +433,7 @@ export class CanvasRenderer {
     ctx.fillStyle = '#3a342c';
     this.roundRect(ctx, carriageX - 20, LAUNCH_Y - 18, 40, 22, 6);
     ctx.fill();
-    ctx.strokeStyle = '#e5a93c';
+    ctx.strokeStyle = this.getTheme().carriageStroke;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 

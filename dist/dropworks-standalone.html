@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#191714" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>DROPWORKS — Tactile Industrial Physics Roguelike</title>
   <meta
     name="description"
@@ -1216,6 +1218,168 @@ select {
   }
 }
 
+
+/* v1.3.0 Store, Rewarded Bar, Accessibility & Mobile Touch UX */
+#foundry-canvas {
+  touch-action: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--bullion-bright);
+  outline-offset: 2px;
+}
+
+.workshop-reward-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(63, 184, 168, 0.08);
+  border: 1px solid rgba(63, 184, 168, 0.35);
+}
+
+.reward-bar-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--mint-glow, #6ee7d4);
+}
+
+.reward-bar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.theme-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.theme-swatch-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-block;
+}
+
+.sku-price-pill {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--bullion-bright);
+  white-space: nowrap;
+}
+
+.store-section-box {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-iron);
+  border-radius: 8px;
+  background: rgba(20, 18, 16, 0.65);
+}
+
+.store-section-box > summary {
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.sync-textarea {
+  width: 100%;
+  min-height: 76px;
+  margin-top: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  background: #12100e;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-iron);
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-highlight {
+    animation: none !important;
+  }
+  .btn,
+  .quota-fill {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  .topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .brand-group {
+    flex: 0 0 auto;
+  }
+  .brand-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.98rem;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .topbar-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #inspector-coords {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .topbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .topbar-actions .btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+  .control-deck {
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(20, 18, 16, 0.96);
+    border-top: 1px solid var(--border-iron);
+  }
+  .control-deck .btn,
+  .tab-strip .btn,
+  .workshop-reward-bar .btn {
+    min-height: 44px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1230,6 +1394,7 @@ select {
       <button type="button" class="btn btn-sm" id="btn-open-guide" data-i18n="navGuide" title="[G]">? Guide</button>
       <button type="button" class="btn btn-sm" id="btn-open-magazine"><span><span data-i18n="navHopper">Hopper</span> (<span id="hud-mag-count">5</span>)</span></button>
       <button type="button" class="btn btn-sm" id="btn-open-codex" data-i18n="navCodex">Codex</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-open-store" data-i18n="navStore">★ Store</button>
       <button type="button" class="btn btn-sm" id="btn-lang-toggle" title="Switch Language / Đổi ngôn ngữ">🌐 EN</button>
       <button type="button" class="btn btn-sm" id="btn-mute-toggle" aria-label="Toggle audio">🔊 SFX</button>
       <button type="button" class="btn btn-sm" id="btn-open-settings" data-i18n="navSettings">Settings</button>
@@ -1400,6 +1565,14 @@ select {
 
         <div class="payout-summary" id="workshop-payout-box"></div>
 
+        <div class="workshop-reward-bar" id="workshop-reward-bar" hidden>
+          <span class="reward-bar-label" id="workshop-reward-label" data-i18n="rewardBarLabel">🎬 Sponsored Supply</span>
+          <div class="reward-bar-actions">
+            <button type="button" class="btn btn-sm btn-teal" id="btn-ad-supply">🎬 +$4 Supply</button>
+            <button type="button" class="btn btn-sm" id="btn-ad-reroll">🎬 Free Reroll</button>
+          </div>
+        </div>
+
         <!-- Inline Quick-Swap Relic Box when 5/5 Relic slots are full -->
         <div class="swap-relic-banner" id="workshop-swap-box" hidden>
           <div class="panel-header" style="margin-bottom: 8px;">
@@ -1461,6 +1634,7 @@ select {
               <button type="button" class="btn btn-sm btn-primary" data-set-lang="en">EN</button>
               <button type="button" class="btn btn-sm" data-set-lang="vi">VI</button>
             </div>
+            <button type="button" class="btn btn-sm btn-teal" id="btn-title-store" data-i18n="btnTitleStore">★ Store &amp; Themes</button>
             <button type="button" class="btn btn-sm" id="btn-title-guide" data-i18n="btnTitleGuide">📖 How to Play</button>
             <button type="button" class="btn btn-sm" id="btn-close-title" data-i18n="btnResumeBoard" hidden>Resume Current Board ✕</button>
           </div>
@@ -1622,6 +1796,17 @@ select {
           <span data-i18n="settingHighContrast">High-Contrast Peg Glyphs</span>
           <input type="checkbox" id="setting-high-contrast" />
         </label>
+        <label class="setting-row">
+          <span data-i18n="settingTouchFire">Touch Aim &amp; Fire</span>
+          <select id="setting-touch-fire" class="seed-input" style="width: auto; text-transform: none;">
+            <option value="button" data-i18n="touchFireButton">Drag to Aim + Tap DROP</option>
+            <option value="release" data-i18n="touchFireRelease">Drag &amp; Release to Fire</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="settingHaptics">Touch Haptic Vibration</span>
+          <input type="checkbox" id="setting-haptics" checked />
+        </label>
         <button type="button" class="btn btn-teal" id="btn-replay-tutorial" data-i18n="btnReplayTutorial" style="margin-top: 4px;">
           🎓 Replay Interactive Tutorial
         </button>
@@ -1640,9 +1825,44 @@ select {
       <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
         <button type="button" class="btn" id="btn-copy-receipt" data-i18n="btnCopyReceipt">📋 Copy Run Receipt</button>
         <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-teal" id="btn-endgame-bailout" hidden>🎬 +2 Emergency Drops</button>
           <button type="button" class="btn btn-teal" id="btn-endless-continue" data-i18n="btnEndless" hidden>∞ Enter Endless Overdrive</button>
           <button type="button" class="btn btn-primary" id="btn-endgame-new-run" data-i18n="btnNewShift">New Shift ▶</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cross-Platform Store, Themes & Save Sync Modal -->
+  <div class="modal-backdrop" id="modal-store" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="store-heading">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h2 class="panel-title text-brass" id="store-heading" style="font-size: 1.05rem;" data-i18n="storeTitle">★ Foundry Store, Themes &amp; Sync</h2>
+          <span class="brand-sub" id="store-channel-badge">WEB PORTAL</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-close-store" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="tab-strip" id="store-tabs">
+        <button type="button" class="btn btn-sm btn-primary" data-store-tab="themes" data-i18n="storeTabThemes">Themes</button>
+        <button type="button" class="btn btn-sm" data-store-tab="passes" data-i18n="storeTabPasses">Packs &amp; Key</button>
+        <button type="button" class="btn btn-sm" data-store-tab="sync" data-i18n="storeTabSync">Save Sync</button>
+      </div>
+      <div id="store-content-area"></div>
+    </div>
+  </div>
+
+  <!-- Simulated Rewarded Sponsor Break Modal -->
+  <div class="modal-backdrop" id="modal-ad-break" hidden>
+    <div class="modal-card" style="max-width: 420px;" role="dialog" aria-modal="true" aria-labelledby="ad-break-heading">
+      <h2 class="panel-title text-brass" id="ad-break-heading" data-i18n="adBreakTitle">🎬 Foundry Sponsor Break</h2>
+      <p id="ad-break-desc" style="font-size: 0.9rem; color: var(--ink-secondary); margin: 8px 0 0;"></p>
+      <div class="quota-track" style="margin: 14px 0;">
+        <div class="quota-fill" id="ad-break-bar" style="width: 0%;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <span class="mono text-brass" id="ad-break-timer" style="font-variant-numeric: tabular-nums;">3s</span>
+        <button type="button" class="btn btn-sm" id="btn-cancel-ad-break" data-i18n="btnCancel">Cancel</button>
       </div>
     </div>
   </div>
@@ -1791,7 +2011,21 @@ function createDefaultProfile() {
       simSpeed: 1.0,
       screenShake: true,
       reducedMotion: false,
-      highContrast: false
+      highContrast: false,
+      touchFireMode: 'button',
+      haptics: true
+    },
+    monetization: {
+      adFree: false,
+      cosmetics: false,
+      supporterBadge: false,
+      activeTheme: 'classic_iron',
+      unlockedThemes: ['classic_iron'],
+      purchasedSkus: [],
+      rewardedAdsWatched: 0,
+      activatedKeys: [],
+      sandboxStoreMode: false,
+      channelOverride: ''
     }
   };
 }
@@ -1813,7 +2047,14 @@ function loadProfile() {
       discoveredRelics: Array.from(new Set([...(parsed.discoveredRelics || [])])),
       discoveredOrbs: Array.from(new Set([...base.discoveredOrbs, ...(parsed.discoveredOrbs || [])])),
       discoveredBosses: Array.from(new Set([...(parsed.discoveredBosses || [])])),
-      achievements: Array.from(new Set([...(parsed.achievements || [])]))
+      achievements: Array.from(new Set([...(parsed.achievements || [])])),
+      monetization: {
+        ...base.monetization,
+        ...(parsed.monetization || {}),
+        unlockedThemes: Array.from(new Set(['classic_iron', ...((parsed.monetization && parsed.monetization.unlockedThemes) || [])])),
+        purchasedSkus: Array.from(new Set([...((parsed.monetization && parsed.monetization.purchasedSkus) || [])])),
+        activatedKeys: Array.from(new Set([...((parsed.monetization && parsed.monetization.activatedKeys) || [])]))
+      }
     };
   } catch {
     return createDefaultProfile();
@@ -2741,6 +2982,428 @@ function buildTablePegLayout(tableId) {
 }
 
 
+  // --- Module: src/core/monetization.js ---
+/**
+ * DROPWORKS Monetization Core (v1.3.0)
+ *
+ * Three distribution channels share one codebase:
+ *  - pc_premium    : Steam / Epic / itch.io / MS Store paid build. NO ads ever.
+ *  - mobile_hybrid : Capacitor (Android / iOS) build. Opt-in rewarded ads + IAP + cosmetics.
+ *  - web_portal    : CrazyGames / Poki / GitHub Pages. Opt-in rewarded ads via portal SDK
+ *                    + optional supporter pack via external checkout or license key.
+ *
+ * Design rules (fair monetization):
+ *  - Nothing sold here changes competitive balance or Daily Seed leaderboards.
+ *  - Rewarded placements are always opt-in, single-use per shop/run, and disabled in Daily.
+ *  - Paying users (Pro Pass) receive every rewarded bonus instantly without watching ads.
+ */
+const DISTRIBUTION_CHANNELS = ['pc_premium', 'mobile_hybrid', 'web_portal'];
+
+const MON_KEY_PREFIX = 'DW26';
+const MON_KEY_SALT = 'dropworks-foundry-2026-brass-teal';
+const MON_SAVE_PREFIX = 'DW1';
+const FOUNDRY_THEMES = {
+  classic_iron: {
+    id: 'classic_iron',
+    premium: false,
+    swatch: ['#1b1815', '#e5a93c', '#3fb8a8'],
+    outer: ['#27231e', '#1b1815', '#141210'],
+    chamber: ['#211e1a', '#171512', '#100e0c'],
+    railAccent: 'rgba(229, 169, 60, 0.28)',
+    sightline: 'rgba(229, 169, 60, 0.55)',
+    carriageStroke: '#e5a93c'
+  },
+  cryo_cobalt: {
+    id: 'cryo_cobalt',
+    premium: true,
+    unlockAchievement: 'win_run',
+    swatch: ['#121a22', '#6cc4e8', '#d8f1ff'],
+    outer: ['#1a2430', '#121a22', '#0c1218'],
+    chamber: ['#16202a', '#0f171f', '#0a1016'],
+    railAccent: 'rgba(108, 196, 232, 0.30)',
+    sightline: 'rgba(140, 214, 245, 0.6)',
+    carriageStroke: '#6cc4e8'
+  },
+  gilded_brass: {
+    id: 'gilded_brass',
+    premium: true,
+    swatch: ['#241c10', '#f2c45a', '#fff1c2'],
+    outer: ['#302514', '#241c10', '#18120a'],
+    chamber: ['#2a2014', '#1d160d', '#130e08'],
+    railAccent: 'rgba(242, 196, 90, 0.36)',
+    sightline: 'rgba(255, 214, 120, 0.62)',
+    carriageStroke: '#f2c45a'
+  },
+  crimson_overclock: {
+    id: 'crimson_overclock',
+    premium: true,
+    unlockAchievement: 'win_overclock',
+    swatch: ['#1f1212', '#e8644f', '#ffb199'],
+    outer: ['#2c1816', '#1f1212', '#150c0b'],
+    chamber: ['#261614', '#1a0f0e', '#110a09'],
+    railAccent: 'rgba(232, 100, 79, 0.32)',
+    sightline: 'rgba(240, 128, 104, 0.6)',
+    carriageStroke: '#e8644f'
+  }
+};
+const STORE_PRODUCTS = {
+  pro_pass: {
+    id: 'pro_pass',
+    sku: 'PRO',
+    priceUsd: '$3.99',
+    priceVnd: '99.000₫',
+    grants: { adFree: true, cosmetics: false, supporterBadge: false, themes: ['cryo_cobalt'] }
+  },
+  cosmetic_pack: {
+    id: 'cosmetic_pack',
+    sku: 'COS',
+    priceUsd: '$2.99',
+    priceVnd: '69.000₫',
+    grants: { adFree: false, cosmetics: true, supporterBadge: true, themes: ['cryo_cobalt', 'gilded_brass', 'crimson_overclock'] }
+  },
+  founder_bundle: {
+    id: 'founder_bundle',
+    sku: 'FND',
+    priceUsd: '$5.99',
+    priceVnd: '139.000₫',
+    grants: { adFree: true, cosmetics: true, supporterBadge: true, themes: ['cryo_cobalt', 'gilded_brass', 'crimson_overclock'] }
+  }
+};
+
+function monGlobal() {
+  return typeof globalThis !== 'undefined' ? globalThis : {};
+}
+
+function monEnsure(profile) {
+  if (!profile.monetization) {
+    profile.monetization = {
+      adFree: false,
+      cosmetics: false,
+      supporterBadge: false,
+      activeTheme: 'classic_iron',
+      unlockedThemes: ['classic_iron'],
+      purchasedSkus: [],
+      rewardedAdsWatched: 0,
+      activatedKeys: [],
+      sandboxStoreMode: false,
+      channelOverride: ''
+    };
+  }
+  const m = profile.monetization;
+  if (!Array.isArray(m.unlockedThemes)) m.unlockedThemes = ['classic_iron'];
+  if (!m.unlockedThemes.includes('classic_iron')) m.unlockedThemes.unshift('classic_iron');
+  if (!Array.isArray(m.purchasedSkus)) m.purchasedSkus = [];
+  if (!Array.isArray(m.activatedKeys)) m.activatedKeys = [];
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* Channel detection                                                   */
+/* ------------------------------------------------------------------ */
+function detectDistributionChannel(profile = null) {
+  const g = monGlobal();
+  const override = profile && profile.monetization && profile.monetization.channelOverride;
+  if (override && DISTRIBUTION_CHANNELS.includes(override)) return override;
+
+  try {
+    if (g.location && typeof g.location.search === 'string') {
+      const q = new URLSearchParams(g.location.search).get('channel');
+      if (q && DISTRIBUTION_CHANNELS.includes(q)) return q;
+    }
+  } catch {
+    /* ignore */
+  }
+
+  const cfg = g.DROPWORKS_CONFIG;
+  if (cfg && DISTRIBUTION_CHANNELS.includes(cfg.channel)) return cfg.channel;
+
+  if (g.__TAURI__ || g.__TAURI_INTERNALS__ || (g.process && g.process.versions && g.process.versions.electron) || g.DROPWORKS_STEAM) {
+    return 'pc_premium';
+  }
+
+  const ua = g.navigator && typeof g.navigator.userAgent === 'string' ? g.navigator.userAgent : '';
+  if ((g.Capacitor && typeof g.Capacitor.isNativePlatform === 'function' && g.Capacitor.isNativePlatform()) || g.DropworksNativeBridge) {
+    return 'mobile_hybrid';
+  }
+  if (/Android|iPhone|iPad|iPod/i.test(ua) && g.DropworksNativeBridge) return 'mobile_hybrid';
+
+  return 'web_portal';
+}
+
+/* ------------------------------------------------------------------ */
+/* Entitlements                                                        */
+/* ------------------------------------------------------------------ */
+function isAdFree(profile) {
+  return Boolean(profile && profile.monetization && profile.monetization.adFree);
+}
+function hasCosmeticsAccess(profile) {
+  return Boolean(profile && profile.monetization && profile.monetization.cosmetics);
+}
+function hasSupporterBadge(profile) {
+  return Boolean(profile && profile.monetization && profile.monetization.supporterBadge);
+}
+function isThemeUnlocked(profile, themeId) {
+  const theme = FOUNDRY_THEMES[themeId];
+  if (!theme) return false;
+  if (!theme.premium) return true;
+  const m = profile && profile.monetization;
+  if (m && Array.isArray(m.unlockedThemes) && m.unlockedThemes.includes(themeId)) return true;
+  if (theme.unlockAchievement && profile && Array.isArray(profile.achievements) && profile.achievements.includes(theme.unlockAchievement)) {
+    return true;
+  }
+  return false;
+}
+function applyProductEntitlement(profile, productId) {
+  const product = STORE_PRODUCTS[productId];
+  if (!product) return false;
+  const m = monEnsure(profile);
+  if (product.grants.adFree) m.adFree = true;
+  if (product.grants.cosmetics) m.cosmetics = true;
+  if (product.grants.supporterBadge) m.supporterBadge = true;
+  for (const themeId of product.grants.themes) {
+    if (!m.unlockedThemes.includes(themeId)) m.unlockedThemes.push(themeId);
+  }
+  if (!m.purchasedSkus.includes(productId)) m.purchasedSkus.push(productId);
+  return true;
+}
+function isProductOwned(profile, productId) {
+  const product = STORE_PRODUCTS[productId];
+  const m = profile && profile.monetization;
+  if (!product || !m) return false;
+  if (Array.isArray(m.purchasedSkus) && m.purchasedSkus.includes(productId)) return true;
+  const g = product.grants;
+  const themesOk = g.themes.every((t) => Array.isArray(m.unlockedThemes) && m.unlockedThemes.includes(t));
+  return (!g.adFree || Boolean(m.adFree)) && (!g.cosmetics || Boolean(m.cosmetics)) && (!g.supporterBadge || Boolean(m.supporterBadge)) && themesOk;
+}
+
+/* ------------------------------------------------------------------ */
+/* Offline license keys (itch.io / Steam bundles / web supporter)      */
+/* ------------------------------------------------------------------ */
+
+function monFnv1a(str, seed) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+// shortcut: deterministic dual-FNV-1a offline signature for indie itch.io/web keys; upgrade to Ed25519 or server webhook verification if live backend added
+function computeKeySignature(sku, nonce) {
+  const payload = `${MON_KEY_PREFIX}|${sku}|${nonce}|${MON_KEY_SALT}`;
+  const a = monFnv1a(payload, 2166136261);
+  const b = monFnv1a(payload.split('').reverse().join(''), 0x9e3779b1);
+  const mixed = ((a ^ (b >>> 7)) >>> 0).toString(36) + (b >>> 0).toString(36);
+  return mixed.toUpperCase().replace(/[^0-9A-Z]/g, '').padEnd(6, 'X').slice(0, 6);
+}
+
+function monRandomNonce() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  const g = monGlobal();
+  for (let i = 0; i < 6; i++) {
+    let r;
+    if (g.crypto && typeof g.crypto.getRandomValues === 'function') {
+      r = g.crypto.getRandomValues(new Uint32Array(1))[0];
+    } else {
+      r = Math.floor(Math.random() * 0xffffffff);
+    }
+    out += alphabet[r % alphabet.length];
+  }
+  return out;
+}
+function generateUnlockKey(productId, nonce = null) {
+  const product = STORE_PRODUCTS[productId];
+  if (!product) throw new Error(`Unknown product: ${productId}`);
+  const n = String(nonce || monRandomNonce()).toUpperCase().replace(/[^0-9A-Z]/g, '').padEnd(6, 'Z').slice(0, 6);
+  return `${MON_KEY_PREFIX}-${product.sku}-${n}-${computeKeySignature(product.sku, n)}`;
+}
+function verifyAndRedeemUnlockKey(profile, rawKey) {
+  const key = String(rawKey || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = key.split('-');
+  if (parts.length !== 4 || parts[0] !== MON_KEY_PREFIX) return { ok: false, reason: 'format' };
+  const [, sku, nonce, sig] = parts;
+  const product = Object.values(STORE_PRODUCTS).find((p) => p.sku === sku);
+  if (!product) return { ok: false, reason: 'sku' };
+  if (!/^[0-9A-Z]{6}$/.test(nonce) || computeKeySignature(sku, nonce) !== sig) return { ok: false, reason: 'signature' };
+  const m = monEnsure(profile);
+  if (m.activatedKeys.includes(key)) return { ok: false, reason: 'duplicate', productId: product.id };
+  m.activatedKeys.push(key);
+  applyProductEntitlement(profile, product.id);
+  return { ok: true, productId: product.id };
+}
+
+/* ------------------------------------------------------------------ */
+/* Rewarded placements                                                 */
+/* ------------------------------------------------------------------ */
+function detectActiveAdProvider() {
+  const g = monGlobal();
+  if (g.DropworksNativeBridge && typeof g.DropworksNativeBridge.showRewarded === 'function') return 'native';
+  if (g.CrazyGames && g.CrazyGames.SDK && g.CrazyGames.SDK.ad) return 'crazygames';
+  if (g.PokiSDK && typeof g.PokiSDK.rewardedBreak === 'function') return 'poki';
+  return 'simulated';
+}
+function notifyPortalLifecycle(event) {
+  const g = monGlobal();
+  try {
+    if (g.CrazyGames && g.CrazyGames.SDK && g.CrazyGames.SDK.game) {
+      if (event === 'gameplayStart') g.CrazyGames.SDK.game.gameplayStart();
+      if (event === 'gameplayStop') g.CrazyGames.SDK.game.gameplayStop();
+      if (event === 'happytime' && g.CrazyGames.SDK.game.happytime) g.CrazyGames.SDK.game.happytime();
+    }
+    if (g.PokiSDK) {
+      if (event === 'gameplayStart' && g.PokiSDK.gameplayStart) g.PokiSDK.gameplayStart();
+      if (event === 'gameplayStop' && g.PokiSDK.gameplayStop) g.PokiSDK.gameplayStop();
+    }
+  } catch {
+    /* portal SDK errors never break gameplay */
+  }
+}
+
+function monCrazyRewarded() {
+  const g = monGlobal();
+  return new Promise((resolve) => {
+    try {
+      g.CrazyGames.SDK.ad.requestAd('rewarded', {
+        adStarted: () => {},
+        adFinished: () => resolve(true),
+        adError: () => resolve(false)
+      });
+    } catch {
+      resolve(false);
+    }
+  });
+}
+async function requestRewardedPlacement({
+  placement = 'generic',
+  profile = null,
+  channel = 'web_portal',
+  onMuteAudio = null,
+  onRestoreAudio = null,
+  onSimulateBreak = null
+} = {}) {
+  if (channel === 'pc_premium') return { ok: false, provider: 'none', reason: 'premium_channel' };
+  if (isAdFree(profile)) return { ok: true, provider: 'pro_pass', instant: true, placement };
+
+  const g = monGlobal();
+  const provider = detectActiveAdProvider();
+  let ok = false;
+  if (typeof onMuteAudio === 'function') onMuteAudio();
+  try {
+    if (provider === 'native') {
+      const res = await g.DropworksNativeBridge.showRewarded(placement);
+      ok = Boolean(res === true || (res && res.rewarded));
+    } else if (provider === 'crazygames') {
+      ok = await monCrazyRewarded();
+    } else if (provider === 'poki') {
+      ok = Boolean(await g.PokiSDK.rewardedBreak());
+    } else if (typeof onSimulateBreak === 'function') {
+      // shortcut: local 3s break simulator when no native/portal SDK is mounted; replaced automatically when CrazyGames, Poki, or DropworksNativeBridge is present
+      ok = Boolean(await onSimulateBreak(placement));
+    } else {
+      ok = true;
+    }
+  } catch {
+    ok = false;
+  } finally {
+    if (typeof onRestoreAudio === 'function') onRestoreAudio();
+  }
+
+  if (ok && profile) {
+    const m = monEnsure(profile);
+    m.rewardedAdsWatched = (m.rewardedAdsWatched || 0) + 1;
+  }
+  return { ok, provider, placement, instant: false };
+}
+
+/* ------------------------------------------------------------------ */
+/* Purchases                                                           */
+/* ------------------------------------------------------------------ */
+async function purchaseStoreProduct({ productId, profile, channel = 'web_portal' } = {}) {
+  const product = STORE_PRODUCTS[productId];
+  if (!product || !profile) return { ok: false, reason: 'unknown_product' };
+  const g = monGlobal();
+
+  if (g.DropworksNativeBridge && typeof g.DropworksNativeBridge.purchase === 'function') {
+    try {
+      const res = await g.DropworksNativeBridge.purchase(productId);
+      if (res === true || (res && res.purchased)) {
+        applyProductEntitlement(profile, productId);
+        return { ok: true, productId, via: 'native' };
+      }
+      return { ok: false, reason: 'cancelled', via: 'native' };
+    } catch {
+      return { ok: false, reason: 'native_error' };
+    }
+  }
+
+  const urls = g.DROPWORKS_CONFIG && g.DROPWORKS_CONFIG.checkoutUrls;
+  if (urls && urls[productId] && typeof g.open === 'function') {
+    g.open(urls[productId], '_blank', 'noopener');
+    return { ok: false, reason: 'external_checkout', via: 'web', pendingKey: true };
+  }
+
+  if (profile.monetization && profile.monetization.sandboxStoreMode) {
+    applyProductEntitlement(profile, productId);
+    return { ok: true, productId, via: 'sandbox' };
+  }
+
+  return { ok: false, reason: 'needs_sandbox_or_key', channel };
+}
+
+/* ------------------------------------------------------------------ */
+/* Cross-device save bundle                                            */
+/* ------------------------------------------------------------------ */
+
+function monB64Encode(str) {
+  const g = monGlobal();
+  if (typeof g.TextEncoder === 'function' && typeof g.btoa === 'function') {
+    const bytes = new g.TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return g.btoa(bin);
+  }
+  return g.Buffer.from(str, 'utf8').toString('base64');
+}
+
+function monB64Decode(b64) {
+  const g = monGlobal();
+  if (typeof g.TextDecoder === 'function' && typeof g.atob === 'function') {
+    const bin = g.atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new g.TextDecoder().decode(bytes);
+  }
+  return g.Buffer.from(b64, 'base64').toString('utf8');
+}
+
+function monChecksum(b64) {
+  return monFnv1a(b64 + MON_KEY_SALT, 2166136261).toString(36).toUpperCase().padStart(6, '0').slice(-6);
+}
+function exportSaveBundle(profile, run = null) {
+  const payload = JSON.stringify({ v: 1, exportedAt: Date.now(), profile, run: run || null });
+  const b64 = monB64Encode(payload);
+  return `${MON_SAVE_PREFIX}.${monChecksum(b64)}.${b64}`;
+}
+function importSaveBundle(code) {
+  const raw = String(code || '').trim().replace(/\s+/g, '');
+  const first = raw.indexOf('.');
+  const second = raw.indexOf('.', first + 1);
+  if (first === -1 || second === -1 || raw.slice(0, first) !== MON_SAVE_PREFIX) return { ok: false, reason: 'format' };
+  const chk = raw.slice(first + 1, second);
+  const b64 = raw.slice(second + 1);
+  if (monChecksum(b64) !== chk) return { ok: false, reason: 'checksum' };
+  try {
+    const data = JSON.parse(monB64Decode(b64));
+    if (!data || typeof data.profile !== 'object' || !data.profile) return { ok: false, reason: 'payload' };
+    return { ok: true, profile: data.profile, run: data.run || null };
+  } catch {
+    return { ok: false, reason: 'payload' };
+  }
+}
+
+
   // --- Module: src/core/i18n.js ---
 /**
  * DROPWORKS Bilingual Localization (English & Vietnamese),
@@ -2981,7 +3644,86 @@ const UI_STRINGS = {
     swapBoxTitle: '⇄ Replace an Equipped Relic with {name} (${cost}):',
     swapNetPay: 'Pay ${amount}',
     swapNetGain: 'Get +${amount}',
-    toastRelicSwapped: '⇄ Replaced {oldName} with {newName}!'
+    toastRelicSwapped: '⇄ Replaced {oldName} with {newName}!',
+
+    navStore: '★ Store',
+    btnTitleStore: '★ Store & Themes',
+    storeTitle: '★ Foundry Store, Themes & Sync',
+    storeTabThemes: 'Themes',
+    storeTabPasses: 'Packs & Key',
+    storeTabSync: 'Save Sync',
+    channelPcPremium: 'PC PREMIUM',
+    channelMobileHybrid: 'MOBILE HYBRID',
+    channelWebPortal: 'WEB PORTAL',
+    storeFairNotice: 'Fair-Play Guarantee: No pay-to-win stats and Daily Challenge leaderboards stay strictly pure. Pro Pass removes rewarded wait breaks.',
+
+    theme_classic_iron_name: 'Classic Iron',
+    theme_classic_iron_desc: 'Default warm obsidian & brass foundry.',
+    theme_cryo_cobalt_name: 'Cryo Cobalt',
+    theme_cryo_cobalt_desc: 'Unlock by winning a run (Grand Foreman) or owning Pro Pass / Packs.',
+    theme_gilded_brass_name: 'Gilded Brass',
+    theme_gilded_brass_desc: 'Unlock with Cosmetic Pack or Founder Bundle.',
+    theme_crimson_overclock_name: 'Crimson Overclock',
+    theme_crimson_overclock_desc: 'Unlock by winning Master Overclock or owning Cosmetic Pack / Founder Bundle.',
+    btnThemeActive: '✓ Active',
+    btnThemeApply: 'Apply Theme',
+    btnThemeLocked: '🔒 Unlock in Packs',
+
+    sku_pro_pass_name: 'Pro Pass (No Ads)',
+    sku_pro_pass_desc: 'Instant rewarded supplies & bailouts with zero ad wait + Cryo Cobalt theme.',
+    sku_cosmetic_pack_name: 'Foundry Cosmetic Pack',
+    sku_cosmetic_pack_desc: 'All 3 premium themes + ★ Supporter Badge on shareable run receipts.',
+    sku_founder_bundle_name: 'Founder Bundle (Best Value)',
+    sku_founder_bundle_desc: 'Everything in Pro Pass + Cosmetic Pack (no ads, all themes, ★ Supporter Badge).',
+    btnSkuOwned: '✓ Owned',
+    btnSkuBuy: 'Unlock',
+
+    keyRedeemHeading: 'Offline License Key (itch.io / Bundle)',
+    keyRedeemHint: 'Enter a DW26-SKU-NONCE-SIG key to unlock permanently offline on this device.',
+    keyRedeemPlaceholder: 'DW26-FND-XXXXXX-XXXXXX',
+    btnRedeemKey: 'Redeem Key',
+    toastKeySuccess: '★ Key redeemed! Unlocked {product}.',
+    toastKeyDuplicate: 'This key was already activated on this profile.',
+    toastKeyInvalid: 'Invalid license key ({reason}).',
+    toastPurchaseSuccess: '★ Unlocked {product}!',
+    toastNeedKeyOrSandbox: 'Live billing is not attached on this web build. Enter a DW26 key or enable Sandbox Store in Developer Preview below.',
+    toastExternalCheckout: 'Opened external checkout in a new tab. Redeem your DW26 key once received.',
+    devPreviewSummary: 'Developer / QA Channel Preview',
+    devChannelLabel: 'Force Distribution Channel',
+    devChannelAuto: 'Auto-Detect',
+    devSandboxModeLabel: 'Enable Sandbox Test Purchases (Free Local Unlock)',
+
+    syncExportHeading: 'Export Cross-Device Save Code',
+    syncExportDesc: 'Copy this DW1 bundle to transfer your progress, themes, and active shift between PC and Mobile.',
+    btnCopySaveCode: '📋 Copy Save Code',
+    syncImportHeading: 'Import Save Code',
+    syncImportPlaceholder: 'Paste DW1.XXXXXX... code here',
+    btnImportSaveCode: 'Import Save',
+    toastSaveCopied: '📋 Save bundle copied to clipboard!',
+    toastSaveImported: '✓ Save bundle imported and applied!',
+    toastSaveInvalid: 'Invalid or corrupted save code ({reason}).',
+
+    rewardBarLabel: '🎬 Optional Sponsor Supply',
+    rewardBarLabelPro: '★ PRO Instant Supply',
+    btnAdSupply: '🎬 +$4 Supply',
+    btnAdSupplyPro: '★ +$4 Supply',
+    btnAdReroll: '🎬 Free Reroll',
+    btnAdRerollPro: '★ Free Reroll',
+    btnAdClaimed: '✓ Claimed',
+    btnEndgameBailout: '🎬 +2 Emergency Drops',
+    btnEndgameBailoutPro: '★ +2 Emergency Drops',
+    adBreakTitle: '🎬 Foundry Sponsor Break',
+    adBreakDesc: 'Simulated rewarded break (replaced automatically by CrazyGames, Poki, or native AdMob SDKs).',
+    adBreakTimer: '{sec}s',
+    toastRewardSupply: '★ Supply claimed: +$4 Bullion!',
+    toastRewardReroll: '↻ Free Workshop Reroll claimed!',
+    toastRewardBailout: '⚡ Emergency Bailout: +2 Drops remaining!',
+    toastAdCancelled: 'Reward break cancelled — no reward granted.',
+
+    settingTouchFire: 'Touch Aim & Fire',
+    touchFireButton: 'Drag to Aim + Tap DROP',
+    touchFireRelease: 'Drag & Release to Fire',
+    settingHaptics: 'Touch Haptic Vibration'
   },
 
   vi: {
@@ -3216,7 +3958,86 @@ const UI_STRINGS = {
     swapBoxTitle: '⇄ Chọn Cổ vật cần thay thế bằng {name} (${cost}):',
     swapNetPay: 'Bù thêm ${amount}',
     swapNetGain: 'Nhận lại +${amount}',
-    toastRelicSwapped: '⇄ Đã thay {oldName} bằng {newName}!'
+    toastRelicSwapped: '⇄ Đã thay {oldName} bằng {newName}!',
+
+    navStore: '★ Cửa hàng',
+    btnTitleStore: '★ Cửa hàng & Giao diện',
+    storeTitle: '★ Cửa hàng Lò Đúc, Giao diện & Đồng bộ',
+    storeTabThemes: 'Giao diện',
+    storeTabPasses: 'Gói nâng cấp & Key',
+    storeTabSync: 'Đồng bộ Lưu',
+    channelPcPremium: 'PC CAO CẤP',
+    channelMobileHybrid: 'DI ĐỘNG LAI',
+    channelWebPortal: 'CỔNG WEB',
+    storeFairNotice: 'Cam kết công bằng: Không bán chỉ số mạnh hơn, bảng xếp hạng Thử thách Ngày luôn thuần túy. Gói Pro Pass bỏ toàn bộ chờ quảng cáo.',
+
+    theme_classic_iron_name: 'Sắt Cổ Điển',
+    theme_classic_iron_desc: 'Bàn lò đúc đá đen & đồng thau ấm mặc định.',
+    theme_cryo_cobalt_name: 'Lam Băng Cryo',
+    theme_cryo_cobalt_desc: 'Mở bằng chiến thắng 1 lượt (Tổng Quản) hoặc sở hữu Pro Pass / Gói nâng cấp.',
+    theme_gilded_brass_name: 'Đồng Thau Mạ Vàng',
+    theme_gilded_brass_desc: 'Mở qua Gói Giao diện hoặc Gói Sáng lập.',
+    theme_crimson_overclock_name: 'Hồng Tâm Ép Xung',
+    theme_crimson_overclock_desc: 'Mở bằng chiến thắng độ khó Ép Xung hoặc Gói Giao diện / Sáng lập.',
+    btnThemeActive: '✓ Đang dùng',
+    btnThemeApply: 'Áp dụng',
+    btnThemeLocked: '🔒 Mở trong Gói nâng cấp',
+
+    sku_pro_pass_name: 'Gói Pro Pass (Tắt Quảng Cáo)',
+    sku_pro_pass_desc: 'Nhận ngay tiếp tế & cứu nguy không cần chờ quảng cáo + Giao diện Lam Băng Cryo.',
+    sku_cosmetic_pack_name: 'Gói Giao diện Lò Đúc',
+    sku_cosmetic_pack_desc: 'Mở cả 3 giao diện cao cấp + Huy hiệu ★ Người Ủng Hộ trên phiếu thành tích.',
+    sku_founder_bundle_name: 'Gói Sáng Lập (Tiết kiệm nhất)',
+    sku_founder_bundle_desc: 'Trọn bộ Pro Pass + Gói Giao diện (tắt quảng cáo, đủ 3 giao diện, ★ Huy hiệu).',
+    btnSkuOwned: '✓ Đã sở hữu',
+    btnSkuBuy: 'Mở khóa',
+
+    keyRedeemHeading: 'Mã Bản Quyền Ngoại Tuyến (itch.io / Gói hỗ trợ)',
+    keyRedeemHint: 'Nhập mã DW26-SKU-NONCE-SIG để kích hoạt vĩnh viễn ngay trên thiết bị này.',
+    keyRedeemPlaceholder: 'DW26-FND-XXXXXX-XXXXXX',
+    btnRedeemKey: 'Kích hoạt mã',
+    toastKeySuccess: '★ Kích hoạt thành công! Đã mở {product}.',
+    toastKeyDuplicate: 'Mã này đã được sử dụng trên hồ sơ hiện tại.',
+    toastKeyInvalid: 'Mã bản quyền không hợp lệ ({reason}).',
+    toastPurchaseSuccess: '★ Đã mở khóa {product}!',
+    toastNeedKeyOrSandbox: 'Bản web này chưa nối cổng thanh toán thật. Hãy nhập mã DW26 hoặc bật Chế độ Thử nghiệm ở mục Xem trước nhà phát triển bên dưới.',
+    toastExternalCheckout: 'Đã mở trang thanh toán ở tab mới. Hãy nhập mã DW26 sau khi nhận được.',
+    devPreviewSummary: 'Xem trước kênh phát hành (Nhà phát triển / QA)',
+    devChannelLabel: 'Chế độ kênh phát hành',
+    devChannelAuto: 'Tự động phát hiện',
+    devSandboxModeLabel: 'Bật mua thử nghiệm cục bộ (Mở khóa miễn phí để QA)',
+
+    syncExportHeading: 'Xuất Mã Đồng Bộ Đa Thiết Bị',
+    syncExportDesc: 'Sao chép chuỗi DW1 này để chuyển tiến độ, giao diện và lượt chơi đang dở giữa PC và Điện thoại.',
+    btnCopySaveCode: '📋 Sao chép mã lưu',
+    syncImportHeading: 'Nhập Mã Lưu',
+    syncImportPlaceholder: 'Dán mã DW1.XXXXXX... vào đây',
+    btnImportSaveCode: 'Nhập dữ liệu',
+    toastSaveCopied: '📋 Đã sao chép mã đồng bộ vào khay nhớ tạm!',
+    toastSaveImported: '✓ Đã nhập và áp dụng dữ liệu lưu!',
+    toastSaveInvalid: 'Mã lưu không hợp lệ hoặc bị sửa đổi ({reason}).',
+
+    rewardBarLabel: '🎬 Tiếp tế tài trợ (Tùy chọn)',
+    rewardBarLabelPro: '★ Tiếp tế tức thì PRO',
+    btnAdSupply: '🎬 +$4 Tiếp tế',
+    btnAdSupplyPro: '★ +$4 Tiếp tế',
+    btnAdReroll: '🎬 Đổi miễn phí',
+    btnAdRerollPro: '★ Đổi miễn phí',
+    btnAdClaimed: '✓ Đã nhận',
+    btnEndgameBailout: '🎬 +2 Lượt cứu nguy',
+    btnEndgameBailoutPro: '★ +2 Lượt cứu nguy',
+    adBreakTitle: '🎬 Tạm nghỉ tài trợ Lò Đúc',
+    adBreakDesc: 'Mô phỏng lượt xem tài trợ (tự động thay bằng CrazyGames, Poki hoặc AdMob khi xuất bản).',
+    adBreakTimer: '{sec} giây',
+    toastRewardSupply: '★ Đã nhận tiếp tế: +$4 Vàng thỏi!',
+    toastRewardReroll: '↻ Đã đổi mới Xưởng miễn phí!',
+    toastRewardBailout: '⚡ Cứu nguy khẩn cấp: +2 lượt thả bóng!',
+    toastAdCancelled: 'Đã hủy lượt xem — không nhận thưởng.',
+
+    settingTouchFire: 'Thao tác cảm ứng',
+    touchFireButton: 'Kéo ngắm + Bấm nút THẢ',
+    touchFireRelease: 'Kéo & Thả tay để bắn',
+    settingHaptics: 'Rung phản hồi cảm ứng'
   }
 };
 const VI_CATALOG_TRANSLATIONS = {
@@ -4983,6 +5804,8 @@ function createNewRun({
     lastDropSummary: null,
     lastRoundReward: null,
     shop: null,
+    bailoutUsed: false,
+    recordedToProfile: false,
     stats: {
       roundsCleared: 0,
       totalDropsFired: 0,
@@ -5229,6 +6052,8 @@ function generateWorkshopShop(run) {
     relicOffers,
     orbOffer,
     rerollCost: 2,
+    adSupplyClaimed: false,
+    adRerollClaimed: false,
     pendingPegInstall: null // { source: 'blueprint'|'shop'|'sandbox', offerIndex, pegTypeId }
   };
 }
@@ -5544,8 +6369,10 @@ function advanceToNextRound(run) {
 }
 function recordRunToProfile(run, profile, won = false) {
   if (!profile || run.mode === 'sandbox') return;
-  profile.totalRuns = (profile.totalRuns || 0) + 1;
+  const alreadyRecorded = Boolean(run.recordedToProfile);
+  if (!alreadyRecorded) profile.totalRuns = (profile.totalRuns || 0) + 1;
   if (won) profile.wins = (profile.wins || 0) + 1;
+  run.recordedToProfile = true;
   if (run.stats.totalOutput > (profile.bestRunOutput || 0)) {
     profile.bestRunOutput = run.stats.totalOutput;
   }
@@ -5574,13 +6401,64 @@ function recordRunToProfile(run, profile, won = false) {
     bestDrop: run.stats.bestSingleDrop,
     relics: [...run.relics]
   };
-  profile.recentRuns = [summaryEntry, ...(profile.recentRuns || [])].slice(0, 12);
+  const history = profile.recentRuns || [];
+  if (alreadyRecorded && history.length > 0 && history[0].seed === run.seedCode) {
+    profile.recentRuns = [summaryEntry, ...history.slice(1)].slice(0, 12);
+  } else {
+    profile.recentRuns = [summaryEntry, ...history].slice(0, 12);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Opt-in rewarded placements (never in Daily / Sandbox / PC premium)   */
+/* ------------------------------------------------------------------ */
+function canUseRewardedPlacement(run, placement, channel = 'web_portal') {
+  if (!run || channel === 'pc_premium') return false;
+  if (run.mode === 'daily' || run.mode === 'sandbox') return false;
+  if (placement === 'workshop_supply') {
+    return run.phase === 'shop' && Boolean(run.shop) && !run.shop.adSupplyClaimed;
+  }
+  if (placement === 'workshop_reroll') {
+    return run.phase === 'shop' && Boolean(run.shop) && !run.shop.adRerollClaimed;
+  }
+  if (placement === 'emergency_bailout') {
+    return run.phase === 'gameover' && !run.bailoutUsed;
+  }
+  return false;
+}
+function claimWorkshopSupplyReward(run, bonus = 4) {
+  if (!run || run.phase !== 'shop' || !run.shop || run.shop.adSupplyClaimed) return false;
+  run.shop.adSupplyClaimed = true;
+  run.cash += bonus;
+  return true;
+}
+function claimWorkshopFreeReroll(run) {
+  if (!run || run.phase !== 'shop' || !run.shop || run.shop.adRerollClaimed) return false;
+  const savedCost = run.shop.rerollCost;
+  const savedCash = run.cash;
+  run.cash += savedCost;
+  const ok = rerollWorkshopShop(run);
+  if (!ok) {
+    run.cash = savedCash;
+    return false;
+  }
+  run.shop.rerollCost = savedCost;
+  run.shop.adRerollClaimed = true;
+  return true;
+}
+function claimEmergencyBailout(run) {
+  if (!run || run.phase !== 'gameover' || run.bailoutUsed) return false;
+  if (run.mode === 'daily' || run.mode === 'sandbox') return false;
+  run.bailoutUsed = true;
+  run.dropsRemaining = 2;
+  run.phase = 'playing';
+  return true;
 }
 
 /**
  * Generates a compact shareable ASCII/Unicode Run Receipt for clipboard sharing.
  */
-function buildShareableReceipt(run, lang = 'en') {
+function buildShareableReceipt(run, lang = 'en', supporterBadge = false) {
   const rawTable = FOUNDRY_TABLES.find((tbl) => tbl.id === run.tableId) || FOUNDRY_TABLES[0];
   const table = localizeTable(lang, rawTable);
   const rawStake = DIFFICULTY_STAKES.find((st) => st.id === run.stakeId);
@@ -5598,7 +6476,7 @@ function buildShareableReceipt(run, lang = 'en') {
   const gadgetCount = run.pegs.filter((p) => p.type !== 'iron_pin').length;
 
   return [
-    `DROPWORKS [${run.seedCode}] — ${status}`,
+    `${supporterBadge ? '★ ' : ''}DROPWORKS [${run.seedCode}] — ${status}`,
     t(lang, 'receiptLineTable', { table: table.name, stake: stakeLabel }),
     t(lang, 'receiptLineScore', {
       best: formatNumber(run.stats.bestSingleDrop),
@@ -5841,6 +6719,7 @@ class CanvasRenderer {
     this.ctx = canvas.getContext('2d');
     this.dpr = 1;
     this.bgCache = null;
+    this.themeId = 'classic_iron';
     this.particles = [];
     this.popups = [];
     this.gateFlares = new Array(7).fill(0);
@@ -5860,7 +6739,19 @@ class CanvasRenderer {
     this.buildBackgroundCache();
   }
 
+  getTheme() {
+    return FOUNDRY_THEMES[this.themeId] || FOUNDRY_THEMES.classic_iron;
+  }
+
+  setTheme(themeId) {
+    const next = FOUNDRY_THEMES[themeId] ? themeId : 'classic_iron';
+    if (next === this.themeId && this.bgCache) return;
+    this.themeId = next;
+    this.buildBackgroundCache();
+  }
+
   buildBackgroundCache() {
+    const theme = this.getTheme();
     const off = document.createElement('canvas');
     off.width = BOARD_WIDTH * this.dpr;
     off.height = BOARD_HEIGHT * this.dpr;
@@ -5869,17 +6760,17 @@ class CanvasRenderer {
 
     // Outer cast-iron bezel
     const outerGrad = c.createLinearGradient(0, 0, 0, BOARD_HEIGHT);
-    outerGrad.addColorStop(0, '#27231e');
-    outerGrad.addColorStop(0.5, '#1b1815');
-    outerGrad.addColorStop(1, '#141210');
+    outerGrad.addColorStop(0, theme.outer[0]);
+    outerGrad.addColorStop(0.5, theme.outer[1]);
+    outerGrad.addColorStop(1, theme.outer[2]);
     c.fillStyle = outerGrad;
     c.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
     // Inner recessed playfield chamber
     const chamberGrad = c.createRadialGradient(300, 310, 40, 300, 340, 410);
-    chamberGrad.addColorStop(0, '#211e1a');
-    chamberGrad.addColorStop(0.7, '#171512');
-    chamberGrad.addColorStop(1, '#100e0c');
+    chamberGrad.addColorStop(0, theme.chamber[0]);
+    chamberGrad.addColorStop(0.7, theme.chamber[1]);
+    chamberGrad.addColorStop(1, theme.chamber[2]);
     c.fillStyle = chamberGrad;
     this.roundRect(c, WALL_LEFT - 6, 30, WALL_RIGHT - WALL_LEFT + 12, BOARD_HEIGHT - 54, 14);
     c.fill();
@@ -5904,7 +6795,7 @@ class CanvasRenderer {
     c.lineTo(WALL_RIGHT + 2, GATE_TOP_Y + 64);
     c.stroke();
 
-    c.strokeStyle = 'rgba(229, 169, 60, 0.28)';
+    c.strokeStyle = theme.railAccent;
     c.lineWidth = 1.2;
     c.beginPath();
     c.moveTo(WALL_LEFT, 40);
@@ -6210,7 +7101,7 @@ class CanvasRenderer {
     if (!activeSim && run && run.phase === 'playing') {
       const traj = predictAimTrajectory(pegs, launchX, aimX, aimY, currentOrbId);
       ctx.save();
-      ctx.strokeStyle = 'rgba(229, 169, 60, 0.55)';
+      ctx.strokeStyle = this.getTheme().sightline;
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 6]);
       ctx.beginPath();
@@ -6229,7 +7120,7 @@ class CanvasRenderer {
     ctx.fillStyle = '#3a342c';
     this.roundRect(ctx, carriageX - 20, LAUNCH_Y - 18, 40, 22, 6);
     ctx.fill();
-    ctx.strokeStyle = '#e5a93c';
+    ctx.strokeStyle = this.getTheme().carriageStroke;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
@@ -6531,6 +7422,10 @@ class AppController {
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
     this.activeLoadoutTab = 'pegs';
+    this.activeStoreTab = 'themes';
+    this.storeOpenerEl = null;
+    this.adBreakCancel = null;
+    this.touchAimState = null;
 
     this.tutorialActive = false;
     this.tutorialStepIndex = 0;
@@ -6552,6 +7447,7 @@ class AppController {
     this.bindElements();
     this.bindEvents();
     this.applyFontScale();
+    this.applyActiveTheme();
     this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
@@ -6585,6 +7481,32 @@ class AppController {
     }
   }
 
+  getChannel() {
+    return detectDistributionChannel(this.profile);
+  }
+
+  applyActiveTheme() {
+    if (!this.profile.monetization) return;
+    const desired = this.profile.monetization.activeTheme || 'classic_iron';
+    const actual = isThemeUnlocked(this.profile, desired) ? desired : 'classic_iron';
+    this.profile.monetization.activeTheme = actual;
+    this.renderer.setTheme(actual);
+  }
+
+  triggerHaptic(ms = 14) {
+    if (
+      this.profile?.settings?.haptics !== false &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function'
+    ) {
+      try {
+        navigator.vibrate(ms);
+      } catch {
+        /* ignore unsupported haptic errors */
+      }
+    }
+  }
+
   setLanguage(lang) {
     const normalized = lang === 'vi' ? 'vi' : 'en';
     this.profile.settings.lang = normalized;
@@ -6597,6 +7519,7 @@ class AppController {
     if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
     if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    if (!this.el.modalStore.hidden) this.renderStoreModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -6731,6 +7654,25 @@ class AppController {
       endgameSubtitle: $('endgame-subtitle'),
       endgameReceipt: $('endgame-receipt'),
       btnEndless: $('btn-endless-continue'),
+      btnOpenStore: $('btn-open-store'),
+      btnTitleStore: $('btn-title-store'),
+      rewardBar: $('workshop-reward-bar'),
+      rewardLabel: $('workshop-reward-label'),
+      btnAdSupply: $('btn-ad-supply'),
+      btnAdReroll: $('btn-ad-reroll'),
+      settingTouchFire: $('setting-touch-fire'),
+      settingHaptics: $('setting-haptics'),
+      btnEndgameBailout: $('btn-endgame-bailout'),
+      modalStore: $('modal-store'),
+      storeChannelBadge: $('store-channel-badge'),
+      btnCloseStore: $('btn-close-store'),
+      storeTabs: $('store-tabs'),
+      storeContent: $('store-content-area'),
+      modalAdBreak: $('modal-ad-break'),
+      adBreakDesc: $('ad-break-desc'),
+      adBreakBar: $('ad-break-bar'),
+      adBreakTimer: $('ad-break-timer'),
+      btnCancelAdBreak: $('btn-cancel-ad-break'),
       toastContainer: $('toast-container')
     };
   }
@@ -6797,13 +7739,45 @@ class AppController {
         }
       }
 
-      // 4. Otherwise fire orb if in playing phase, or fire MAG-PULSE if mid-drop on touch
+      // 4. Otherwise fire orb if in playing phase (touch supports drag-to-aim), or fire MAG-PULSE if mid-drop on touch
       if (this.activeSim) {
         if (e.pointerType === 'touch') {
+          this.triggerHaptic(18);
           this.handleMagPulse(pt.x, pt.y);
         }
       } else if (this.run && this.run.phase === 'playing') {
+        if (e.pointerType === 'touch') {
+          this.touchAimState = { pointerId: e.pointerId, startX: pt.x, startY: pt.y };
+          try {
+            this.canvas.setPointerCapture(e.pointerId);
+          } catch {
+            /* ignore */
+          }
+        } else {
+          this.handleFireDrop();
+        }
+      }
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (!this.touchAimState || e.pointerId !== this.touchAimState.pointerId) return;
+      const pt = toBoardCoords(e.clientX, e.clientY);
+      const dragDist = Math.hypot(pt.x - this.touchAimState.startX, pt.y - this.touchAimState.startY);
+      this.touchAimState = null;
+      this.updatePointerHover(pt.x, pt.y);
+      if (
+        !this.activeSim &&
+        this.run &&
+        this.run.phase === 'playing' &&
+        (this.profile.settings.touchFireMode === 'release' || (pt.y <= 92 && dragDist < 14))
+      ) {
         this.handleFireDrop();
+      }
+    });
+
+    this.canvas.addEventListener('pointercancel', (e) => {
+      if (this.touchAimState && e.pointerId === this.touchAimState.pointerId) {
+        this.touchAimState = null;
       }
     });
 
@@ -6811,7 +7785,7 @@ class AppController {
 
     // Keyboard controls & QoL shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
       this.keysDown.add(e.code);
 
       if (e.code === 'Space') {
@@ -6869,6 +7843,10 @@ class AppController {
           this.renderWorkshopPanel();
         }
       } else if (e.code === 'Escape') {
+        if (!this.el.modalAdBreak.hidden && this.adBreakCancel) {
+          this.adBreakCancel();
+          return;
+        }
         this.cancelPendingInstall();
         this.pendingRelicSwapOfferIndex = -1;
         this.el.modalLoadout.hidden = true;
@@ -6876,6 +7854,7 @@ class AppController {
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        if (!this.el.modalStore.hidden) this.closeStoreModal();
         if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
     });
@@ -7070,6 +8049,36 @@ class AppController {
     this.el.settingHighContrast.addEventListener('change', (e) => {
       this.profile.settings.highContrast = e.target.checked;
       saveProfile(this.profile);
+    });
+    if (this.el.settingTouchFire) {
+      this.el.settingTouchFire.addEventListener('change', (e) => {
+        this.profile.settings.touchFireMode = e.target.value === 'release' ? 'release' : 'button';
+        saveProfile(this.profile);
+      });
+    }
+    if (this.el.settingHaptics) {
+      this.el.settingHaptics.addEventListener('change', (e) => {
+        this.profile.settings.haptics = e.target.checked;
+        saveProfile(this.profile);
+      });
+    }
+
+    // Store, rewarded placements & ad-break controls
+    this.el.btnOpenStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnOpenStore));
+    this.el.btnTitleStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnTitleStore));
+    this.el.btnCloseStore.addEventListener('click', () => this.closeStoreModal());
+    this.el.storeTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-store-tab]');
+      if (!btn) return;
+      this.sound.playClick();
+      this.activeStoreTab = btn.dataset.storeTab;
+      this.renderStoreModal();
+    });
+    this.el.btnAdSupply.addEventListener('click', () => this.handleRewardedAction('workshop_supply'));
+    this.el.btnAdReroll.addEventListener('click', () => this.handleRewardedAction('workshop_reroll'));
+    this.el.btnEndgameBailout.addEventListener('click', () => this.handleRewardedAction('emergency_bailout'));
+    this.el.btnCancelAdBreak.addEventListener('click', () => {
+      if (this.adBreakCancel) this.adBreakCancel();
     });
 
     // Title modal run starters
@@ -7351,7 +8360,9 @@ class AppController {
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
       !this.el.modalSettings.hidden ||
-      !this.el.modalEndgame.hidden
+      !this.el.modalEndgame.hidden ||
+      !this.el.modalStore.hidden ||
+      !this.el.modalAdBreak.hidden
     );
   }
 
@@ -7396,6 +8407,8 @@ class AppController {
     this.el.settingShake.checked = s.screenShake !== false;
     this.el.settingReducedMotion.checked = Boolean(s.reducedMotion);
     this.el.settingHighContrast.checked = Boolean(s.highContrast);
+    if (this.el.settingTouchFire) this.el.settingTouchFire.value = s.touchFireMode === 'release' ? 'release' : 'button';
+    if (this.el.settingHaptics) this.el.settingHaptics.checked = s.haptics !== false;
     this.el.muteToggle.textContent = s.muted ? this.tr('navMuted') : this.tr('navSfx');
     this.el.btnSpeed.textContent = `${(s.simSpeed || 1.0).toFixed(1)}×`;
     this.el.btnLangToggle.textContent = this.tr('navLangBtn');
@@ -7448,6 +8461,7 @@ class AppController {
     }
 
     this.persistActiveRun();
+    notifyPortalLifecycle('gameplayStart');
     this.syncAllUI();
     this.syncTutorialCoachUI();
   }
@@ -7609,6 +8623,7 @@ class AppController {
       return;
     }
     this.relocatingPegIndex = -1;
+    this.triggerHaptic(12);
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
@@ -7725,10 +8740,13 @@ class AppController {
       this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
       this.advanceTutorialOnEvent('round_cleared');
     } else if (outcome === 'victory') {
+      notifyPortalLifecycle('happytime');
+      notifyPortalLifecycle('gameplayStop');
       this.sound.playVictory();
       this.finishTutorial(false);
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
+      notifyPortalLifecycle('gameplayStop');
       this.sound.playGameOver();
       this.finishTutorial(false);
       this.openEndgameModal(false);
@@ -7752,7 +8770,18 @@ class AppController {
           output: formatNumber(this.run.roundOutput),
           quota: formatNumber(this.run.targetQuota)
         });
-    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run, this.getLang());
+    this.el.endgameReceipt.textContent = buildShareableReceipt(
+      this.run,
+      this.getLang(),
+      hasSupporterBadge(this.profile)
+    );
+    const canBailout = !won && canUseRewardedPlacement(this.run, 'emergency_bailout', this.getChannel());
+    this.el.btnEndgameBailout.hidden = !canBailout;
+    if (canBailout) {
+      this.el.btnEndgameBailout.textContent = isAdFree(this.profile)
+        ? this.tr('btnEndgameBailoutPro')
+        : this.tr('btnEndgameBailout');
+    }
     this.el.btnEndless.hidden = !won;
     this.el.modalEndgame.hidden = false;
   }
@@ -8075,6 +9104,22 @@ class AppController {
         <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
         <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
+    }
+
+    const ch = this.getChannel();
+    const showRewardBar = this.run.mode === 'standard' && ch !== 'pc_premium';
+    this.el.rewardBar.hidden = !showRewardBar;
+    if (showRewardBar) {
+      const adFree = isAdFree(this.profile);
+      this.el.rewardLabel.textContent = this.tr(adFree ? 'rewardBarLabelPro' : 'rewardBarLabel');
+      this.el.btnAdSupply.disabled = Boolean(shop.adSupplyClaimed);
+      this.el.btnAdSupply.textContent = shop.adSupplyClaimed
+        ? this.tr('btnAdClaimed')
+        : this.tr(adFree ? 'btnAdSupplyPro' : 'btnAdSupply');
+      this.el.btnAdReroll.disabled = Boolean(shop.adRerollClaimed);
+      this.el.btnAdReroll.textContent = shop.adRerollClaimed
+        ? this.tr('btnAdClaimed')
+        : this.tr(adFree ? 'btnAdRerollPro' : 'btnAdReroll');
     }
 
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
@@ -8750,7 +9795,325 @@ class AppController {
 
     this.el.codexGrid.innerHTML = html;
   }
+
+  channelLabel(channel) {
+    if (channel === 'pc_premium') return this.tr('channelPcPremium');
+    if (channel === 'mobile_hybrid') return this.tr('channelMobileHybrid');
+    return this.tr('channelWebPortal');
+  }
+
+  openStoreModal(tab = 'themes', opener = null) {
+    this.sound.playClick();
+    this.storeOpenerEl = opener || document.activeElement;
+    this.activeStoreTab = tab;
+    this.renderStoreModal();
+    this.el.modalStore.hidden = false;
+    this.el.btnCloseStore.focus();
+  }
+
+  closeStoreModal() {
+    this.el.modalStore.hidden = true;
+    if (this.storeOpenerEl && typeof this.storeOpenerEl.focus === 'function') {
+      try {
+        this.storeOpenerEl.focus();
+      } catch {
+        /* ignore detached opener */
+      }
+    }
+    this.storeOpenerEl = null;
+  }
+
+  runSimulatedAdBreak(placement) {
+    return new Promise((resolve) => {
+      const opener = document.activeElement;
+      const totalMs = this.profile?.settings?.reducedMotion ? 300 : 3000;
+      const startTs = Date.now();
+      let settled = false;
+
+      this.el.adBreakDesc.textContent = this.tr('adBreakDesc');
+      this.el.adBreakBar.style.width = '0%';
+      this.el.adBreakTimer.textContent = this.tr('adBreakTimer', { sec: Math.ceil(totalMs / 1000) });
+      this.el.modalAdBreak.hidden = false;
+      this.el.btnCancelAdBreak.focus();
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearInterval(timer);
+        this.adBreakCancel = null;
+        this.el.modalAdBreak.hidden = true;
+        if (opener && typeof opener.focus === 'function') {
+          try {
+            opener.focus();
+          } catch {
+            /* ignore */
+          }
+        }
+        resolve(ok);
+      };
+
+      this.adBreakCancel = () => finish(false);
+      const timer = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        this.el.adBreakBar.style.width = `${pct.toFixed(0)}%`;
+        this.el.adBreakTimer.textContent = this.tr('adBreakTimer', { sec: remSec });
+        if (elapsed >= totalMs) finish(true);
+      }, 100);
+    });
+  }
+
+  async handleRewardedAction(placement) {
+    if (!this.run || !canUseRewardedPlacement(this.run, placement, this.getChannel())) return;
+    const res = await requestRewardedPlacement({
+      placement,
+      profile: this.profile,
+      channel: this.getChannel(),
+      onMuteAudio: () => this.sound.applySettings({ ...this.profile.settings, muted: true }),
+      onRestoreAudio: () => this.sound.applySettings(this.profile.settings),
+      onSimulateBreak: (p) => this.runSimulatedAdBreak(p)
+    });
+    if (!res.ok) {
+      if (res.reason !== 'premium_channel') this.showToast(this.tr('toastAdCancelled'));
+      return;
+    }
+
+    if (placement === 'workshop_supply' && claimWorkshopSupplyReward(this.run, 4)) {
+      this.sound.playRoundClear();
+      this.showToast(this.tr('toastRewardSupply'));
+    } else if (placement === 'workshop_reroll' && claimWorkshopFreeReroll(this.run)) {
+      this.sound.playClick();
+      this.showToast(this.tr('toastRewardReroll'));
+    } else if (placement === 'emergency_bailout' && claimEmergencyBailout(this.run)) {
+      this.sound.playInstall();
+      this.el.modalEndgame.hidden = true;
+      notifyPortalLifecycle('gameplayStart');
+      this.showToast(this.tr('toastRewardBailout'));
+    }
+
+    saveProfile(this.profile);
+    this.persistActiveRun();
+    this.syncAllUI();
+    if (this.run.phase === 'shop') this.renderWorkshopPanel();
+  }
+
+  renderStoreModal() {
+    const lang = this.getLang();
+    const channel = this.getChannel();
+    const m = this.profile.monetization || {};
+    this.el.storeChannelBadge.textContent = this.channelLabel(channel);
+    this.el.storeTabs.querySelectorAll('[data-store-tab]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.storeTab === this.activeStoreTab);
+    });
+
+    if (this.activeStoreTab === 'themes') {
+      const cards = Object.values(FOUNDRY_THEMES)
+        .map((theme) => {
+          const unlocked = isThemeUnlocked(this.profile, theme.id);
+          const active = (m.activeTheme || 'classic_iron') === theme.id;
+          const swatches = theme.swatch
+            .map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`)
+            .join('');
+          const actionLabel = active
+            ? this.tr('btnThemeActive')
+            : unlocked
+              ? this.tr('btnThemeApply')
+              : this.tr('btnThemeLocked');
+          return `
+            <div class="shop-item ${active ? 'selected' : ''}">
+              <div class="item-top">
+                <span class="item-name">${this.tr(`theme_${theme.id}_name`)}</span>
+              </div>
+              <div class="theme-swatch-row">${swatches}</div>
+              <div class="item-desc">${this.tr(`theme_${theme.id}_desc`)}</div>
+              <button type="button" class="btn btn-sm ${active ? 'btn-teal' : unlocked ? 'btn-primary' : ''}" data-theme-action="${theme.id}" ${active ? 'disabled' : ''}>${actionLabel}</button>
+            </div>
+          `;
+        })
+        .join('');
+      this.el.storeContent.innerHTML = `<div class="codex-grid">${cards}</div>`;
+      this.el.storeContent.querySelectorAll('[data-theme-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const themeId = btn.dataset.themeAction;
+          if (!isThemeUnlocked(this.profile, themeId)) {
+            this.activeStoreTab = 'passes';
+            this.renderStoreModal();
+            return;
+          }
+          this.profile.monetization.activeTheme = themeId;
+          saveProfile(this.profile);
+          this.applyActiveTheme();
+          this.sound.playInstall();
+          this.renderStoreModal();
+        });
+      });
+      return;
+    }
+
+    if (this.activeStoreTab === 'passes') {
+      const skus = Object.values(STORE_PRODUCTS)
+        .map((prod) => {
+          const owned = isProductOwned(this.profile, prod.id);
+          const price = lang === 'vi' ? `${prod.priceVnd} / ${prod.priceUsd}` : prod.priceUsd;
+          return `
+            <div class="shop-item ${owned ? 'selected' : ''}">
+              <div class="item-top">
+                <span class="item-name">${this.tr(`sku_${prod.id}_name`)}</span>
+                <span class="sku-price-pill">${price}</span>
+              </div>
+              <div class="item-desc">${this.tr(`sku_${prod.id}_desc`)}</div>
+              <button type="button" class="btn btn-sm ${owned ? 'btn-teal' : 'btn-primary'}" data-buy-sku="${prod.id}" ${owned ? 'disabled' : ''}>${owned ? this.tr('btnSkuOwned') : this.tr('btnSkuBuy')}</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.storeContent.innerHTML = `
+        <div class="payout-summary" style="margin-bottom: 10px;">
+          <span style="font-size: 0.85rem;">${this.tr('storeFairNotice')}</span>
+        </div>
+        <div class="codex-grid">${skus}</div>
+        <div class="store-section-box">
+          <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('keyRedeemHeading')}</div>
+          <div style="font-size: 0.82rem; color: var(--ink-secondary); margin: 4px 0 8px;">${this.tr('keyRedeemHint')}</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="input-license-key" class="seed-input" style="flex: 1; min-width: 200px;" placeholder="${this.tr('keyRedeemPlaceholder')}" />
+            <button type="button" class="btn btn-sm btn-primary" id="btn-redeem-key">${this.tr('btnRedeemKey')}</button>
+          </div>
+        </div>
+        <details class="store-section-box">
+          <summary>${this.tr('devPreviewSummary')}</summary>
+          <div class="settings-list" style="margin-top: 10px;">
+            <label class="setting-row">
+              <span>${this.tr('devChannelLabel')}</span>
+              <select id="select-channel-override" class="seed-input" style="width: auto; text-transform: none;">
+                <option value="" ${!m.channelOverride ? 'selected' : ''}>${this.tr('devChannelAuto')}</option>
+                <option value="web_portal" ${m.channelOverride === 'web_portal' ? 'selected' : ''}>${this.tr('channelWebPortal')}</option>
+                <option value="mobile_hybrid" ${m.channelOverride === 'mobile_hybrid' ? 'selected' : ''}>${this.tr('channelMobileHybrid')}</option>
+                <option value="pc_premium" ${m.channelOverride === 'pc_premium' ? 'selected' : ''}>${this.tr('channelPcPremium')}</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>${this.tr('devSandboxModeLabel')}</span>
+              <input type="checkbox" id="check-sandbox-store" ${m.sandboxStoreMode ? 'checked' : ''} />
+            </label>
+          </div>
+        </details>
+      `;
+
+      this.el.storeContent.querySelectorAll('[data-buy-sku]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const productId = btn.dataset.buySku;
+          const res = await purchaseStoreProduct({
+            productId,
+            profile: this.profile,
+            channel: this.getChannel()
+          });
+          if (res.ok) {
+            saveProfile(this.profile);
+            this.sound.playRoundClear();
+            this.showToast(this.tr('toastPurchaseSuccess', { product: this.tr(`sku_${productId}_name`) }));
+            this.renderStoreModal();
+            if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+          } else if (res.reason === 'external_checkout') {
+            this.showToast(this.tr('toastExternalCheckout'));
+          } else if (res.reason === 'needs_sandbox_or_key') {
+            this.showToast(this.tr('toastNeedKeyOrSandbox'));
+          }
+        });
+      });
+
+      const keyBtn = document.getElementById('btn-redeem-key');
+      const keyInput = document.getElementById('input-license-key');
+      keyBtn.addEventListener('click', () => {
+        const res = verifyAndRedeemUnlockKey(this.profile, keyInput.value);
+        if (res.ok) {
+          saveProfile(this.profile);
+          this.sound.playVictory();
+          this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
+          keyInput.value = '';
+          this.renderStoreModal();
+          if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+        } else if (res.reason === 'duplicate') {
+          this.showToast(this.tr('toastKeyDuplicate'));
+        } else {
+          this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+        }
+      });
+
+      document.getElementById('select-channel-override').addEventListener('change', (e) => {
+        this.profile.monetization.channelOverride = e.target.value;
+        saveProfile(this.profile);
+        this.renderStoreModal();
+        if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+        if (!this.el.modalEndgame.hidden && this.run) {
+          this.openEndgameModal(this.run.phase === 'victory');
+        }
+      });
+      document.getElementById('check-sandbox-store').addEventListener('change', (e) => {
+        this.profile.monetization.sandboxStoreMode = e.target.checked;
+        saveProfile(this.profile);
+      });
+      return;
+    }
+
+    // Sync tab
+    const exportCode = exportSaveBundle(this.profile, this.run);
+    this.el.storeContent.innerHTML = `
+      <div class="store-section-box" style="margin-top: 0;">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncExportHeading')}</div>
+        <div style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('syncExportDesc')}</div>
+        <textarea id="textarea-save-export" class="sync-textarea" readonly>${exportCode}</textarea>
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-copy-save-code">${this.tr('btnCopySaveCode')}</button>
+        </div>
+      </div>
+      <div class="store-section-box">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncImportHeading')}</div>
+        <textarea id="textarea-save-import" class="sync-textarea" placeholder="${this.tr('syncImportPlaceholder')}"></textarea>
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-sm btn-teal" id="btn-import-save-code">${this.tr('btnImportSaveCode')}</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-copy-save-code').addEventListener('click', () => {
+      const ta = document.getElementById('textarea-save-export');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(ta.value).catch(() => {});
+      } else {
+        ta.select();
+      }
+      this.sound.playClick();
+      this.showToast(this.tr('toastSaveCopied'));
+    });
+
+    document.getElementById('btn-import-save-code').addEventListener('click', () => {
+      const raw = document.getElementById('textarea-save-import').value;
+      const res = importSaveBundle(raw);
+      if (!res.ok) {
+        this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
+        return;
+      }
+      saveProfile(res.profile);
+      this.profile = loadProfile();
+      if (res.run) {
+        this.run = res.run;
+        this.activeSim = null;
+        saveActiveRun(this.run);
+      }
+      this.applyFontScale();
+      this.applyActiveTheme();
+      this.sound.applySettings(this.profile.settings);
+      this.setLanguage(this.profile.settings.lang || 'en');
+      this.sound.playVictory();
+      this.showToast(this.tr('toastSaveImported'));
+      this.renderStoreModal();
+    });
+  }
 }
+
 
 
   // --- Module: src/main.js ---
@@ -8761,6 +10124,13 @@ class AppController {
 function bootDropworks() {
   if (window.__DROPWORKS_APP__) return;
   window.__DROPWORKS_APP__ = new AppController();
+  const isSwHost =
+    location.protocol === 'https:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && isSwHost && document.querySelector('link[rel="manifest"]')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 }
 
 if (document.readyState === 'loading') {

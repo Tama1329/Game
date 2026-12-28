@@ -191,6 +191,8 @@ export function createNewRun({
     lastDropSummary: null,
     lastRoundReward: null,
     shop: null,
+    bailoutUsed: false,
+    recordedToProfile: false,
     stats: {
       roundsCleared: 0,
       totalDropsFired: 0,
@@ -442,6 +444,8 @@ export function generateWorkshopShop(run) {
     relicOffers,
     orbOffer,
     rerollCost: 2,
+    adSupplyClaimed: false,
+    adRerollClaimed: false,
     pendingPegInstall: null // { source: 'blueprint'|'shop'|'sandbox', offerIndex, pegTypeId }
   };
 }
@@ -772,8 +776,10 @@ export function advanceToNextRound(run) {
 
 export function recordRunToProfile(run, profile, won = false) {
   if (!profile || run.mode === 'sandbox') return;
-  profile.totalRuns = (profile.totalRuns || 0) + 1;
+  const alreadyRecorded = Boolean(run.recordedToProfile);
+  if (!alreadyRecorded) profile.totalRuns = (profile.totalRuns || 0) + 1;
   if (won) profile.wins = (profile.wins || 0) + 1;
+  run.recordedToProfile = true;
   if (run.stats.totalOutput > (profile.bestRunOutput || 0)) {
     profile.bestRunOutput = run.stats.totalOutput;
   }
@@ -802,13 +808,68 @@ export function recordRunToProfile(run, profile, won = false) {
     bestDrop: run.stats.bestSingleDrop,
     relics: [...run.relics]
   };
-  profile.recentRuns = [summaryEntry, ...(profile.recentRuns || [])].slice(0, 12);
+  const history = profile.recentRuns || [];
+  if (alreadyRecorded && history.length > 0 && history[0].seed === run.seedCode) {
+    profile.recentRuns = [summaryEntry, ...history.slice(1)].slice(0, 12);
+  } else {
+    profile.recentRuns = [summaryEntry, ...history].slice(0, 12);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Opt-in rewarded placements (never in Daily / Sandbox / PC premium)   */
+/* ------------------------------------------------------------------ */
+
+export function canUseRewardedPlacement(run, placement, channel = 'web_portal') {
+  if (!run || channel === 'pc_premium') return false;
+  if (run.mode === 'daily' || run.mode === 'sandbox') return false;
+  if (placement === 'workshop_supply') {
+    return run.phase === 'shop' && Boolean(run.shop) && !run.shop.adSupplyClaimed;
+  }
+  if (placement === 'workshop_reroll') {
+    return run.phase === 'shop' && Boolean(run.shop) && !run.shop.adRerollClaimed;
+  }
+  if (placement === 'emergency_bailout') {
+    return run.phase === 'gameover' && !run.bailoutUsed;
+  }
+  return false;
+}
+
+export function claimWorkshopSupplyReward(run, bonus = 4) {
+  if (!run || run.phase !== 'shop' || !run.shop || run.shop.adSupplyClaimed) return false;
+  run.shop.adSupplyClaimed = true;
+  run.cash += bonus;
+  return true;
+}
+
+export function claimWorkshopFreeReroll(run) {
+  if (!run || run.phase !== 'shop' || !run.shop || run.shop.adRerollClaimed) return false;
+  const savedCost = run.shop.rerollCost;
+  const savedCash = run.cash;
+  run.cash += savedCost;
+  const ok = rerollWorkshopShop(run);
+  if (!ok) {
+    run.cash = savedCash;
+    return false;
+  }
+  run.shop.rerollCost = savedCost;
+  run.shop.adRerollClaimed = true;
+  return true;
+}
+
+export function claimEmergencyBailout(run) {
+  if (!run || run.phase !== 'gameover' || run.bailoutUsed) return false;
+  if (run.mode === 'daily' || run.mode === 'sandbox') return false;
+  run.bailoutUsed = true;
+  run.dropsRemaining = 2;
+  run.phase = 'playing';
+  return true;
 }
 
 /**
  * Generates a compact shareable ASCII/Unicode Run Receipt for clipboard sharing.
  */
-export function buildShareableReceipt(run, lang = 'en') {
+export function buildShareableReceipt(run, lang = 'en', supporterBadge = false) {
   const rawTable = FOUNDRY_TABLES.find((tbl) => tbl.id === run.tableId) || FOUNDRY_TABLES[0];
   const table = localizeTable(lang, rawTable);
   const rawStake = DIFFICULTY_STAKES.find((st) => st.id === run.stakeId);
@@ -826,7 +887,7 @@ export function buildShareableReceipt(run, lang = 'en') {
   const gadgetCount = run.pegs.filter((p) => p.type !== 'iron_pin').length;
 
   return [
-    `DROPWORKS [${run.seedCode}] — ${status}`,
+    `${supporterBadge ? '★ ' : ''}DROPWORKS [${run.seedCode}] — ${status}`,
     t(lang, 'receiptLineTable', { table: table.name, stake: stakeLabel }),
     t(lang, 'receiptLineScore', {
       best: formatNumber(run.stats.bestSingleDrop),

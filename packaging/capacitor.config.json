@@ -1,0 +1,15 @@
+{
+  "appId": "com.tama1329.dropworks",
+  "appName": "DROPWORKS",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#141210",
+      "launchShowDuration": 800
+    }
+  }
+}

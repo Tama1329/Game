@@ -16,6 +16,7 @@ const MODULE_ORDER = [
   'src/core/rng.js',
   'src/core/storage.js',
   'src/core/catalog.js',
+  'src/core/monetization.js',
   'src/core/i18n.js',
   'src/core/physics.js',
   'src/core/runState.js',
@@ -31,10 +32,10 @@ function stripImportsAndExports(code, relPath) {
     .replace(/^\s*import\s+[\s\S]*?\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
     .replace(/^\s*import\s+['"][^'"]+['"];?\s*$/gm, '');
 
-  // Strip `export ` prefix on declarations
+  // Strip `export ` prefix on declarations (including `export async function`)
   transformed = transformed.replace(
-    /^\s*export\s+(const|let|var|function|class)\s+/gm,
-    '$1 '
+    /^\s*export\s+(async\s+)?(const|let|var|function|class)\s+/gm,
+    '$1$2 '
   );
 
   return `\n  // --- Module: ${relPath} ---\n${transformed}\n`;
@@ -58,6 +59,7 @@ if (/<\/script/i.test(bundledJs)) {
 // inside game strings (e.g., `glyph: '$'`) are preserved verbatim.
 const standaloneHtml = indexHtml
   .replace(/<link[^>]*data-external-font="true"[^>]*>\s*/gi, '')
+  .replace(/<link[^>]*data-pwa-manifest="true"[^>]*>\s*/gi, '')
   .replace(
     /<link\s+rel="stylesheet"\s+href="\.\/styles\/main\.css"\s*\/?>/,
     () => `<style>\n${cssContent}\n  </style>`

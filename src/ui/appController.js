@@ -61,9 +61,28 @@ import {
   addSandboxOrb,
   removeOrbFromMagazine,
   advanceToNextRound,
+  canUseRewardedPlacement,
+  claimWorkshopSupplyReward,
+  claimWorkshopFreeReroll,
+  claimEmergencyBailout,
   buildShareableReceipt,
   formatNumber
 } from '../core/runState.js';
+import {
+  FOUNDRY_THEMES,
+  STORE_PRODUCTS,
+  detectDistributionChannel,
+  isAdFree,
+  hasSupporterBadge,
+  isThemeUnlocked,
+  isProductOwned,
+  verifyAndRedeemUnlockKey,
+  notifyPortalLifecycle,
+  requestRewardedPlacement,
+  purchaseStoreProduct,
+  exportSaveBundle,
+  importSaveBundle
+} from '../core/monetization.js';
 import {
   loadProfile,
   saveProfile,
@@ -87,6 +106,10 @@ export class AppController {
     this.selectedStakeId = 'foreman';
     this.activeCodexTab = 'pegs';
     this.activeLoadoutTab = 'pegs';
+    this.activeStoreTab = 'themes';
+    this.storeOpenerEl = null;
+    this.adBreakCancel = null;
+    this.touchAimState = null;
 
     this.tutorialActive = false;
     this.tutorialStepIndex = 0;
@@ -108,6 +131,7 @@ export class AppController {
     this.bindElements();
     this.bindEvents();
     this.applyFontScale();
+    this.applyActiveTheme();
     this.applyStaticTranslations();
     this.populateSandboxSelectors();
     this.syncSettingsControls();
@@ -141,6 +165,32 @@ export class AppController {
     }
   }
 
+  getChannel() {
+    return detectDistributionChannel(this.profile);
+  }
+
+  applyActiveTheme() {
+    if (!this.profile.monetization) return;
+    const desired = this.profile.monetization.activeTheme || 'classic_iron';
+    const actual = isThemeUnlocked(this.profile, desired) ? desired : 'classic_iron';
+    this.profile.monetization.activeTheme = actual;
+    this.renderer.setTheme(actual);
+  }
+
+  triggerHaptic(ms = 14) {
+    if (
+      this.profile?.settings?.haptics !== false &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function'
+    ) {
+      try {
+        navigator.vibrate(ms);
+      } catch {
+        /* ignore unsupported haptic errors */
+      }
+    }
+  }
+
   setLanguage(lang) {
     const normalized = lang === 'vi' ? 'vi' : 'en';
     this.profile.settings.lang = normalized;
@@ -153,6 +203,7 @@ export class AppController {
     if (!this.el.modalMagazine.hidden) this.renderMagazineModal();
     if (!this.el.modalCodex.hidden) this.renderCodexModal();
     if (!this.el.modalLoadout.hidden) this.renderLoadoutModal();
+    if (!this.el.modalStore.hidden) this.renderStoreModal();
     if (!this.el.modalEndgame.hidden && this.run) {
       this.openEndgameModal(this.run.phase === 'victory');
     }
@@ -287,6 +338,25 @@ export class AppController {
       endgameSubtitle: $('endgame-subtitle'),
       endgameReceipt: $('endgame-receipt'),
       btnEndless: $('btn-endless-continue'),
+      btnOpenStore: $('btn-open-store'),
+      btnTitleStore: $('btn-title-store'),
+      rewardBar: $('workshop-reward-bar'),
+      rewardLabel: $('workshop-reward-label'),
+      btnAdSupply: $('btn-ad-supply'),
+      btnAdReroll: $('btn-ad-reroll'),
+      settingTouchFire: $('setting-touch-fire'),
+      settingHaptics: $('setting-haptics'),
+      btnEndgameBailout: $('btn-endgame-bailout'),
+      modalStore: $('modal-store'),
+      storeChannelBadge: $('store-channel-badge'),
+      btnCloseStore: $('btn-close-store'),
+      storeTabs: $('store-tabs'),
+      storeContent: $('store-content-area'),
+      modalAdBreak: $('modal-ad-break'),
+      adBreakDesc: $('ad-break-desc'),
+      adBreakBar: $('ad-break-bar'),
+      adBreakTimer: $('ad-break-timer'),
+      btnCancelAdBreak: $('btn-cancel-ad-break'),
       toastContainer: $('toast-container')
     };
   }
@@ -353,13 +423,45 @@ export class AppController {
         }
       }
 
-      // 4. Otherwise fire orb if in playing phase, or fire MAG-PULSE if mid-drop on touch
+      // 4. Otherwise fire orb if in playing phase (touch supports drag-to-aim), or fire MAG-PULSE if mid-drop on touch
       if (this.activeSim) {
         if (e.pointerType === 'touch') {
+          this.triggerHaptic(18);
           this.handleMagPulse(pt.x, pt.y);
         }
       } else if (this.run && this.run.phase === 'playing') {
+        if (e.pointerType === 'touch') {
+          this.touchAimState = { pointerId: e.pointerId, startX: pt.x, startY: pt.y };
+          try {
+            this.canvas.setPointerCapture(e.pointerId);
+          } catch {
+            /* ignore */
+          }
+        } else {
+          this.handleFireDrop();
+        }
+      }
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (!this.touchAimState || e.pointerId !== this.touchAimState.pointerId) return;
+      const pt = toBoardCoords(e.clientX, e.clientY);
+      const dragDist = Math.hypot(pt.x - this.touchAimState.startX, pt.y - this.touchAimState.startY);
+      this.touchAimState = null;
+      this.updatePointerHover(pt.x, pt.y);
+      if (
+        !this.activeSim &&
+        this.run &&
+        this.run.phase === 'playing' &&
+        (this.profile.settings.touchFireMode === 'release' || (pt.y <= 92 && dragDist < 14))
+      ) {
         this.handleFireDrop();
+      }
+    });
+
+    this.canvas.addEventListener('pointercancel', (e) => {
+      if (this.touchAimState && e.pointerId === this.touchAimState.pointerId) {
+        this.touchAimState = null;
       }
     });
 
@@ -367,7 +469,7 @@ export class AppController {
 
     // Keyboard controls & QoL shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
       this.keysDown.add(e.code);
 
       if (e.code === 'Space') {
@@ -425,6 +527,10 @@ export class AppController {
           this.renderWorkshopPanel();
         }
       } else if (e.code === 'Escape') {
+        if (!this.el.modalAdBreak.hidden && this.adBreakCancel) {
+          this.adBreakCancel();
+          return;
+        }
         this.cancelPendingInstall();
         this.pendingRelicSwapOfferIndex = -1;
         this.el.modalLoadout.hidden = true;
@@ -432,6 +538,7 @@ export class AppController {
         this.el.modalMagazine.hidden = true;
         this.el.modalCodex.hidden = true;
         this.el.modalSettings.hidden = true;
+        if (!this.el.modalStore.hidden) this.closeStoreModal();
         if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
       }
     });
@@ -626,6 +733,36 @@ export class AppController {
     this.el.settingHighContrast.addEventListener('change', (e) => {
       this.profile.settings.highContrast = e.target.checked;
       saveProfile(this.profile);
+    });
+    if (this.el.settingTouchFire) {
+      this.el.settingTouchFire.addEventListener('change', (e) => {
+        this.profile.settings.touchFireMode = e.target.value === 'release' ? 'release' : 'button';
+        saveProfile(this.profile);
+      });
+    }
+    if (this.el.settingHaptics) {
+      this.el.settingHaptics.addEventListener('change', (e) => {
+        this.profile.settings.haptics = e.target.checked;
+        saveProfile(this.profile);
+      });
+    }
+
+    // Store, rewarded placements & ad-break controls
+    this.el.btnOpenStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnOpenStore));
+    this.el.btnTitleStore.addEventListener('click', () => this.openStoreModal('themes', this.el.btnTitleStore));
+    this.el.btnCloseStore.addEventListener('click', () => this.closeStoreModal());
+    this.el.storeTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-store-tab]');
+      if (!btn) return;
+      this.sound.playClick();
+      this.activeStoreTab = btn.dataset.storeTab;
+      this.renderStoreModal();
+    });
+    this.el.btnAdSupply.addEventListener('click', () => this.handleRewardedAction('workshop_supply'));
+    this.el.btnAdReroll.addEventListener('click', () => this.handleRewardedAction('workshop_reroll'));
+    this.el.btnEndgameBailout.addEventListener('click', () => this.handleRewardedAction('emergency_bailout'));
+    this.el.btnCancelAdBreak.addEventListener('click', () => {
+      if (this.adBreakCancel) this.adBreakCancel();
     });
 
     // Title modal run starters
@@ -907,7 +1044,9 @@ export class AppController {
       !this.el.modalMagazine.hidden ||
       !this.el.modalCodex.hidden ||
       !this.el.modalSettings.hidden ||
-      !this.el.modalEndgame.hidden
+      !this.el.modalEndgame.hidden ||
+      !this.el.modalStore.hidden ||
+      !this.el.modalAdBreak.hidden
     );
   }
 
@@ -952,6 +1091,8 @@ export class AppController {
     this.el.settingShake.checked = s.screenShake !== false;
     this.el.settingReducedMotion.checked = Boolean(s.reducedMotion);
     this.el.settingHighContrast.checked = Boolean(s.highContrast);
+    if (this.el.settingTouchFire) this.el.settingTouchFire.value = s.touchFireMode === 'release' ? 'release' : 'button';
+    if (this.el.settingHaptics) this.el.settingHaptics.checked = s.haptics !== false;
     this.el.muteToggle.textContent = s.muted ? this.tr('navMuted') : this.tr('navSfx');
     this.el.btnSpeed.textContent = `${(s.simSpeed || 1.0).toFixed(1)}×`;
     this.el.btnLangToggle.textContent = this.tr('navLangBtn');
@@ -1004,6 +1145,7 @@ export class AppController {
     }
 
     this.persistActiveRun();
+    notifyPortalLifecycle('gameplayStart');
     this.syncAllUI();
     this.syncTutorialCoachUI();
   }
@@ -1165,6 +1307,7 @@ export class AppController {
       return;
     }
     this.relocatingPegIndex = -1;
+    this.triggerHaptic(12);
     this.sound.playLaunch();
     this.activeSim = startDropFromRun(this.run, this.launchX, this.aimX, this.aimY);
     this.syncControlsState();
@@ -1281,10 +1424,13 @@ export class AppController {
       this.showToast(this.tr('toastQuotaSmashed', { amount: this.run.lastRoundReward.totalPayout }));
       this.advanceTutorialOnEvent('round_cleared');
     } else if (outcome === 'victory') {
+      notifyPortalLifecycle('happytime');
+      notifyPortalLifecycle('gameplayStop');
       this.sound.playVictory();
       this.finishTutorial(false);
       this.openEndgameModal(true);
     } else if (outcome === 'gameover') {
+      notifyPortalLifecycle('gameplayStop');
       this.sound.playGameOver();
       this.finishTutorial(false);
       this.openEndgameModal(false);
@@ -1308,7 +1454,18 @@ export class AppController {
           output: formatNumber(this.run.roundOutput),
           quota: formatNumber(this.run.targetQuota)
         });
-    this.el.endgameReceipt.textContent = buildShareableReceipt(this.run, this.getLang());
+    this.el.endgameReceipt.textContent = buildShareableReceipt(
+      this.run,
+      this.getLang(),
+      hasSupporterBadge(this.profile)
+    );
+    const canBailout = !won && canUseRewardedPlacement(this.run, 'emergency_bailout', this.getChannel());
+    this.el.btnEndgameBailout.hidden = !canBailout;
+    if (canBailout) {
+      this.el.btnEndgameBailout.textContent = isAdFree(this.profile)
+        ? this.tr('btnEndgameBailoutPro')
+        : this.tr('btnEndgameBailout');
+    }
     this.el.btnEndless.hidden = !won;
     this.el.modalEndgame.hidden = false;
   }
@@ -1631,6 +1788,22 @@ export class AppController {
         <span><strong class="text-mint">${this.tr('payoutCleared', { sector: rw.clearedSector, round: rw.clearedRound })}</strong> (${parts.join(' • ')})</span>
         <strong class="text-brass">${this.tr('payoutTotal', { amount: rw.totalPayout })}</strong>
       `;
+    }
+
+    const ch = this.getChannel();
+    const showRewardBar = this.run.mode === 'standard' && ch !== 'pc_premium';
+    this.el.rewardBar.hidden = !showRewardBar;
+    if (showRewardBar) {
+      const adFree = isAdFree(this.profile);
+      this.el.rewardLabel.textContent = this.tr(adFree ? 'rewardBarLabelPro' : 'rewardBarLabel');
+      this.el.btnAdSupply.disabled = Boolean(shop.adSupplyClaimed);
+      this.el.btnAdSupply.textContent = shop.adSupplyClaimed
+        ? this.tr('btnAdClaimed')
+        : this.tr(adFree ? 'btnAdSupplyPro' : 'btnAdSupply');
+      this.el.btnAdReroll.disabled = Boolean(shop.adRerollClaimed);
+      this.el.btnAdReroll.textContent = shop.adRerollClaimed
+        ? this.tr('btnAdClaimed')
+        : this.tr(adFree ? 'btnAdRerollPro' : 'btnAdReroll');
     }
 
     const rerollCost = this.run.mode === 'sandbox' ? 0 : shop.rerollCost;
@@ -2306,4 +2479,322 @@ export class AppController {
 
     this.el.codexGrid.innerHTML = html;
   }
+
+  channelLabel(channel) {
+    if (channel === 'pc_premium') return this.tr('channelPcPremium');
+    if (channel === 'mobile_hybrid') return this.tr('channelMobileHybrid');
+    return this.tr('channelWebPortal');
+  }
+
+  openStoreModal(tab = 'themes', opener = null) {
+    this.sound.playClick();
+    this.storeOpenerEl = opener || document.activeElement;
+    this.activeStoreTab = tab;
+    this.renderStoreModal();
+    this.el.modalStore.hidden = false;
+    this.el.btnCloseStore.focus();
+  }
+
+  closeStoreModal() {
+    this.el.modalStore.hidden = true;
+    if (this.storeOpenerEl && typeof this.storeOpenerEl.focus === 'function') {
+      try {
+        this.storeOpenerEl.focus();
+      } catch {
+        /* ignore detached opener */
+      }
+    }
+    this.storeOpenerEl = null;
+  }
+
+  runSimulatedAdBreak(placement) {
+    return new Promise((resolve) => {
+      const opener = document.activeElement;
+      const totalMs = this.profile?.settings?.reducedMotion ? 300 : 3000;
+      const startTs = Date.now();
+      let settled = false;
+
+      this.el.adBreakDesc.textContent = this.tr('adBreakDesc');
+      this.el.adBreakBar.style.width = '0%';
+      this.el.adBreakTimer.textContent = this.tr('adBreakTimer', { sec: Math.ceil(totalMs / 1000) });
+      this.el.modalAdBreak.hidden = false;
+      this.el.btnCancelAdBreak.focus();
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearInterval(timer);
+        this.adBreakCancel = null;
+        this.el.modalAdBreak.hidden = true;
+        if (opener && typeof opener.focus === 'function') {
+          try {
+            opener.focus();
+          } catch {
+            /* ignore */
+          }
+        }
+        resolve(ok);
+      };
+
+      this.adBreakCancel = () => finish(false);
+      const timer = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        this.el.adBreakBar.style.width = `${pct.toFixed(0)}%`;
+        this.el.adBreakTimer.textContent = this.tr('adBreakTimer', { sec: remSec });
+        if (elapsed >= totalMs) finish(true);
+      }, 100);
+    });
+  }
+
+  async handleRewardedAction(placement) {
+    if (!this.run || !canUseRewardedPlacement(this.run, placement, this.getChannel())) return;
+    const res = await requestRewardedPlacement({
+      placement,
+      profile: this.profile,
+      channel: this.getChannel(),
+      onMuteAudio: () => this.sound.applySettings({ ...this.profile.settings, muted: true }),
+      onRestoreAudio: () => this.sound.applySettings(this.profile.settings),
+      onSimulateBreak: (p) => this.runSimulatedAdBreak(p)
+    });
+    if (!res.ok) {
+      if (res.reason !== 'premium_channel') this.showToast(this.tr('toastAdCancelled'));
+      return;
+    }
+
+    if (placement === 'workshop_supply' && claimWorkshopSupplyReward(this.run, 4)) {
+      this.sound.playRoundClear();
+      this.showToast(this.tr('toastRewardSupply'));
+    } else if (placement === 'workshop_reroll' && claimWorkshopFreeReroll(this.run)) {
+      this.sound.playClick();
+      this.showToast(this.tr('toastRewardReroll'));
+    } else if (placement === 'emergency_bailout' && claimEmergencyBailout(this.run)) {
+      this.sound.playInstall();
+      this.el.modalEndgame.hidden = true;
+      notifyPortalLifecycle('gameplayStart');
+      this.showToast(this.tr('toastRewardBailout'));
+    }
+
+    saveProfile(this.profile);
+    this.persistActiveRun();
+    this.syncAllUI();
+    if (this.run.phase === 'shop') this.renderWorkshopPanel();
+  }
+
+  renderStoreModal() {
+    const lang = this.getLang();
+    const channel = this.getChannel();
+    const m = this.profile.monetization || {};
+    this.el.storeChannelBadge.textContent = this.channelLabel(channel);
+    this.el.storeTabs.querySelectorAll('[data-store-tab]').forEach((btn) => {
+      btn.classList.toggle('btn-primary', btn.dataset.storeTab === this.activeStoreTab);
+    });
+
+    if (this.activeStoreTab === 'themes') {
+      const cards = Object.values(FOUNDRY_THEMES)
+        .map((theme) => {
+          const unlocked = isThemeUnlocked(this.profile, theme.id);
+          const active = (m.activeTheme || 'classic_iron') === theme.id;
+          const swatches = theme.swatch
+            .map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`)
+            .join('');
+          const actionLabel = active
+            ? this.tr('btnThemeActive')
+            : unlocked
+              ? this.tr('btnThemeApply')
+              : this.tr('btnThemeLocked');
+          return `
+            <div class="shop-item ${active ? 'selected' : ''}">
+              <div class="item-top">
+                <span class="item-name">${this.tr(`theme_${theme.id}_name`)}</span>
+              </div>
+              <div class="theme-swatch-row">${swatches}</div>
+              <div class="item-desc">${this.tr(`theme_${theme.id}_desc`)}</div>
+              <button type="button" class="btn btn-sm ${active ? 'btn-teal' : unlocked ? 'btn-primary' : ''}" data-theme-action="${theme.id}" ${active ? 'disabled' : ''}>${actionLabel}</button>
+            </div>
+          `;
+        })
+        .join('');
+      this.el.storeContent.innerHTML = `<div class="codex-grid">${cards}</div>`;
+      this.el.storeContent.querySelectorAll('[data-theme-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const themeId = btn.dataset.themeAction;
+          if (!isThemeUnlocked(this.profile, themeId)) {
+            this.activeStoreTab = 'passes';
+            this.renderStoreModal();
+            return;
+          }
+          this.profile.monetization.activeTheme = themeId;
+          saveProfile(this.profile);
+          this.applyActiveTheme();
+          this.sound.playInstall();
+          this.renderStoreModal();
+        });
+      });
+      return;
+    }
+
+    if (this.activeStoreTab === 'passes') {
+      const skus = Object.values(STORE_PRODUCTS)
+        .map((prod) => {
+          const owned = isProductOwned(this.profile, prod.id);
+          const price = lang === 'vi' ? `${prod.priceVnd} / ${prod.priceUsd}` : prod.priceUsd;
+          return `
+            <div class="shop-item ${owned ? 'selected' : ''}">
+              <div class="item-top">
+                <span class="item-name">${this.tr(`sku_${prod.id}_name`)}</span>
+                <span class="sku-price-pill">${price}</span>
+              </div>
+              <div class="item-desc">${this.tr(`sku_${prod.id}_desc`)}</div>
+              <button type="button" class="btn btn-sm ${owned ? 'btn-teal' : 'btn-primary'}" data-buy-sku="${prod.id}" ${owned ? 'disabled' : ''}>${owned ? this.tr('btnSkuOwned') : this.tr('btnSkuBuy')}</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      this.el.storeContent.innerHTML = `
+        <div class="payout-summary" style="margin-bottom: 10px;">
+          <span style="font-size: 0.85rem;">${this.tr('storeFairNotice')}</span>
+        </div>
+        <div class="codex-grid">${skus}</div>
+        <div class="store-section-box">
+          <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('keyRedeemHeading')}</div>
+          <div style="font-size: 0.82rem; color: var(--ink-secondary); margin: 4px 0 8px;">${this.tr('keyRedeemHint')}</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="input-license-key" class="seed-input" style="flex: 1; min-width: 200px;" placeholder="${this.tr('keyRedeemPlaceholder')}" />
+            <button type="button" class="btn btn-sm btn-primary" id="btn-redeem-key">${this.tr('btnRedeemKey')}</button>
+          </div>
+        </div>
+        <details class="store-section-box">
+          <summary>${this.tr('devPreviewSummary')}</summary>
+          <div class="settings-list" style="margin-top: 10px;">
+            <label class="setting-row">
+              <span>${this.tr('devChannelLabel')}</span>
+              <select id="select-channel-override" class="seed-input" style="width: auto; text-transform: none;">
+                <option value="" ${!m.channelOverride ? 'selected' : ''}>${this.tr('devChannelAuto')}</option>
+                <option value="web_portal" ${m.channelOverride === 'web_portal' ? 'selected' : ''}>${this.tr('channelWebPortal')}</option>
+                <option value="mobile_hybrid" ${m.channelOverride === 'mobile_hybrid' ? 'selected' : ''}>${this.tr('channelMobileHybrid')}</option>
+                <option value="pc_premium" ${m.channelOverride === 'pc_premium' ? 'selected' : ''}>${this.tr('channelPcPremium')}</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>${this.tr('devSandboxModeLabel')}</span>
+              <input type="checkbox" id="check-sandbox-store" ${m.sandboxStoreMode ? 'checked' : ''} />
+            </label>
+          </div>
+        </details>
+      `;
+
+      this.el.storeContent.querySelectorAll('[data-buy-sku]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const productId = btn.dataset.buySku;
+          const res = await purchaseStoreProduct({
+            productId,
+            profile: this.profile,
+            channel: this.getChannel()
+          });
+          if (res.ok) {
+            saveProfile(this.profile);
+            this.sound.playRoundClear();
+            this.showToast(this.tr('toastPurchaseSuccess', { product: this.tr(`sku_${productId}_name`) }));
+            this.renderStoreModal();
+            if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+          } else if (res.reason === 'external_checkout') {
+            this.showToast(this.tr('toastExternalCheckout'));
+          } else if (res.reason === 'needs_sandbox_or_key') {
+            this.showToast(this.tr('toastNeedKeyOrSandbox'));
+          }
+        });
+      });
+
+      const keyBtn = document.getElementById('btn-redeem-key');
+      const keyInput = document.getElementById('input-license-key');
+      keyBtn.addEventListener('click', () => {
+        const res = verifyAndRedeemUnlockKey(this.profile, keyInput.value);
+        if (res.ok) {
+          saveProfile(this.profile);
+          this.sound.playVictory();
+          this.showToast(this.tr('toastKeySuccess', { product: this.tr(`sku_${res.productId}_name`) }));
+          keyInput.value = '';
+          this.renderStoreModal();
+          if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+        } else if (res.reason === 'duplicate') {
+          this.showToast(this.tr('toastKeyDuplicate'));
+        } else {
+          this.showToast(this.tr('toastKeyInvalid', { reason: res.reason }));
+        }
+      });
+
+      document.getElementById('select-channel-override').addEventListener('change', (e) => {
+        this.profile.monetization.channelOverride = e.target.value;
+        saveProfile(this.profile);
+        this.renderStoreModal();
+        if (this.run && this.run.phase === 'shop') this.renderWorkshopPanel();
+        if (!this.el.modalEndgame.hidden && this.run) {
+          this.openEndgameModal(this.run.phase === 'victory');
+        }
+      });
+      document.getElementById('check-sandbox-store').addEventListener('change', (e) => {
+        this.profile.monetization.sandboxStoreMode = e.target.checked;
+        saveProfile(this.profile);
+      });
+      return;
+    }
+
+    // Sync tab
+    const exportCode = exportSaveBundle(this.profile, this.run);
+    this.el.storeContent.innerHTML = `
+      <div class="store-section-box" style="margin-top: 0;">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncExportHeading')}</div>
+        <div style="font-size: 0.82rem; color: var(--ink-secondary); margin-top: 4px;">${this.tr('syncExportDesc')}</div>
+        <textarea id="textarea-save-export" class="sync-textarea" readonly>${exportCode}</textarea>
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-copy-save-code">${this.tr('btnCopySaveCode')}</button>
+        </div>
+      </div>
+      <div class="store-section-box">
+        <div style="font-weight: 700; font-size: 0.9rem;">${this.tr('syncImportHeading')}</div>
+        <textarea id="textarea-save-import" class="sync-textarea" placeholder="${this.tr('syncImportPlaceholder')}"></textarea>
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button type="button" class="btn btn-sm btn-teal" id="btn-import-save-code">${this.tr('btnImportSaveCode')}</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-copy-save-code').addEventListener('click', () => {
+      const ta = document.getElementById('textarea-save-export');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(ta.value).catch(() => {});
+      } else {
+        ta.select();
+      }
+      this.sound.playClick();
+      this.showToast(this.tr('toastSaveCopied'));
+    });
+
+    document.getElementById('btn-import-save-code').addEventListener('click', () => {
+      const raw = document.getElementById('textarea-save-import').value;
+      const res = importSaveBundle(raw);
+      if (!res.ok) {
+        this.showToast(this.tr('toastSaveInvalid', { reason: res.reason }));
+        return;
+      }
+      saveProfile(res.profile);
+      this.profile = loadProfile();
+      if (res.run) {
+        this.run = res.run;
+        this.activeSim = null;
+        saveActiveRun(this.run);
+      }
+      this.applyFontScale();
+      this.applyActiveTheme();
+      this.sound.applySettings(this.profile.settings);
+      this.setLanguage(this.profile.settings.lang || 'en');
+      this.sound.playVictory();
+      this.showToast(this.tr('toastSaveImported'));
+      this.renderStoreModal();
+    });
+  }
 }
+
